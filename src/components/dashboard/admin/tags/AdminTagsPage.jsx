@@ -27,7 +27,7 @@ import AssignOrderModal from './AssignOrderModal';
 import ConfirmDialog from '../shared/ConfirmDialog';
 import Pagination from '@/components/ui/Pagination';
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 50;
 
 // Map frontend filter names to backend query params
 function mapFilters({ search, status, page, limit }) {
@@ -81,7 +81,7 @@ export default function AdminTagsPage() {
   const [limit, setLimit] = useState(ITEMS_PER_PAGE);
   const filters = mapFilters({ search, status, page, limit });
   const { data, isLoading, isError, error, refetch } = useAdminTags(filters);
-  const { data: statsData } = useAdminTagStats();
+  const { data: statsData, refetch: refetchStats } = useAdminTagStats();
   const { createTag, updateTag, bulkGenerateTags, deleteTag: deleteTagMutation } = useAdminTagActions();
 
   const tags = data?.data || [];
@@ -196,6 +196,7 @@ export default function AdminTagsPage() {
       setBulkDeleteOpen(false);
       setSelectedIds([]);
       refetch();
+      refetchStats();
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to delete tags');
     } finally {
@@ -261,6 +262,7 @@ export default function AdminTagsPage() {
       setBatchToDelete(null);
       fetchBatches(batchesPage);
       refetch();
+      refetchStats();
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to delete batch');
     } finally {
@@ -592,7 +594,7 @@ export default function AdminTagsPage() {
             setPage(1);
             setSelectedIds([]);
           }}
-          itemsPerPageOptions={[5, 10, 20, 50]}
+          itemsPerPageOptions={[25, 50, 100]}
           label="tags"
           className="pt-2"
         />

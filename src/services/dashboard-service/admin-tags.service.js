@@ -94,6 +94,7 @@ export const adminTagsService = {
   downloadBatchZip: async (batchId) => {
     const response = await api.get(`/tags/batches/${batchId}/export/zip`, {
       responseType: 'blob',
+      timeout: 180000,
     });
     const blob = new Blob([response.data], { type: 'application/zip' });
     const url = window.URL.createObjectURL(blob);
@@ -132,6 +133,7 @@ export const adminTagsService = {
   downloadSelectedZip: async (tagIds) => {
     const response = await api.post('/tags/export/zip', { tagIds }, {
       responseType: 'blob',
+      timeout: 180000,
     });
     const blob = new Blob([response.data], { type: 'application/zip' });
     const url = window.URL.createObjectURL(blob);
@@ -170,20 +172,21 @@ export const adminTagsService = {
     };
   },
 
-  /** Get tag lifecycle stats (fetches all, computes client-side) */
+  /** Get tag lifecycle stats (database-wide aggregation) */
   getStats: async () => {
-    const response = await api.get('/tags', { params: { limit: 1000 } });
-    const tags = response.data?.data?.data || [];
-    return {
-      total: tags.length,
-      activated: tags.filter((t) => t.isActivated).length,
-      pending: tags.filter((t) => !t.isActivated && t.isActive).length,
-      disabled: tags.filter((t) => !t.isActive).length,
-      free: tags.filter((t) => t.subscriptionType === 'free').length,
-      subscriber: tags.filter((t) => t.subscriptionType === 'subscriber').length,
-      assigned: tags.filter((t) => t.owner).length,
-      unassigned: tags.filter((t) => !t.owner).length,
-    };
+    const response = await api.get('/tags/stats');
+    return (
+      response.data?.data || {
+        total: 0,
+        activated: 0,
+        pending: 0,
+        disabled: 0,
+        free: 0,
+        subscriber: 0,
+        assigned: 0,
+        unassigned: 0,
+      }
+    );
   },
 
   /** Bulk unassign tags — calls Order module for full synchronization */
