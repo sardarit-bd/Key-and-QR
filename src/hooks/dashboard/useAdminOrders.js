@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { adminOrdersService } from '@/services/dashboard-service/admin-orders.service';
 
 export const ADMIN_ORDERS_KEYS = {
@@ -16,10 +16,10 @@ export function useAdminOrders(filters = {}) {
       const res = await adminOrdersService.getOrders(filters);
       return res;
     },
+    placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 }
 
@@ -31,10 +31,10 @@ export function useAdminOrdersStats() {
       const res = await adminOrdersService.getStats();
       return res.data;
     },
+    placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 }
 

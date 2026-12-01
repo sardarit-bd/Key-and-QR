@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { useDebounce } from '@/hooks/search-with-debounce/useDebounce';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
 import { motion } from 'framer-motion';
@@ -43,10 +44,11 @@ export default function AdminProductsPage() {
 
   const { data: trashCount = 0 } = useAdminTrashProductCount();
 
+  const debouncedSearch = useDebounce(search, 300);
   const { data, isLoading, isError, error, refetch } = useAdminProducts({
     page,
     limit: ITEMS_PER_PAGE,
-    search: search ? search : undefined,
+    search: debouncedSearch ? debouncedSearch : undefined,
     category: category !== 'all' ? category : undefined,
     status: isTrashView ? 'trash' : status,
     isTrash: isTrashView,

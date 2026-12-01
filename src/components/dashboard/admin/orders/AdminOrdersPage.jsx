@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { useDebounce } from '@/hooks/search-with-debounce/useDebounce';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
 import { motion } from 'framer-motion';
@@ -55,8 +56,9 @@ export default function AdminOrdersPage({
   const [selectedOrder, setSelectedOrder] = useState(null);
 
   const [limit, setLimit] = useState(ITEMS_PER_PAGE);
+  const debouncedSearch = useDebounce(search, 300);
 
-  const filters = { search, fulfillmentStatus, tagAssignmentStatus, page, limit };
+  const filters = { search: debouncedSearch, fulfillmentStatus, tagAssignmentStatus, page, limit };
   const { data, isLoading, isError, error, refetch } = useAdminOrders(filters);
   const { data: statsData } = useAdminOrdersStats();
   const { updateFulfillmentStatus, cancelOrder, deleteOrder, createManualOrder } = useAdminOrderActions();

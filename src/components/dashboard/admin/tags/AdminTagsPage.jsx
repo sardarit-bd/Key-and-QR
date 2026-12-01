@@ -1,23 +1,29 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
 import { motion } from 'framer-motion';
-import { QrCode, Layers, Plus } from 'lucide-react';
+import { QrCode, Layers, Plus, Download, FileText, Trash2, X, Loader2 } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { getPublicTagUrl } from '@/utils/qr.utils';
+import { useDebounce } from '@/hooks/search-with-debounce/useDebounce';
 import Card from '@/components/dashboard/user/dashboard/Card';
 import {
   useAdminTags,
   useAdminTagStats,
+  useAdminTagBatches,
   useAdminTagActions,
+  ADMIN_TAGS_KEYS,
 } from '@/hooks/dashboard/useAdminTags';
+import { adminTagsService } from '@/services/dashboard-service/admin-tags.service';
 import { adminOrdersService } from '@/services/dashboard-service/admin-orders.service';
 import TagsStatsCards from './TagsStatsCards';
 import TagsFilters from './TagsFilters';
 import TagsTable from './TagsTable';
 import TagMobileCards from './TagMobileCards';
+import TagBatchesList from './TagBatchesList';
 import TagQRDialog from './TagQRDialog';
 import TagCreateDialog from './TagCreateDialog';
 import TagBatchGenerateDialog from './TagBatchGenerateDialog';
@@ -25,21 +31,36 @@ import AssignOrderModal from './AssignOrderModal';
 import ConfirmDialog from '../shared/ConfirmDialog';
 import Pagination from '@/components/ui/Pagination';
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 50;
 
 // Map frontend filter names to backend query params
-function mapFilters({ search, status, page, limit }) {
+function mapFilters({ search, batchId, status, page, limit }) {
   const filters = { page, limit };
   if (search) filters.search = search;
+  if (batchId) filters.batchId = batchId;
   if (status && status !== 'all') filters.status = status;
   return filters;
 }
 
 export default function AdminTagsPage() {
+  const queryClient = useQueryClient();
+
+  // Tabs: 'all' | 'batches'
+  const [activeTab, setActiveTab] = useState('all');
+
   // Filters
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
+  const [batchId, setBatchId] = useState('');
   const [status, setStatus] = useState('all');
   const [page, setPage] = useState(1);
+
+  // Batch history state
+  const [batchesPage, setBatchesPage] = useState(1);
+  const [includeArchived, setIncludeArchived] = useState(false);
+  const [batchToDelete, setBatchToDelete] = useState(null);
+  const [batchDeleteOpen, setBatchDeleteOpen] = useState(false);
+  const [batchDeleteLoading, setBatchDeleteLoading] = useState(false);
 
   // Dialogs
   const [qrTag, setQrTag] = useState(null);
@@ -48,6 +69,7 @@ export default function AdminTagsPage() {
 
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchLoading, setBatchLoading] = useState(false);
+  const [completedBatch, setCompletedBatch] = useState(null);
 
   const [assignTag, setAssignTag] = useState(null);
   const [assignOpen, setAssignOpen] = useState(false);
@@ -65,13 +87,20 @@ export default function AdminTagsPage() {
 
   // Data
   const [limit, setLimit] = useState(ITEMS_PER_PAGE);
-  const filters = mapFilters({ search, status, page, limit });
-  const { data, isLoading, isError, error, refetch } = useAdminTags(filters);
+  const filters = mapFilters({ search: debouncedSearch, batchId, status, page, limit });
+  const { data, isLoading, isFetching, isError, error, refetch } = useAdminTags(filters);
   const { data: statsData } = useAdminTagStats();
+  const {
+    data: batchesResponse,
+    isLoading: batchesLoading,
+    isError: batchesError,
+    refetch: refetchBatches,
+  } = useAdminTagBatches({ page: batchesPage, limit: 10, includeArchived, enabled: activeTab === 'batches' });
   const { createTag, updateTag, bulkGenerateTags, deleteTag: deleteTagMutation } = useAdminTagActions();
 
   const tags = data?.data || [];
   const meta = data?.meta || { page: 1, totalPage: 0, total: 0 };
+  const batchesData = batchesResponse || { data: [], meta: { page: 1, totalPage: 1, total: 0 } };
 
   // Trigger file download offscreen when downloadTag is set
   useEffect(() => {
@@ -93,8 +122,84 @@ export default function AdminTagsPage() {
   }, [downloadTag]);
 
   // Filter handlers
-  const handleSearchChange = useCallback((v) => { setSearch(v); setPage(1); }, []);
-  const handleStatusChange = useCallback((v) => { setStatus(v); setPage(1); }, []);
+  const handleSearchChange = useCallback((v) => { setSearch(v); setPage(1); setSelectedIds([]); }, []);
+  const handleStatusChange = useCallback((v) => { setStatus(v); setPage(1); setSelectedIds([]); }, []);
+
+  // Selection state
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkDeleteLoading, setBulkDeleteLoading] = useState(false);
+  const [bulkExportCsvLoading, setBulkExportCsvLoading] = useState(false);
+  const [bulkExportZipLoading, setBulkExportZipLoading] = useState(false);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+
+  const handleToggleSelect = useCallback((id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  }, []);
+
+  const handleSelectAll = useCallback(() => {
+    if (selectedIds.length === tags.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(tags.map((t) => t._id));
+    }
+  }, [tags, selectedIds]);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedIds([]);
+  }, []);
+
+  const handleExportSelectedCsv = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+    setBulkExportCsvLoading(true);
+    try {
+      await adminTagsService.downloadSelectedCsv(selectedIds);
+      toast.success(`Exported ${selectedIds.length} tags to CSV`);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to export CSV');
+    } finally {
+      setBulkExportCsvLoading(false);
+    }
+  }, [selectedIds]);
+
+  const handleExportSelectedZip = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+    setBulkExportZipLoading(true);
+    try {
+      toast.loading(`Generating ZIP for ${selectedIds.length} QR codes...`, { id: 'bulk-zip-download' });
+      await adminTagsService.downloadSelectedZip(selectedIds);
+      toast.success(`Exported ${selectedIds.length} QR codes to ZIP`, { id: 'bulk-zip-download' });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to export ZIP', { id: 'bulk-zip-download' });
+    } finally {
+      setBulkExportZipLoading(false);
+    }
+  }, [selectedIds]);
+
+  const handleBulkDeleteConfirm = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+    setBulkDeleteLoading(true);
+    try {
+      const res = await adminTagsService.bulkDeleteTags(selectedIds);
+      const data = res?.data || res;
+      if (data.deleted > 0) {
+        toast.success(`Successfully deleted ${data.deleted} tag(s)`);
+      }
+      if (data.failed > 0) {
+        toast.error(`${data.failed} tag(s) could not be deleted (already assigned or claimed)`);
+      }
+      setBulkDeleteOpen(false);
+      setSelectedIds([]);
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.lists() });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.stats });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.batchesAll() });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to delete tags');
+    } finally {
+      setBulkDeleteLoading(false);
+    }
+  }, [selectedIds, queryClient]);
 
   // QR & Download Actions
   const handleShowQR = useCallback((tag) => setQrTag(tag), []);
@@ -118,15 +223,78 @@ export default function AdminTagsPage() {
   const handleBatchGenerateSave = useCallback(async ({ quantity, prefix }) => {
     setBatchLoading(true);
     try {
-      await bulkGenerateTags.mutateAsync({ quantity, prefix });
-      toast.success(`Batch generated ${quantity} QR tags successfully`);
-      setBatchOpen(false);
+      const response = await bulkGenerateTags.mutateAsync({ quantity, prefix });
+      const batchData = response?.data || response;
+      if (batchData?.status === 'completed' && batchData?.created === quantity) {
+        setCompletedBatch(batchData);
+        toast.success(`Batch generated exactly ${batchData.created} QR tags successfully`);
+      } else {
+        toast.error(
+          `Batch generation incomplete: created ${batchData?.created ?? 0} of ${quantity} requested tags.`
+        );
+      }
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to generate tags');
     } finally {
       setBatchLoading(false);
     }
   }, [bulkGenerateTags]);
+
+  const handleDeleteBatchPrompt = useCallback((batch) => {
+    setBatchToDelete(batch);
+    setBatchDeleteOpen(true);
+  }, []);
+
+  const handleDeleteBatchConfirm = useCallback(async () => {
+    if (!batchToDelete?.batchId) return;
+    setBatchDeleteLoading(true);
+    try {
+      const res = await adminTagsService.deleteBatchTags(batchToDelete.batchId);
+      const data = res?.data || res;
+      if (data.deleted > 0) {
+        toast.success(`Deleted ${data.deleted} tag(s) from batch ${data.batchId}`);
+      }
+      if (data.skipped > 0) {
+        toast.error(`${data.skipped} tag(s) skipped (already claimed or ordered)`);
+      }
+      setBatchDeleteOpen(false);
+      setBatchToDelete(null);
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.lists() });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.stats });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.batchesAll() });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to delete batch');
+    } finally {
+      setBatchDeleteLoading(false);
+    }
+  }, [batchToDelete, queryClient]);
+
+  const handleFilterByBatch = useCallback((selectedBatchId) => {
+    setBatchId(selectedBatchId);
+    setSearch('');
+    setActiveTab('all');
+    setPage(1);
+    setSelectedIds([]);
+  }, []);
+
+  const handleDownloadCsv = useCallback(async (batchId) => {
+    try {
+      await adminTagsService.downloadBatchCsv(batchId);
+      toast.success('CSV downloaded successfully');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to download CSV');
+    }
+  }, []);
+
+  const handleDownloadZip = useCallback(async (batchId) => {
+    try {
+      toast.loading('Generating ZIP package, please wait...', { id: 'zip-download' });
+      await adminTagsService.downloadBatchZip(batchId);
+      toast.success('ZIP package downloaded successfully', { id: 'zip-download' });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to download ZIP', { id: 'zip-download' });
+    }
+  }, []);
 
   // Assignment
   const handleAssignToOrder = useCallback((tag) => {
@@ -141,12 +309,13 @@ export default function AdminTagsPage() {
       toast.success(`Tag "${assignTag.tagCode}" assigned to order successfully`);
       setAssignOpen(false);
       setAssignTag(null);
-      refetch();
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.lists() });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.stats });
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to assign tag');
       throw err;
     }
-  }, [assignTag, refetch]);
+  }, [assignTag, queryClient]);
 
   // Toggle status (enable/disable)
   const handleToggleStatus = useCallback((tag) => {
@@ -195,23 +364,7 @@ export default function AdminTagsPage() {
     }
   }, [tagToDelete, deleteTagMutation]);
 
-  // Loading
-  if (isLoading && tags.length === 0) {
-    return (
-      <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 space-y-4 animate-pulse">
-        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
-          {[...Array(8)].map((_, i) => <div key={i} className="bg-card rounded-[22px] border border-border h-20" />)}
-        </div>
-        <div className="h-9 bg-card rounded-lg border border-border w-full" />
-        <div className="bg-card rounded-[22px] border border-border p-6 space-y-4">
-          <div className="h-4 bg-muted rounded w-24" />
-          {[...Array(5)].map((_, i) => <div key={i} className="h-12 bg-muted rounded-lg" />)}
-        </div>
-      </div>
-    );
-  }
-
-  // Error
+  // Error (only if initial load fails with no cached data)
   if (isError && tags.length === 0) {
     return (
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 flex items-center justify-center">
@@ -267,14 +420,131 @@ export default function AdminTagsPage() {
       {/* Stats */}
       <TagsStatsCards stats={statsData || {}} />
 
-      {/* Filters */}
-      <TagsFilters
-        search={search}
-        onSearchChange={handleSearchChange}
-        status={status}
-        onStatusChange={handleStatusChange}
-        totalItems={meta.total}
-      />
+      {/* Tabs */}
+      <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => setActiveTab('all')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${
+            activeTab === 'all'
+              ? 'bg-primary text-primary-foreground shadow-sm'
+              : 'text-foreground-secondary hover:text-foreground hover:bg-muted'
+          }`}
+        >
+          All QR Tags
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('batches')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'batches'
+              ? 'bg-primary text-primary-foreground shadow-sm'
+              : 'text-foreground-secondary hover:text-foreground hover:bg-muted'
+          }`}
+        >
+          <Layers size={15} />
+          <span>Generated Batches</span>
+          {batchesData?.meta?.total > 0 && (
+            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20">
+              {batchesData.meta.total}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {activeTab === 'batches' ? (
+        <TagBatchesList
+          batches={batchesData.data}
+          meta={batchesData.meta}
+          onPageChange={(p) => setBatchesPage(p)}
+          onDownloadCsv={handleDownloadCsv}
+          onDownloadZip={handleDownloadZip}
+          onDeleteBatch={handleDeleteBatchPrompt}
+          onFilterByBatch={handleFilterByBatch}
+          includeArchived={includeArchived}
+          onToggleArchived={(val) => { setIncludeArchived(val); setBatchesPage(1); }}
+          isLoading={batchesLoading}
+          isError={batchesError}
+          onRetry={refetchBatches}
+        />
+      ) : (
+        <>
+          {/* Filters */}
+          <TagsFilters
+            search={search}
+            onSearchChange={handleSearchChange}
+            status={status}
+            onStatusChange={handleStatusChange}
+            totalItems={meta.total}
+            isLoading={isFetching}
+          />
+          {batchId && (
+            <div className="flex items-center gap-2 text-xs text-foreground-secondary">
+              <span>Filtering by Batch: <strong className="font-mono text-primary">{batchId}</strong></span>
+              <button
+                type="button"
+                onClick={() => { setBatchId(''); setPage(1); setSelectedIds([]); }}
+                className="text-destructive hover:underline cursor-pointer"
+              >
+                Clear Batch Filter
+              </button>
+            </div>
+          )}
+
+          {/* Bulk Action Toolbar */}
+      {selectedIds.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex flex-wrap items-center justify-between gap-3 p-3 sm:px-4 rounded-xl bg-card border border-primary/30 shadow-md"
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-semibold text-primary px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20">
+              {selectedIds.length} selected
+            </span>
+            <button
+              type="button"
+              onClick={handleClearSelection}
+              className="text-xs text-foreground-secondary hover:text-foreground flex items-center gap-1 cursor-pointer transition-colors"
+            >
+              <X size={13} />
+              Clear Selection
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={handleExportSelectedCsv}
+              disabled={bulkExportCsvLoading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-all cursor-pointer disabled:opacity-50"
+            >
+              {bulkExportCsvLoading ? <Loader2 size={13} className="animate-spin" /> : <FileText size={13} />}
+              Export CSV
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportSelectedZip}
+              disabled={bulkExportZipLoading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 bg-primary/10 hover:bg-primary/20 text-xs font-medium text-primary transition-all cursor-pointer disabled:opacity-50"
+            >
+              {bulkExportZipLoading ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
+              Download ZIP
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBulkDeleteOpen(true)}
+              disabled={bulkDeleteLoading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-xs font-medium text-destructive transition-all cursor-pointer disabled:opacity-50"
+            >
+              {bulkDeleteLoading ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+              Delete Selected
+            </button>
+          </div>
+        </motion.div>
+      )}
 
       {/* No results */}
       {!isLoading && tags.length === 0 && (
@@ -292,6 +562,9 @@ export default function AdminTagsPage() {
         <div className="hidden lg:block">
           <TagsTable
             tags={tags}
+            selectedIds={selectedIds}
+            onToggleSelect={handleToggleSelect}
+            onSelectAll={handleSelectAll}
             onShowQR={handleShowQR}
             onDownload={handleDownload}
             onAssign={handleAssignToOrder}
@@ -305,6 +578,9 @@ export default function AdminTagsPage() {
       {tags.length > 0 && (
         <TagMobileCards
           tags={tags}
+          selectedIds={selectedIds}
+          onToggleSelect={handleToggleSelect}
+          onSelectAll={handleSelectAll}
           onShowQR={handleShowQR}
           onToggleStatus={handleToggleStatus}
           onDelete={handleDelete}
@@ -318,15 +594,18 @@ export default function AdminTagsPage() {
           totalPages={meta.totalPage}
           totalItems={meta.total}
           itemsPerPage={limit}
-          onPageChange={setPage}
+          onPageChange={(p) => { setPage(p); setSelectedIds([]); }}
           onItemsPerPageChange={(newLimit) => {
             setLimit(newLimit);
             setPage(1);
+            setSelectedIds([]);
           }}
-          itemsPerPageOptions={[5, 10, 20, 50]}
+          itemsPerPageOptions={[25, 50, 100]}
           label="tags"
           className="pt-2"
         />
+      )}
+        </>
       )}
 
       {/* Offscreen Canvas for Direct PNG Downloads */}
@@ -344,7 +623,18 @@ export default function AdminTagsPage() {
       {/* Dialogs */}
       <TagQRDialog open={!!qrTag} onOpenChange={(o) => { if (!o) setQrTag(null); }} tag={qrTag} />
       <TagCreateDialog open={createOpen} onOpenChange={setCreateOpen} onSave={handleCreateSave} isLoading={createLoading} />
-      <TagBatchGenerateDialog open={batchOpen} onOpenChange={setBatchOpen} onSave={handleBatchGenerateSave} isLoading={batchLoading} />
+      <TagBatchGenerateDialog
+        open={batchOpen}
+        onOpenChange={(open) => {
+          setBatchOpen(open);
+          if (!open) setCompletedBatch(null);
+        }}
+        onSave={handleBatchGenerateSave}
+        isLoading={batchLoading}
+        completedBatch={completedBatch}
+        onDownloadCsv={handleDownloadCsv}
+        onDownloadZip={handleDownloadZip}
+      />
       <AssignOrderModal open={assignOpen} onOpenChange={setAssignOpen} onAssign={handleAssignConfirm} />
 
       <ConfirmDialog
@@ -372,6 +662,32 @@ export default function AdminTagsPage() {
         confirmLabel="Delete Permanently"
         onConfirm={handleDeleteConfirm}
         isLoading={deleteLoading || deleteTagMutation.isPending}
+      />
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        onOpenChange={setBulkDeleteOpen}
+        variant="delete"
+        userName={`${selectedIds.length} tag(s)`}
+        title="Delete Selected QR Tags"
+        description="Are you sure you want to delete the selected tags? Note that only unassigned and unactivated tags will be deleted. Any claimed or order-assigned tags will be protected and preserved."
+        confirmLabel={`Delete ${selectedIds.length} Tag(s)`}
+        onConfirm={handleBulkDeleteConfirm}
+        isLoading={bulkDeleteLoading}
+      />
+      <ConfirmDialog
+        open={batchDeleteOpen}
+        onOpenChange={setBatchDeleteOpen}
+        variant="delete"
+        userName={batchToDelete?.batchId || ''}
+        title={`Delete QR Batch: ${batchToDelete?.batchId || ''}`}
+        description={`Are you sure you want to delete this batch? All eligible unassigned/unclaimed tags (approx. ${
+          batchToDelete?.availableCount ?? batchToDelete?.createdQuantity ?? 0
+        }) will be permanently deleted. Any claimed or order-linked tags (${
+          batchToDelete?.claimedCount ?? 0
+        }) will remain strictly protected and preserved.`}
+        confirmLabel="Delete Eligible Batch Tags"
+        onConfirm={handleDeleteBatchConfirm}
+        isLoading={batchDeleteLoading}
       />
 
       <Toaster position="top-right" toastOptions={{ duration: 3000, style: { borderRadius: '12px', background: 'var(--popover)', color: 'var(--popover-foreground)', border: '1px solid var(--border)' }, success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } }, error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } } }} />

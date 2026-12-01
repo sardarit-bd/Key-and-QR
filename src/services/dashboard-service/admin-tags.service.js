@@ -9,10 +9,11 @@ import api from '@/lib/api';
  */
 export const adminTagsService = {
   /** Fetch paginated, filterable tags */
-  getTags: async ({ page = 1, limit = 10, search = '', isActivated, isActive, status } = {}) => {
+  getTags: async ({ page = 1, limit = 10, search = '', batchId = '', isActivated, isActive, status } = {}, { signal } = {}) => {
     const params = { page, limit };
 
     if (search) params.search = search;
+    if (batchId) params.batchId = batchId;
     if (isActivated !== undefined && isActivated !== 'all') {
       params.isActivated = isActivated;
     }
@@ -23,7 +24,7 @@ export const adminTagsService = {
       params.status = status;
     }
 
-    const response = await api.get('/tags', { params });
+    const response = await api.get('/tags', { params, signal });
     const raw = response.data?.data;
     const data = Array.isArray(raw?.data) ? raw.data : Array.isArray(raw) ? raw : [];
     const meta = raw?.meta || response.data?.meta || {
@@ -51,9 +52,102 @@ export const adminTagsService = {
   },
 
   /** Bulk generate QR tags */
-  bulkGenerateTags: async ({ quantity, prefix = 'TAG' }) => {
-    const response = await api.post('/tags/bulk-generate', { quantity, prefix });
+  bulkGenerateTags: async ({ quantity, prefix = 'TAG', batchType = 'production' }) => {
+    const response = await api.post('/tags/bulk-generate', { quantity, prefix, batchType });
     return response.data;
+  },
+
+  /** Delete eligible tags in a batch */
+  deleteBatchTags: async (batchId) => {
+    const response = await api.delete(`/tags/batches/${batchId}/tags`);
+    return response.data;
+  },
+
+  /** Get all batches */
+  getAllBatches: async ({ page = 1, limit = 10, includeArchived = false } = {}, { signal } = {}) => {
+    const response = await api.get('/tags/batches', {
+      params: { page, limit, includeArchived: String(includeArchived) },
+      signal,
+    });
+    return response.data;
+  },
+
+  /** Get batch details by ID */
+  getBatchById: async (batchId) => {
+    const response = await api.get(`/tags/batches/${batchId}`);
+    return response.data;
+  },
+
+  /** Download batch CSV */
+  downloadBatchCsv: async (batchId) => {
+    const response = await api.get(`/tags/batches/${batchId}/export/csv`, {
+      responseType: 'blob',
+    });
+    const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `MyInspireTag-Batch-${batchId}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  },
+
+  /** Download batch ZIP */
+  downloadBatchZip: async (batchId) => {
+    const response = await api.get(`/tags/batches/${batchId}/export/zip`, {
+      responseType: 'blob',
+      timeout: 180000,
+    });
+    const blob = new Blob([response.data], { type: 'application/zip' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `MyInspireTag-Batch-${batchId}.zip`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  },
+
+  /** Bulk delete selected tags */
+  bulkDeleteTags: async (tagIds) => {
+    const response = await api.post('/tags/bulk-delete', { tagIds });
+    return response.data;
+  },
+
+  /** Download selected tags CSV */
+  downloadSelectedCsv: async (tagIds) => {
+    const response = await api.post('/tags/export/csv', { tagIds }, {
+      responseType: 'blob',
+    });
+    const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `myinspiretag-selected-tags.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  },
+
+  /** Download selected tags ZIP */
+  downloadSelectedZip: async (tagIds) => {
+    const response = await api.post('/tags/export/zip', { tagIds }, {
+      responseType: 'blob',
+      timeout: 180000,
+    });
+    const blob = new Blob([response.data], { type: 'application/zip' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `MyInspireTag-Selected-QR-Codes.zip`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
   },
 
   /** Update a tag (isActive, subscriptionType) */
@@ -82,20 +176,21 @@ export const adminTagsService = {
     };
   },
 
-  /** Get tag lifecycle stats (fetches all, computes client-side) */
-  getStats: async () => {
-    const response = await api.get('/tags', { params: { limit: 1000 } });
-    const tags = response.data?.data?.data || [];
-    return {
-      total: tags.length,
-      activated: tags.filter((t) => t.isActivated).length,
-      pending: tags.filter((t) => !t.isActivated && t.isActive).length,
-      disabled: tags.filter((t) => !t.isActive).length,
-      free: tags.filter((t) => t.subscriptionType === 'free').length,
-      subscriber: tags.filter((t) => t.subscriptionType === 'subscriber').length,
-      assigned: tags.filter((t) => t.owner).length,
-      unassigned: tags.filter((t) => !t.owner).length,
-    };
+  /** Get tag lifecycle stats (database-wide aggregation) */
+  getStats: async ({ signal } = {}) => {
+    const response = await api.get('/tags/stats', { signal });
+    return (
+      response.data?.data || {
+        total: 0,
+        activated: 0,
+        pending: 0,
+        disabled: 0,
+        free: 0,
+        subscriber: 0,
+        assigned: 0,
+        unassigned: 0,
+      }
+    );
   },
 
   /** Bulk unassign tags — calls Order module for full synchronization */

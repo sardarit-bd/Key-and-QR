@@ -16,10 +16,9 @@ export function useAdminDashboardOverview(params = { range: '30d' }) {
       const res = await adminDashboardService.getOverview(params);
       return res.data;
     },
-    staleTime: 30 * 1000,
+    staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 }
 

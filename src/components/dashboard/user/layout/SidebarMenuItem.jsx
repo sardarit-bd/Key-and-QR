@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
+import { prefetchAdminRouteData } from '@/utils/adminPrefetch';
 
 export default function SidebarMenuItem({
   id,
@@ -12,10 +14,14 @@ export default function SidebarMenuItem({
   badge,
   onClick,
 }) {
+  const queryClient = useQueryClient();
+
   return (
     <Link
       href={href}
       onClick={onClick}
+      onMouseEnter={() => prefetchAdminRouteData(queryClient, href)}
+      onFocus={() => prefetchAdminRouteData(queryClient, href)}
       className={`
         group relative flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[14px] font-medium
         transition-all duration-200 cursor-pointer

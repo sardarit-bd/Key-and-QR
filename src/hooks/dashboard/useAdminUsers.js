@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { adminUsersService } from '@/services/dashboard-service/admin-users.service';
 
 export const ADMIN_USERS_KEYS = {
@@ -18,10 +18,10 @@ export function useAdminUsers(filters = {}) {
       const res = await adminUsersService.getUsers(filters);
       return res.data;
     },
+    placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 }
 
@@ -35,10 +35,10 @@ export function useAdminUsersStats() {
       const res = await adminUsersService.getStats();
       return res.data;
     },
+    placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 }
 

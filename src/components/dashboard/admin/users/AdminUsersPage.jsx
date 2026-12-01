@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { useDebounce } from '@/hooks/search-with-debounce/useDebounce';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
 import { motion } from 'framer-motion';
@@ -43,7 +44,8 @@ export default function AdminUsersPage({
   const [selectedUser, setSelectedUser] = useState(null);
 
   const [limit, setLimit] = useState(ITEMS_PER_PAGE);
-  const filters = { search, role, status, sort, page, limit };
+  const debouncedSearch = useDebounce(search, 300);
+  const filters = { search: debouncedSearch, role, status, sort, page, limit };
   const { data, isLoading, isError, error, refetch } = useAdminUsers(filters);
   const { data: statsData } = useAdminUsersStats();
   const { suspendUser, activateUser, deleteUser, updateUser } = useAdminUserActions();

@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
+import { prefetchAdminRouteData } from '@/utils/adminPrefetch';
 
 /**
  * Sidebar Nav Group — collapsible parent item with children.
@@ -22,6 +24,7 @@ export default function SidebarNavGroup({
   pathname,
   isCollapsed,
 }) {
+  const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const contentRef = useRef(null);
   const [contentHeight, setContentHeight] = useState(0);
@@ -171,6 +174,8 @@ export default function SidebarNavGroup({
               <Link
                 key={child.id}
                 href={child.href}
+                onMouseEnter={() => prefetchAdminRouteData(queryClient, child.href)}
+                onFocus={() => prefetchAdminRouteData(queryClient, child.href)}
                 className={`
                   flex items-center gap-3 px-3 py-2 mt-2 rounded-lg text-sm
                   transition-all duration-200

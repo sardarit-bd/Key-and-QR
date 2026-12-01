@@ -62,7 +62,12 @@ export default function ConfirmDialog({
   const Icon = config.icon;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!isLoading) onOpenChange?.(nextOpen);
+      }}
+    >
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-2 ${config.bgClass}`}>
