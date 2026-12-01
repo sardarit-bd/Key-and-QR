@@ -56,7 +56,7 @@ export default function TagBatchGenerateDialog({
   };
 
   const handleSave = () => {
-    if (!validate()) return;
+    if (isLoading || !validate()) return;
     onSave({ quantity: Number(quantity), prefix: prefix.trim() });
   };
 
@@ -81,7 +81,14 @@ export default function TagBatchGenerateDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!isLoading && !downloadingZip && !downloadingCsv) {
+          onOpenChange?.(nextOpen);
+        }
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-2">
