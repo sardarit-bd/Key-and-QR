@@ -28,7 +28,7 @@ function getStatusKey(tag) {
   return tag.isActivated ? 'active_activated' : 'active_pending';
 }
 
-function TagCard({ tag, onShowQR, onToggleStatus, onDelete }) {
+function TagCard({ tag, isSelected = false, onToggleSelect, onShowQR, onToggleStatus, onDelete }) {
   const sk = getStatusKey(tag);
   const style = STATUS_STYLES[sk];
   const label = STATUS_LABELS[sk];
@@ -52,7 +52,22 @@ function TagCard({ tag, onShowQR, onToggleStatus, onDelete }) {
   const quoteCategory = assignedQuote?.category;
 
   return (
-    <div className="flex items-start gap-3 py-3 px-1 hover:bg-muted/30 rounded-lg transition-colors">
+    <div
+      className={`flex items-start gap-3 py-3 px-2 rounded-lg transition-colors ${
+        isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
+      }`}
+    >
+      {onToggleSelect && (
+        <div className="pt-2.5 flex-shrink-0">
+          <input
+            type="checkbox"
+            checked={isSelected}
+            onChange={() => onToggleSelect(tag._id)}
+            className="w-4 h-4 rounded border-border bg-background cursor-pointer accent-primary"
+            aria-label={`Select tag ${tag.tagCode}`}
+          />
+        </div>
+      )}
       <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
         <QrCode size={18} className="text-indigo-400" />
       </div>
@@ -97,8 +112,18 @@ function TagCard({ tag, onShowQR, onToggleStatus, onDelete }) {
   );
 }
 
-export default function TagMobileCards({ tags = [], onShowQR, onToggleStatus, onDelete }) {
+export default function TagMobileCards({
+  tags = [],
+  selectedIds = [],
+  onToggleSelect,
+  onSelectAll,
+  onShowQR,
+  onToggleStatus,
+  onDelete,
+}) {
   if (tags.length === 0) return null;
+
+  const allSelected = tags.length > 0 && tags.every((t) => selectedIds.includes(t._id));
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="lg:hidden">
@@ -108,11 +133,30 @@ export default function TagMobileCards({ tags = [], onShowQR, onToggleStatus, on
             <QrCode size={18} className="text-indigo-400" />
             All Tags
           </h2>
+          {onSelectAll && (
+            <label className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={onSelectAll}
+                className="w-3.5 h-3.5 rounded border-border bg-background cursor-pointer accent-primary"
+                aria-label="Select all tags on this page"
+              />
+              <span>Select All</span>
+            </label>
+          )}
         </div>
         <div className="divide-y divide-border/50">
           {tags.map((tag, i) => (
             <motion.div key={tag._id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i }}>
-              <TagCard tag={tag} onShowQR={onShowQR} onToggleStatus={onToggleStatus} onDelete={onDelete} />
+              <TagCard
+                tag={tag}
+                isSelected={selectedIds.includes(tag._id)}
+                onToggleSelect={onToggleSelect}
+                onShowQR={onShowQR}
+                onToggleStatus={onToggleStatus}
+                onDelete={onDelete}
+              />
             </motion.div>
           ))}
         </div>

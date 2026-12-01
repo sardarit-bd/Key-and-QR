@@ -421,7 +421,7 @@ export default function AdminTagsPage() {
       <TagsStatsCards stats={statsData || {}} />
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-border pb-2">
+      <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab('all')}
@@ -578,6 +578,9 @@ export default function AdminTagsPage() {
       {tags.length > 0 && (
         <TagMobileCards
           tags={tags}
+          selectedIds={selectedIds}
+          onToggleSelect={handleToggleSelect}
+          onSelectAll={handleSelectAll}
           onShowQR={handleShowQR}
           onToggleStatus={handleToggleStatus}
           onDelete={handleDelete}
