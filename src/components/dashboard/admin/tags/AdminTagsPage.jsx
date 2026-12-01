@@ -93,6 +93,8 @@ export default function AdminTagsPage() {
   const {
     data: batchesResponse,
     isLoading: batchesLoading,
+    isError: batchesError,
+    refetch: refetchBatches,
   } = useAdminTagBatches({ page: batchesPage, limit: 10, includeArchived, enabled: activeTab === 'batches' });
   const { createTag, updateTag, bulkGenerateTags, deleteTag: deleteTagMutation } = useAdminTagActions();
 
@@ -462,6 +464,8 @@ export default function AdminTagsPage() {
           includeArchived={includeArchived}
           onToggleArchived={(val) => { setIncludeArchived(val); setBatchesPage(1); }}
           isLoading={batchesLoading}
+          isError={batchesError}
+          onRetry={refetchBatches}
         />
       ) : (
         <>
@@ -587,7 +591,7 @@ export default function AdminTagsPage() {
           totalPages={meta.totalPage}
           totalItems={meta.total}
           itemsPerPage={limit}
-          onPageChange={setPage}
+          onPageChange={(p) => { setPage(p); setSelectedIds([]); }}
           onItemsPerPageChange={(newLimit) => {
             setLimit(newLimit);
             setPage(1);

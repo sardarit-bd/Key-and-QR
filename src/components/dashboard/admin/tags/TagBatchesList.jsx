@@ -28,6 +28,8 @@ export default function TagBatchesList({
   includeArchived = false,
   onToggleArchived,
   isLoading = false,
+  isError = false,
+  onRetry,
 }) {
   const [downloadingCsvId, setDownloadingCsvId] = useState(null);
   const [downloadingZipId, setDownloadingZipId] = useState(null);
@@ -57,6 +59,25 @@ export default function TagBatchesList({
         {[...Array(4)].map((_, i) => (
           <div key={i} className="h-16 bg-muted rounded-lg" />
         ))}
+      </Card>
+    );
+  }
+
+  if (isError && batches.length === 0) {
+    return (
+      <Card className="p-10 text-center">
+        <AlertTriangle size={36} className="mx-auto mb-3 text-destructive" />
+        <p className="text-sm font-medium text-destructive mb-1">Failed to load batch history</p>
+        <p className="text-xs text-foreground-tertiary mb-4">Please try again.</p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="px-4 py-2 bg-primary text-primary-foreground text-xs font-medium rounded-lg hover:bg-primary/90 transition-colors cursor-pointer"
+          >
+            Try Again
+          </button>
+        )}
       </Card>
     );
   }
@@ -154,7 +175,7 @@ export default function TagBatchesList({
               </div>
 
               {/* Status */}
-              <div>
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full border font-medium inline-flex items-center gap-1 ${
                     isComplete
@@ -167,6 +188,11 @@ export default function TagBatchesList({
                   {isComplete ? <CheckCircle2 size={10} /> : <Clock size={10} />}
                   <span className="capitalize">{batch.status}</span>
                 </span>
+                {batch.isArchived && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full border border-border bg-muted text-foreground-tertiary font-medium">
+                    Archived
+                  </span>
+                )}
               </div>
 
               {/* Quantities */}
