@@ -220,10 +220,10 @@ export default function AdminTagsPage() {
   }, [createTag]);
 
   // Batch generate
-  const handleBatchGenerateSave = useCallback(async ({ quantity, prefix, batchType }) => {
+  const handleBatchGenerateSave = useCallback(async ({ quantity, prefix }) => {
     setBatchLoading(true);
     try {
-      const response = await bulkGenerateTags.mutateAsync({ quantity, prefix, batchType });
+      const response = await bulkGenerateTags.mutateAsync({ quantity, prefix });
       const batchData = response?.data || response;
       if (batchData?.status === 'completed' && batchData?.created === quantity) {
         setCompletedBatch(batchData);
