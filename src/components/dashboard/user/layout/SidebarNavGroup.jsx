@@ -24,6 +24,7 @@ export default function SidebarNavGroup({
   pathname,
   isCollapsed,
 }) {
+  const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const contentRef = useRef(null);
   const [contentHeight, setContentHeight] = useState(0);
