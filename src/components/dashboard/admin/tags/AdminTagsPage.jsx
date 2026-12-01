@@ -223,8 +223,14 @@ export default function AdminTagsPage() {
     try {
       const response = await bulkGenerateTags.mutateAsync({ quantity, prefix, batchType });
       const batchData = response?.data || response;
-      setCompletedBatch(batchData);
-      toast.success(`Batch generated exactly ${quantity} QR tags successfully`);
+      if (batchData?.status === 'completed' && batchData?.created === quantity) {
+        setCompletedBatch(batchData);
+        toast.success(`Batch generated exactly ${batchData.created} QR tags successfully`);
+      } else {
+        toast.error(
+          `Batch generation incomplete: created ${batchData?.created ?? 0} of ${quantity} requested tags.`
+        );
+      }
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to generate tags');
     } finally {
