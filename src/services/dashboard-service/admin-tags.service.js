@@ -64,8 +64,11 @@ export const adminTagsService = {
   },
 
   /** Get all batches */
-  getAllBatches: async ({ page = 1, limit = 10 } = {}, { signal } = {}) => {
-    const response = await api.get('/tags/batches', { params: { page, limit }, signal });
+  getAllBatches: async ({ page = 1, limit = 10, includeArchived = false } = {}, { signal } = {}) => {
+    const response = await api.get('/tags/batches', {
+      params: { page, limit, includeArchived: String(includeArchived) },
+      signal,
+    });
     return response.data;
   },
 

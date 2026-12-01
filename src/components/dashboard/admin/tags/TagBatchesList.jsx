@@ -25,6 +25,8 @@ export default function TagBatchesList({
   onDownloadZip,
   onDeleteBatch,
   onFilterByBatch,
+  includeArchived = false,
+  onToggleArchived,
   isLoading = false,
 }) {
   const [downloadingCsvId, setDownloadingCsvId] = useState(null);
@@ -83,7 +85,20 @@ export default function TagBatchesList({
             Manage batches, download manufacturing files, and clean up test batches safely.
           </p>
         </div>
-        <span className="text-xs text-foreground-tertiary">{meta.total} total batch(es)</span>
+        <div className="flex items-center gap-3">
+          {onToggleArchived && (
+            <label className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={includeArchived}
+                onChange={(e) => onToggleArchived(e.target.checked)}
+                className="w-3.5 h-3.5 rounded border-border bg-background cursor-pointer accent-primary"
+              />
+              <span>Show Archived</span>
+            </label>
+          )}
+          <span className="text-xs text-foreground-tertiary">{meta.total} total batch(es)</span>
+        </div>
       </div>
 
       <div className="hidden lg:grid grid-cols-[minmax(0,1.8fr)_minmax(0,0.9fr)_minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_minmax(0,1.8fr)] items-center gap-2 px-2 pb-2 text-[10px] text-foreground-tertiary font-medium uppercase tracking-wider border-b border-border/50">

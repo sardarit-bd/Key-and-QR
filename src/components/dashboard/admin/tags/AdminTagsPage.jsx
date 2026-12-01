@@ -57,6 +57,7 @@ export default function AdminTagsPage() {
 
   // Batch history state
   const [batchesPage, setBatchesPage] = useState(1);
+  const [includeArchived, setIncludeArchived] = useState(false);
   const [batchToDelete, setBatchToDelete] = useState(null);
   const [batchDeleteOpen, setBatchDeleteOpen] = useState(false);
   const [batchDeleteLoading, setBatchDeleteLoading] = useState(false);
@@ -92,7 +93,7 @@ export default function AdminTagsPage() {
   const {
     data: batchesResponse,
     isLoading: batchesLoading,
-  } = useAdminTagBatches({ page: batchesPage, limit: 10, enabled: activeTab === 'batches' });
+  } = useAdminTagBatches({ page: batchesPage, limit: 10, includeArchived, enabled: activeTab === 'batches' });
   const { createTag, updateTag, bulkGenerateTags, deleteTag: deleteTagMutation } = useAdminTagActions();
 
   const tags = data?.data || [];
@@ -300,12 +301,13 @@ export default function AdminTagsPage() {
       toast.success(`Tag "${assignTag.tagCode}" assigned to order successfully`);
       setAssignOpen(false);
       setAssignTag(null);
-      refetch();
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.lists() });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.stats });
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to assign tag');
       throw err;
     }
-  }, [assignTag, refetch]);
+  }, [assignTag, queryClient]);
 
   // Toggle status (enable/disable)
   const handleToggleStatus = useCallback((tag) => {
@@ -354,23 +356,7 @@ export default function AdminTagsPage() {
     }
   }, [tagToDelete, deleteTagMutation]);
 
-  // Loading
-  if (isLoading && tags.length === 0) {
-    return (
-      <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 space-y-4 animate-pulse">
-        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
-          {[...Array(8)].map((_, i) => <div key={i} className="bg-card rounded-[22px] border border-border h-20" />)}
-        </div>
-        <div className="h-9 bg-card rounded-lg border border-border w-full" />
-        <div className="bg-card rounded-[22px] border border-border p-6 space-y-4">
-          <div className="h-4 bg-muted rounded w-24" />
-          {[...Array(5)].map((_, i) => <div key={i} className="h-12 bg-muted rounded-lg" />)}
-        </div>
-      </div>
-    );
-  }
-
-  // Error
+  // Error (only if initial load fails with no cached data)
   if (isError && tags.length === 0) {
     return (
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 flex items-center justify-center">
@@ -467,6 +453,8 @@ export default function AdminTagsPage() {
           onDownloadZip={handleDownloadZip}
           onDeleteBatch={handleDeleteBatchPrompt}
           onFilterByBatch={handleFilterByBatch}
+          includeArchived={includeArchived}
+          onToggleArchived={(val) => { setIncludeArchived(val); setBatchesPage(1); }}
           isLoading={batchesLoading}
         />
       ) : (
