@@ -188,7 +188,7 @@ export default function TagBatchesList({
                   {isComplete ? <CheckCircle2 size={10} /> : <Clock size={10} />}
                   <span className="capitalize">{batch.status}</span>
                 </span>
-                {batch.isArchived && (
+                {(batch.isArchived || remaining === 0) && (
                   <span className="text-[10px] px-2 py-0.5 rounded-full border border-border bg-muted text-foreground-tertiary font-medium">
                     Archived
                   </span>
