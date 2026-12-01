@@ -20,7 +20,7 @@ export function useAdminTags(filters = {}) {
       return res; // { data, meta }
     },
     placeholderData: keepPreviousData,
-    staleTime: 30 * 1000,
+    staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
   });
@@ -33,7 +33,7 @@ export function useAdminTagStats() {
     queryFn: async ({ signal }) => {
       return adminTagsService.getStats({ signal });
     },
-    staleTime: 30 * 1000,
+    staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
   });
 }
@@ -47,7 +47,7 @@ export function useAdminTagBatches({ page = 1, limit = 10, includeArchived = fal
     },
     enabled,
     placeholderData: keepPreviousData,
-    staleTime: 30 * 1000,
+    staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
   });
 }
