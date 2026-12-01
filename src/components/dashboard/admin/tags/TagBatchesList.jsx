@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Layers, FileText, Download, Trash2, Loader2, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
+import { Layers, FileText, Download, Trash2, Loader2, CheckCircle2, Clock, AlertTriangle, FlaskConical, PackageCheck } from 'lucide-react';
 import Card from '@/components/dashboard/user/dashboard/Card';
 import Pagination from '@/components/ui/Pagination';
 
@@ -149,13 +149,13 @@ export default function TagBatchesList({
                 <button
                   type="button"
                   onClick={() => onFilterByBatch && onFilterByBatch(batch.batchId)}
-                  className="font-mono text-xs font-semibold text-primary hover:underline text-left truncate block max-w-full"
+                  className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline text-left truncate block max-w-full cursor-pointer"
                   title="Click to filter tags by this batch"
                 >
                   {batch.batchId}
                 </button>
-                <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-foreground-tertiary">
-                  <span>Prefix: <strong>{batch.prefix}</strong></span>
+                <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-muted-foreground">
+                  <span>Prefix: <strong className="text-foreground">{batch.prefix}</strong></span>
                   <span>•</span>
                   <span>{formatDate(batch.createdAt)}</span>
                 </div>
@@ -164,12 +164,13 @@ export default function TagBatchesList({
               {/* Type Badge */}
               <div>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full border font-medium inline-flex items-center gap-1 ${
+                  className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium inline-flex items-center gap-1 ${
                     isTesting
-                      ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                      : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                   }`}
                 >
+                  {isTesting ? <FlaskConical size={11} /> : <PackageCheck size={11} />}
                   {isTesting ? 'Testing' : 'Production'}
                 </span>
               </div>
@@ -177,19 +178,19 @@ export default function TagBatchesList({
               {/* Status */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full border font-medium inline-flex items-center gap-1 ${
+                  className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium inline-flex items-center gap-1 ${
                     isComplete
-                      ? 'bg-primary/10 text-primary border-primary/20'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                       : batch.status === 'processing'
-                      ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                      : 'bg-destructive/10 text-destructive border-destructive/20'
+                      ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30'
+                      : 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30'
                   }`}
                 >
-                  {isComplete ? <CheckCircle2 size={10} /> : <Clock size={10} />}
+                  {isComplete ? <CheckCircle2 size={11} /> : <Clock size={11} />}
                   <span className="capitalize">{batch.status}</span>
                 </span>
                 {(batch.isArchived || remaining === 0) && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full border border-border bg-muted text-foreground-tertiary font-medium">
+                  <span className="text-[11px] px-2 py-0.5 rounded-full border border-border bg-muted text-muted-foreground font-medium">
                     Archived
                   </span>
                 )}
@@ -198,15 +199,15 @@ export default function TagBatchesList({
               {/* Quantities */}
               <div>
                 <span className="font-semibold text-foreground">{remaining}</span>
-                <span className="text-foreground-tertiary"> / {batch.requestedQuantity} tags</span>
+                <span className="text-muted-foreground"> / {batch.requestedQuantity} tags</span>
               </div>
 
               {/* Available vs Claimed */}
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 text-[11px]">
-                  <span className="text-blue-400">● {available} Available</span>
-                  <span className="text-foreground-tertiary">•</span>
-                  <span className="text-emerald-400">● {claimed} Claimed</span>
+                  <span className="text-blue-600 dark:text-blue-400 font-medium">● {available} Available</span>
+                  <span className="text-muted-foreground">•</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">● {claimed} Claimed</span>
                 </div>
               </div>
 
@@ -231,7 +232,7 @@ export default function TagBatchesList({
                   type="button"
                   onClick={() => handleZip(batch.batchId)}
                   disabled={downloadingZipId === batch.batchId || remaining === 0}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary/30 bg-primary/10 hover:bg-primary/20 text-[11px] font-medium text-primary transition-all cursor-pointer disabled:opacity-40"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-[11px] font-medium text-indigo-600 dark:text-indigo-300 transition-all cursor-pointer disabled:opacity-40"
                   title="Download ZIP with high-res QR images"
                 >
                   {downloadingZipId === batch.batchId ? (
@@ -246,7 +247,7 @@ export default function TagBatchesList({
                   type="button"
                   onClick={() => onDeleteBatch && onDeleteBatch(batch)}
                   disabled={remaining === 0}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-[11px] font-medium text-destructive transition-all cursor-pointer disabled:opacity-40"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-[11px] font-medium text-red-600 dark:text-red-400 transition-all cursor-pointer disabled:opacity-40"
                   title="Delete all eligible tags in this batch"
                 >
                   <Trash2 size={12} />
