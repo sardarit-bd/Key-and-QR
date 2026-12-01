@@ -1,17 +1,21 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { QrCode, Layers, Plus, Download, FileText, Trash2, X, Loader2 } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { getPublicTagUrl } from '@/utils/qr.utils';
+import { useDebounce } from '@/hooks/search-with-debounce/useDebounce';
 import Card from '@/components/dashboard/user/dashboard/Card';
 import {
   useAdminTags,
   useAdminTagStats,
+  useAdminTagBatches,
   useAdminTagActions,
+  ADMIN_TAGS_KEYS,
 } from '@/hooks/dashboard/useAdminTags';
 import { adminTagsService } from '@/services/dashboard-service/admin-tags.service';
 import { adminOrdersService } from '@/services/dashboard-service/admin-orders.service';
@@ -30,26 +34,29 @@ import Pagination from '@/components/ui/Pagination';
 const ITEMS_PER_PAGE = 50;
 
 // Map frontend filter names to backend query params
-function mapFilters({ search, status, page, limit }) {
+function mapFilters({ search, batchId, status, page, limit }) {
   const filters = { page, limit };
   if (search) filters.search = search;
+  if (batchId) filters.batchId = batchId;
   if (status && status !== 'all') filters.status = status;
   return filters;
 }
 
 export default function AdminTagsPage() {
+  const queryClient = useQueryClient();
+
   // Tabs: 'all' | 'batches'
   const [activeTab, setActiveTab] = useState('all');
 
   // Filters
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
+  const [batchId, setBatchId] = useState('');
   const [status, setStatus] = useState('all');
   const [page, setPage] = useState(1);
 
   // Batch history state
   const [batchesPage, setBatchesPage] = useState(1);
-  const [batchesData, setBatchesData] = useState({ data: [], meta: { page: 1, totalPage: 1, total: 0 } });
-  const [batchesLoading, setBatchesLoading] = useState(false);
   const [batchToDelete, setBatchToDelete] = useState(null);
   const [batchDeleteOpen, setBatchDeleteOpen] = useState(false);
   const [batchDeleteLoading, setBatchDeleteLoading] = useState(false);
@@ -79,32 +86,18 @@ export default function AdminTagsPage() {
 
   // Data
   const [limit, setLimit] = useState(ITEMS_PER_PAGE);
-  const filters = mapFilters({ search, status, page, limit });
-  const { data, isLoading, isError, error, refetch } = useAdminTags(filters);
-  const { data: statsData, refetch: refetchStats } = useAdminTagStats();
+  const filters = mapFilters({ search: debouncedSearch, batchId, status, page, limit });
+  const { data, isLoading, isFetching, isError, error, refetch } = useAdminTags(filters);
+  const { data: statsData } = useAdminTagStats();
+  const {
+    data: batchesResponse,
+    isLoading: batchesLoading,
+  } = useAdminTagBatches({ page: batchesPage, limit: 10, enabled: activeTab === 'batches' });
   const { createTag, updateTag, bulkGenerateTags, deleteTag: deleteTagMutation } = useAdminTagActions();
 
   const tags = data?.data || [];
   const meta = data?.meta || { page: 1, totalPage: 0, total: 0 };
-
-  // Fetch batches
-  const fetchBatches = useCallback(async (p = 1) => {
-    setBatchesLoading(true);
-    try {
-      const res = await adminTagsService.getAllBatches({ page: p, limit: 10 });
-      setBatchesData(res || { data: [], meta: { page: 1, totalPage: 1, total: 0 } });
-    } catch (err) {
-      toast.error('Failed to load batch history');
-    } finally {
-      setBatchesLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (activeTab === 'batches') {
-      fetchBatches(batchesPage);
-    }
-  }, [activeTab, batchesPage, fetchBatches]);
+  const batchesData = batchesResponse || { data: [], meta: { page: 1, totalPage: 1, total: 0 } };
 
   // Trigger file download offscreen when downloadTag is set
   useEffect(() => {
@@ -195,14 +188,15 @@ export default function AdminTagsPage() {
       }
       setBulkDeleteOpen(false);
       setSelectedIds([]);
-      refetch();
-      refetchStats();
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.lists() });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.stats });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.batchesAll() });
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to delete tags');
     } finally {
       setBulkDeleteLoading(false);
     }
-  }, [selectedIds, refetch]);
+  }, [selectedIds, queryClient]);
 
   // QR & Download Actions
   const handleShowQR = useCallback((tag) => setQrTag(tag), []);
@@ -230,16 +224,12 @@ export default function AdminTagsPage() {
       const batchData = response?.data || response;
       setCompletedBatch(batchData);
       toast.success(`Batch generated exactly ${quantity} QR tags successfully`);
-      refetch();
-      if (activeTab === 'batches') {
-        fetchBatches(1);
-      }
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to generate tags');
     } finally {
       setBatchLoading(false);
     }
-  }, [bulkGenerateTags, refetch, activeTab, fetchBatches]);
+  }, [bulkGenerateTags]);
 
   const handleDeleteBatchPrompt = useCallback((batch) => {
     setBatchToDelete(batch);
@@ -260,20 +250,22 @@ export default function AdminTagsPage() {
       }
       setBatchDeleteOpen(false);
       setBatchToDelete(null);
-      fetchBatches(batchesPage);
-      refetch();
-      refetchStats();
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.lists() });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.stats });
+      queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.batchesAll() });
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to delete batch');
     } finally {
       setBatchDeleteLoading(false);
     }
-  }, [batchToDelete, batchesPage, fetchBatches, refetch]);
+  }, [batchToDelete, queryClient]);
 
-  const handleFilterByBatch = useCallback((batchId) => {
-    setSearch(batchId);
+  const handleFilterByBatch = useCallback((selectedBatchId) => {
+    setBatchId(selectedBatchId);
+    setSearch('');
     setActiveTab('all');
     setPage(1);
+    setSelectedIds([]);
   }, []);
 
   const handleDownloadCsv = useCallback(async (batchId) => {
@@ -486,7 +478,20 @@ export default function AdminTagsPage() {
             status={status}
             onStatusChange={handleStatusChange}
             totalItems={meta.total}
+            isLoading={isFetching}
           />
+          {batchId && (
+            <div className="flex items-center gap-2 text-xs text-foreground-secondary">
+              <span>Filtering by Batch: <strong className="font-mono text-primary">{batchId}</strong></span>
+              <button
+                type="button"
+                onClick={() => { setBatchId(''); setPage(1); setSelectedIds([]); }}
+                className="text-destructive hover:underline cursor-pointer"
+              >
+                Clear Batch Filter
+              </button>
+            </div>
+          )}
 
           {/* Bulk Action Toolbar */}
       {selectedIds.length > 0 && (

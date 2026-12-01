@@ -1,10 +1,13 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { adminTagsService } from '@/services/dashboard-service/admin-tags.service';
 
 export const ADMIN_TAGS_KEYS = {
   all: ['admin-tags'],
+  lists: () => ['admin-tags', 'list'],
   list: (filters) => ['admin-tags', 'list', filters],
   stats: ['admin-tags', 'stats'],
+  batchesAll: () => ['admin-tags', 'batches'],
+  batches: (page, limit) => ['admin-tags', 'batches', { page, limit }],
   detail: (code) => ['admin-tags', 'detail', code],
 };
 
@@ -12,14 +15,14 @@ export const ADMIN_TAGS_KEYS = {
 export function useAdminTags(filters = {}) {
   return useQuery({
     queryKey: ADMIN_TAGS_KEYS.list(filters),
-    queryFn: async () => {
-      const res = await adminTagsService.getTags(filters);
+    queryFn: async ({ signal }) => {
+      const res = await adminTagsService.getTags(filters, { signal });
       return res; // { data, meta }
     },
+    placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 }
 
@@ -27,9 +30,23 @@ export function useAdminTags(filters = {}) {
 export function useAdminTagStats() {
   return useQuery({
     queryKey: ADMIN_TAGS_KEYS.stats,
-    queryFn: async () => {
-      return adminTagsService.getStats();
+    queryFn: async ({ signal }) => {
+      return adminTagsService.getStats({ signal });
     },
+    staleTime: 30 * 1000,
+    gcTime: 5 * 60 * 1000,
+  });
+}
+
+/** Fetch paginated batch history on demand */
+export function useAdminTagBatches({ page = 1, limit = 10, enabled = true } = {}) {
+  return useQuery({
+    queryKey: ADMIN_TAGS_KEYS.batches(page, limit),
+    queryFn: async ({ signal }) => {
+      return adminTagsService.getAllBatches({ page, limit }, { signal });
+    },
+    enabled,
+    placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
   });
@@ -53,8 +70,14 @@ export function useAdminTagDetail(tagCode, options = {}) {
 export function useAdminTagActions() {
   const queryClient = useQueryClient();
 
-  const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.all });
+  const invalidateTagsAndStats = () => {
+    queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.lists() });
+    queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.stats });
+  };
+
+  const invalidateAllTagData = () => {
+    invalidateTagsAndStats();
+    queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.batchesAll() });
   };
 
   const createTag = useMutation({
@@ -62,7 +85,7 @@ export function useAdminTagActions() {
       const res = await adminTagsService.createTag(payload);
       return res.data;
     },
-    onSettled: invalidate,
+    onSuccess: invalidateTagsAndStats,
   });
 
   const updateTag = useMutation({
@@ -70,15 +93,15 @@ export function useAdminTagActions() {
       const res = await adminTagsService.updateTag(id, payload);
       return res.data;
     },
-    onSettled: invalidate,
+    onSuccess: invalidateTagsAndStats,
   });
 
   const bulkGenerateTags = useMutation({
-    mutationFn: async ({ quantity, prefix }) => {
-      const res = await adminTagsService.bulkGenerateTags({ quantity, prefix });
+    mutationFn: async ({ quantity, prefix, batchType }) => {
+      const res = await adminTagsService.bulkGenerateTags({ quantity, prefix, batchType });
       return res;
     },
-    onSettled: invalidate,
+    onSuccess: invalidateAllTagData,
   });
 
   const deleteTag = useMutation({
@@ -86,7 +109,7 @@ export function useAdminTagActions() {
       const res = await adminTagsService.deleteTag(id);
       return res.data;
     },
-    onSettled: invalidate,
+    onSuccess: invalidateAllTagData,
   });
 
   return { createTag, updateTag, bulkGenerateTags, deleteTag };

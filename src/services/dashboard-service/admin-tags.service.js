@@ -9,10 +9,11 @@ import api from '@/lib/api';
  */
 export const adminTagsService = {
   /** Fetch paginated, filterable tags */
-  getTags: async ({ page = 1, limit = 10, search = '', isActivated, isActive, status } = {}) => {
+  getTags: async ({ page = 1, limit = 10, search = '', batchId = '', isActivated, isActive, status } = {}, { signal } = {}) => {
     const params = { page, limit };
 
     if (search) params.search = search;
+    if (batchId) params.batchId = batchId;
     if (isActivated !== undefined && isActivated !== 'all') {
       params.isActivated = isActivated;
     }
@@ -23,7 +24,7 @@ export const adminTagsService = {
       params.status = status;
     }
 
-    const response = await api.get('/tags', { params });
+    const response = await api.get('/tags', { params, signal });
     const raw = response.data?.data;
     const data = Array.isArray(raw?.data) ? raw.data : Array.isArray(raw) ? raw : [];
     const meta = raw?.meta || response.data?.meta || {
@@ -63,8 +64,8 @@ export const adminTagsService = {
   },
 
   /** Get all batches */
-  getAllBatches: async ({ page = 1, limit = 10 } = {}) => {
-    const response = await api.get('/tags/batches', { params: { page, limit } });
+  getAllBatches: async ({ page = 1, limit = 10 } = {}, { signal } = {}) => {
+    const response = await api.get('/tags/batches', { params: { page, limit }, signal });
     return response.data;
   },
 
@@ -173,8 +174,8 @@ export const adminTagsService = {
   },
 
   /** Get tag lifecycle stats (database-wide aggregation) */
-  getStats: async () => {
-    const response = await api.get('/tags/stats');
+  getStats: async ({ signal } = {}) => {
+    const response = await api.get('/tags/stats', { signal });
     return (
       response.data?.data || {
         total: 0,
