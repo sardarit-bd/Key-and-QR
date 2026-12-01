@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { adminProductsService } from '@/services/dashboard-service/admin-products.service';
 
 export const ADMIN_PRODUCTS_KEYS = {
@@ -16,10 +16,10 @@ export function useAdminProducts(filters = {}) {
       const res = await adminProductsService.getProducts(filters);
       return res; // { meta, data }
     },
+    placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 }
 

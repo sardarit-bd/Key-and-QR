@@ -23,10 +23,9 @@ export function useAdminCategories(filters = {}) {
       const res = await categoryService.getAdminCategories(filters);
       return res; // { meta, data } envelope
     },
-    staleTime: 30 * 1000,
+    staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
-    refetchOnWindowFocus: true,
   });
 }
 
