@@ -19,7 +19,7 @@ import { ChevronDown, ShieldCheck, Lock, CreditCard, Gift, Sparkles, AlertCircle
 import CountryCombobox from "@/components/ui/CountryCombobox";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import toast from "react-hot-toast";
 
@@ -71,6 +71,23 @@ export default function Checkout() {
     const [isRedirecting, setIsRedirecting] = useState(false);
     const [fieldErrors, setFieldErrors] = useState({});
     const [checkoutError, setCheckoutError] = useState(null);
+    const idempotencyStateRef = useRef({ fingerprint: null, key: null });
+
+    const getCheckoutIdempotencyKey = (payloadWithoutKey) => {
+        const fingerprint = JSON.stringify(payloadWithoutKey);
+        if (
+            idempotencyStateRef.current.fingerprint === fingerprint &&
+            idempotencyStateRef.current.key
+        ) {
+            return idempotencyStateRef.current.key;
+        }
+        const newKey =
+            typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+                ? crypto.randomUUID()
+                : `chk_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+        idempotencyStateRef.current = { fingerprint, key: newKey };
+        return newKey;
+    };
 
     const [formData, setFormData] = useState(() => {
         if (typeof window !== "undefined") {
@@ -286,7 +303,7 @@ export default function Checkout() {
         // Collect all distinct gift messages across items
         const allGiftMessages = items.flatMap(i => i.giftMessages || []);
 
-        return {
+        const basePayload = {
             items,
             // Legacy support for single product
             productId: items.length === 1 ? items[0].product : undefined,
@@ -303,6 +320,11 @@ export default function Checkout() {
             state: formData.state,
             postalCode: formData.postalCode,
             country: formData.country,
+        };
+
+        return {
+            ...basePayload,
+            idempotencyKey: getCheckoutIdempotencyKey(basePayload),
         };
     };
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import api from "@/lib/api";
 import { setTokens, setUser } from "@/lib/auth-utils";
 import { useAuthStore } from "@/store/authStore";
 
@@ -9,12 +10,10 @@ export default function CallbackContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const { setUser: setStoreUser, setIsInitialized } = useAuthStore();
+    const processedCodeRef = useRef(null);
 
     useEffect(() => {
-        const success = searchParams.get("success");
-        const accessToken = searchParams.get("accessToken");
-        const refreshToken = searchParams.get("refreshToken");
-        const userParam = searchParams.get("user");
+        const code = searchParams.get("code");
         const error = searchParams.get("error");
         const redirect = searchParams.get("redirect");
 
@@ -25,13 +24,33 @@ export default function CallbackContent() {
             return;
         }
 
-        if (success === "true" && accessToken && refreshToken && userParam) {
+        if (!code) {
+            console.error("Invalid callback data");
+            const errRedirect = redirect ? `&redirect=${encodeURIComponent(redirect)}` : "";
+            router.push(`/login?error=invalid_callback${errRedirect}`);
+            return;
+        }
+
+        // Prevent double exchange in React Strict Mode
+        if (processedCodeRef.current === code) {
+            return;
+        }
+        processedCodeRef.current = code;
+
+        const completeSocialLogin = async () => {
             try {
+                const response = await api.post("/auth/social/exchange", { code });
+                const payload = response?.data?.data;
+                const accessToken = payload?.accessToken;
+                const refreshToken = payload?.refreshToken;
+                const user = payload?.user;
+
+                if (!accessToken || !refreshToken || !user) {
+                    throw new Error("Incomplete authentication payload");
+                }
+
                 // Save tokens using centralized auth-utils
                 setTokens(accessToken, refreshToken);
-
-                const user = JSON.parse(decodeURIComponent(userParam));
-                console.log("User from callback:", user);
 
                 // Save user using centralized auth-utils
                 setUser(user);
@@ -43,8 +62,6 @@ export default function CallbackContent() {
                 // Set cookies for middleware
                 document.cookie = `accessToken=${accessToken}; path=/; max-age=900; SameSite=Lax`;
                 document.cookie = `refreshToken=${refreshToken}; path=/; max-age=604800; SameSite=Lax`;
-
-                console.log("Auth successful, store updated");
 
                 // Redirect based on target redirect parameter or user role
                 setTimeout(() => {
@@ -60,17 +77,14 @@ export default function CallbackContent() {
                         router.push("/dashboard/user");
                     }
                 }, 100);
-
             } catch (err) {
                 console.error("Callback processing error:", err);
                 const errRedirect = redirect ? `&redirect=${encodeURIComponent(redirect)}` : "";
                 router.push(`/login?error=callback_processing_failed${errRedirect}`);
             }
-        } else {
-            console.error("Invalid callback data");
-            const errRedirect = redirect ? `&redirect=${encodeURIComponent(redirect)}` : "";
-            router.push(`/login?error=invalid_callback${errRedirect}`);
-        }
+        };
+
+        completeSocialLogin();
     }, [searchParams, router, setStoreUser, setIsInitialized]);
 
     return (
