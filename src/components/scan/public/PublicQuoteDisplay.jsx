@@ -7,7 +7,6 @@ import { Heart, Share2, Sparkles, BookOpen, X, Gift, Check, Music, Clock } from 
 import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import favoriteService from "@/services/favorite-service/favorite.service";
-import premiumService from "@/services/premium-service/premium.service";
 import orderService from "@/services/order.service";
 import { useAuthStore } from "@/store/authStore";
 import {
@@ -422,7 +421,6 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   const [favoriteId, setFavoriteId] = useState(null);
   const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [isClaiming, setIsClaiming] = useState(false);
   const [isClaimed, setIsClaimed] = useState(false);
 
@@ -504,21 +502,11 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
     try {
       setDedicationFavoriteLoading(true);
-      const premium = await premiumService.hasActiveSubscription();
-      if (!premium?.data?.hasActive) {
-        setShowUpgradeModal(true);
-        return;
-      }
       await favoriteService.addFavorite({ quoteId: giftDedication.quoteId });
       setDedicationSaved(true);
       toast.success("Saved gift dedication to favorites!");
     } catch (error) {
-      const code = error.response?.data?.code;
-      if (code === "UPGRADE_REQUIRED") {
-        setShowUpgradeModal(true);
-      } else {
-        toast.error(error.response?.data?.message || "Failed to save dedication");
-      }
+      toast.error(error.response?.data?.message || "Failed to save dedication");
     } finally {
       setDedicationFavoriteLoading(false);
     }
@@ -598,26 +586,16 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
       return;
     }
 
-    // Adding a quote favorite requires Premium (subscriber-only save, P0.5)
+    // Save quote to collection (available to all registered users)
     try {
       setFavoriteLoading(true);
-      const premium = await premiumService.hasActiveSubscription();
-      if (!premium?.data?.hasActive) {
-        setShowUpgradeModal(true);
-        return;
-      }
       const response = await favoriteService.addFavorite({ quoteId: id });
       setSaved(true);
       setFavoriteId(response?.data?._id || null);
       toast.success("Saved to favorites");
     } catch (error) {
       console.error("Favorite action failed:", error);
-      const code = error.response?.data?.code;
-      if (code === "UPGRADE_REQUIRED") {
-        setShowUpgradeModal(true);
-      } else {
-        toast.error(error.response?.data?.message || "Failed to save favorite");
-      }
+      toast.error(error.response?.data?.message || "Failed to save favorite");
     } finally {
       setFavoriteLoading(false);
     }
@@ -1139,44 +1117,6 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                 Log in
               </button>
             </p>
-          </div>
-        </div>
-      )}
-
-      {/* Upgrade Modal */}
-      {showUpgradeModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center px-4">
-          <div className="w-full max-w-md rounded-2xl bg-neutral-900 border border-white/15 p-6 shadow-2xl relative text-white">
-            <button
-              onClick={() => setShowUpgradeModal(false)}
-              className="absolute right-4 top-4 text-white/50 hover:text-white cursor-pointer"
-              aria-label="Close"
-            >
-              <X size={20} />
-            </button>
-            <h3 className="text-xl font-semibold text-white mb-2">
-              Premium required to save quotes
-            </h3>
-            <p className="text-white/70 text-sm mb-5 font-light leading-relaxed">
-              Free accounts can&apos;t save quotes to favorites. Upgrade to Premium for unlimited saves and exclusive categories.
-            </p>
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4 mb-6">
-              <p className="text-amber-200/90 italic text-center text-sm">&ldquo;{quoteText}&rdquo;</p>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => router.push("/dashboard/user/premium")}
-                className="h-11 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 text-black font-bold text-sm shadow-md transition-all active:scale-[0.98] cursor-pointer"
-              >
-                Upgrade Now
-              </button>
-              <button
-                onClick={() => setShowUpgradeModal(false)}
-                className="h-11 rounded-xl border border-white/20 bg-white/5 text-white/80 font-medium text-sm hover:bg-white/10 hover:text-white transition cursor-pointer"
-              >
-                Maybe Later
-              </button>
-            </div>
           </div>
         </div>
       )}
