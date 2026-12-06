@@ -22,6 +22,7 @@ import {
   Layers,
   ImageIcon,
   Megaphone,
+  Music,
 } from "lucide-react";
 
 /**
@@ -301,6 +302,13 @@ export const SIDEBAR_CONFIG = {
       visibility: MENU_VISIBILITY.ADMIN,
     },
     {
+      id: "admin-music",
+      title: "Music Library",
+      icon: Music,
+      href: "/dashboard/admin/music",
+      visibility: MENU_VISIBILITY.ADMIN,
+    },
+    {
       id: "admin-categories",
       title: "Categories",
       icon: Layers,
@@ -423,6 +431,7 @@ export const ICON_MAP = {
   DollarSign,
   Layers,
   ImageIcon,
+  Music,
 };
 
 export default SIDEBAR_CONFIG;
