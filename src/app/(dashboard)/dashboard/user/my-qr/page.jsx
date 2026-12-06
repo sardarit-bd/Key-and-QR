@@ -21,7 +21,7 @@ import {
   Tag as TagIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { QRCodeCanvas } from 'qrcode.react';
 import toast, { Toaster } from 'react-hot-toast';
 import api from '@/lib/api';
@@ -29,7 +29,40 @@ import { Button } from '@/components/ui/button';
 import { getPublicTagUrl } from '@/utils/qr.utils';
 
 export default function MyQRPage() {
+  const queryClient = useQueryClient();
   const [copiedCode, setCopiedCode] = useState(null);
+  const [connectCode, setConnectCode] = useState('');
+  const [isConnecting, setIsConnecting] = useState(false);
+
+  const handleConnectTag = async (e) => {
+    e.preventDefault();
+    const cleaned = connectCode.trim();
+    if (!cleaned || isConnecting) return;
+
+    setIsConnecting(true);
+    try {
+      const res = await api.post('/tags/connect', { tagCode: cleaned });
+      const alreadyLinked = res.data?.data?.alreadyLinked;
+      toast.success(
+        alreadyLinked
+          ? 'This physical tag is already connected to your account.'
+          : 'MyInspireTag connected to your account! Your Collection and Reveal History are preserved.'
+      );
+      setConnectCode('');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['my-assigned-tags'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] }),
+      ]);
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        'Could not connect this physical tag. Please verify the tag code.';
+      toast.error(msg);
+    } finally {
+      setIsConnecting(false);
+    }
+  };
 
   // Fetch assigned tags for the authenticated user
   const {
@@ -107,6 +140,37 @@ export default function MyQRPage() {
             <RefreshCw size={13} className="mr-1.5" />
             Refresh
           </Button>
+        </div>
+
+        {/* Connect MyInspireTag — Link a physical tag to this existing account */}
+        <div className="rounded-2xl border border-accent/25 bg-card p-5 sm:p-6 shadow-sm">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="text-base sm:text-lg font-semibold text-foreground flex items-center gap-2">
+                <TagIcon size={17} className="text-accent" />
+                Connect MyInspireTag
+              </h2>
+              <p className="text-xs sm:text-sm text-foreground-secondary">
+                Enter your physical tag code or paste its QR link to connect it to your account. Your existing Collection and Reveal History will be preserved.
+              </p>
+            </div>
+            <form onSubmit={handleConnectTag} className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto md:min-w-[360px]">
+              <input
+                type="text"
+                value={connectCode}
+                onChange={(e) => setConnectCode(e.target.value)}
+                placeholder="e.g. TAG-XXXX or scan URL"
+                className="flex-1 h-10 px-3.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-accent"
+              />
+              <Button
+                type="submit"
+                disabled={isConnecting || !connectCode.trim()}
+                className="h-10 px-4 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
+              >
+                {isConnecting ? 'Connecting...' : 'Connect Tag'}
+              </Button>
+            </form>
+          </div>
         </div>
 
         {/* Loading State */}

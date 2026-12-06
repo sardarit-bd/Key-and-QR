@@ -138,6 +138,11 @@ export function useRegisterMutation() {
                 } else {
                     router.push("/dashboard/admin");
                 }
+            } else if (data.user?.provider === "local" && !data.user?.isEmailVerified) {
+                const params = new URLSearchParams();
+                if (target) params.set("redirect", target);
+                const query = params.toString();
+                router.push(query ? `/verify-email?${query}` : "/verify-email");
             } else {
                 const defaultTarget = "/dashboard/user";
                 const isScanRedirect = target && (target.startsWith("/t/") || target.startsWith("/tag/"));

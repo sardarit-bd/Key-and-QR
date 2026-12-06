@@ -64,15 +64,17 @@ export default function CallbackContent() {
                 document.cookie = `refreshToken=${refreshToken}; path=/; max-age=604800; SameSite=Lax`;
 
                 // Redirect based on target redirect parameter or user role
+                // Scan redirects (/t/:tagCode or /tag/:tagCode) route to /dashboard/user so the preserved First Quote is shown
                 setTimeout(() => {
-                    if (redirect && redirect.startsWith("/")) {
-                        if ((redirect.startsWith("/dashboard/admin") || redirect.startsWith("/admin")) && user.role !== "admin") {
+                    if (user.role === "admin") {
+                        router.push("/dashboard/admin");
+                    } else if (redirect && redirect.startsWith("/")) {
+                        const isScanRedirect = redirect.startsWith("/t/") || redirect.startsWith("/tag/");
+                        if (redirect.startsWith("/dashboard/admin") || redirect.startsWith("/admin") || isScanRedirect) {
                             router.push("/dashboard/user");
                         } else {
                             router.push(redirect);
                         }
-                    } else if (user.role === "admin") {
-                        router.push("/dashboard/admin");
                     } else {
                         router.push("/dashboard/user");
                     }

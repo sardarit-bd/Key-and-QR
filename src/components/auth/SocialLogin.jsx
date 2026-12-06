@@ -4,17 +4,35 @@ import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { useSearchParams } from "next/navigation";
 
-export default function SocialLogin({ redirect = null }) {
+export default function SocialLogin({ redirect = null, tagCode = null }) {
   const [isLoading, setIsLoading] = useState(false);
   const searchParams = useSearchParams();
   const redirectParam = redirect || searchParams?.get("redirect") || "";
 
   const handleGoogleLogin = () => {
     setIsLoading(true);
-    // Redirect to backend Google OAuth with optional redirect target
-    const targetUrl = redirectParam
-      ? `/api/auth/google?redirect=${encodeURIComponent(redirectParam)}`
-      : "/api/auth/google";
+    let resolvedTagCode = tagCode || searchParams?.get("tagCode") || "";
+    if (!resolvedTagCode && redirectParam) {
+      const tagMatch = redirectParam.match(/^\/(?:t|tag)\/([^/?#]+)/);
+      if (tagMatch) resolvedTagCode = tagMatch[1];
+    }
+    if (!resolvedTagCode && typeof window !== "undefined") {
+      try {
+        const pendingStr = localStorage.getItem("pending_dashboard_quote");
+        if (pendingStr) {
+          const parsed = JSON.parse(pendingStr);
+          if (parsed?.tagCode) resolvedTagCode = parsed.tagCode;
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    const params = new URLSearchParams();
+    if (redirectParam) params.set("redirect", redirectParam);
+    if (resolvedTagCode) params.set("tagCode", resolvedTagCode);
+    const query = params.toString();
+    const targetUrl = query ? `/api/auth/google?${query}` : "/api/auth/google";
     window.location.href = targetUrl;
   };
 
