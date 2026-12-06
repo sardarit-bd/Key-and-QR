@@ -126,8 +126,31 @@ function LoginPageContent() {
 
     setIsSubmitting(true);
 
+    // Preserve tagCode from URL, redirect path, or pending_dashboard_quote
+    let tagCodeToClaim = searchParams.get("tagCode");
+    if (!tagCodeToClaim && redirectPath) {
+      const tagMatch = redirectPath.match(/^\/(?:t|tag)\/([^/?#]+)/);
+      if (tagMatch) tagCodeToClaim = tagMatch[1];
+    }
+    if (!tagCodeToClaim && typeof window !== "undefined") {
+      try {
+        const pendingStr = localStorage.getItem("pending_dashboard_quote");
+        if (pendingStr) {
+          const parsed = JSON.parse(pendingStr);
+          if (parsed?.tagCode) tagCodeToClaim = parsed.tagCode;
+        }
+      } catch {
+        // ignore
+      }
+    }
+
     try {
-      const result = await loginMutation.mutateAsync({ email, password, redirectPath });
+      const result = await loginMutation.mutateAsync({
+        email,
+        password,
+        tagCode: tagCodeToClaim || undefined,
+        redirectPath,
+      });
 
       if (result?.success) {
         if (result.guestClaimed) {
@@ -278,7 +301,7 @@ function LoginPageContent() {
 
             {/* ************* Social Login ************* */}
             <div className="mt-2">
-              <SocialLogin redirect={rawRedirect || ""} />
+              <SocialLogin redirect={rawRedirect || ""} tagCode={searchParams.get("tagCode") || ""} />
             </div>
 
             {/* ************* Register Link ************* */}
@@ -286,7 +309,7 @@ function LoginPageContent() {
               Don't have an account?{" "}
               <Link
                 className="text-gray-900 font-medium hover:underline transition-colors duration-200"
-                href={`/signup${rawRedirect ? `?redirect=${encodeURIComponent(rawRedirect)}` : ''}`}
+                href={`/signup${rawRedirect || searchParams.get("tagCode") ? `?${new URLSearchParams({ ...(rawRedirect ? { redirect: rawRedirect } : {}), ...(searchParams.get("tagCode") ? { tagCode: searchParams.get("tagCode") } : {}) }).toString()}` : ''}`}
               >
                 Sign Up
               </Link>

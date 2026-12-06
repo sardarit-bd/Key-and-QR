@@ -1,47 +1,43 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ScanHistoryDetailModal, ScanHistoryEmptyState, ScanHistoryErrorState, ScanHistoryFilters, ScanHistoryGrid, ScanHistoryHeader, ScanHistorySkeleton, ScanHistoryStats } from '@/components/dashboard/user/scan-history';
+import {
+  ScanHistoryCard,
+  ScanHistoryDetailModal,
+  ScanHistoryEmptyState,
+  ScanHistoryErrorState,
+  ScanHistoryHeader,
+  ScanHistorySkeleton,
+} from '@/components/dashboard/user/scan-history';
 import useScanHistory from '@/hooks/scan-history/useScanHistory';
-import { useQuoteCategories } from '@/hooks/category/useQuoteCategories';
-
 
 /**
- * Scan History Page
- * Route: /dashboard/scan-history
+ * Latest Quotes Page (Customer Dashboard)
+ * Route: /dashboard/user/scan-history
+ *
+ * Displays only the user's 2 most recently revealed quotes with View, Save,
+ * and Share actions. Collection remains a separate feature (/dashboard/user/favorites).
  */
 export default function ScanHistoryPage() {
   const {
     history,
     loading,
     error,
-    stats,
-    search,
-    category,
-    sort,
-    pagination,
     selectedItem,
     isModalOpen,
-    setSearch,
-    setCategory,
-    setSort,
-    handlePageChange,
     viewDetail,
     closeDetail,
-    resetFilters,
-    isAuthenticated,
+    fetchHistory,
   } = useScanHistory();
-  const { data: quoteCategories = [] } = useQuoteCategories();
 
-  // User has scan history if the stats endpoint reports any total scans.
-  const hasAnyHistory = (stats?.totalScans ?? 0) > 0;
-  const hasFilters = Boolean(search || category !== 'all' || sort !== 'newest');
+  // Strictly display at most the 2 most recently revealed quotes
+  const latestQuotes = (history || []).slice(0, 2);
 
   // Loading state
-  if (loading && history.length === 0) {
+  if (loading && latestQuotes.length === 0) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
           <ScanHistoryHeader />
           <div className="mt-6">
             <ScanHistorySkeleton />
@@ -55,25 +51,22 @@ export default function ScanHistoryPage() {
   if (error) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
           <ScanHistoryHeader />
           <div className="mt-6">
-            <ScanHistoryErrorState error={error} onRetry={() => window.location.reload()} />
+            <ScanHistoryErrorState error={error} onRetry={fetchHistory} />
           </div>
         </div>
       </div>
     );
   }
 
-  // Empty state — only when the user has NEVER scanned anything.
-  if (!loading && history.length === 0 && !hasFilters) {
+  // Empty state — when the user has not revealed any quotes yet
+  if (!loading && latestQuotes.length === 0) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
           <ScanHistoryHeader />
-          <div className="mt-6">
-            <ScanHistoryStats stats={stats} loading={loading} />
-          </div>
           <div className="mt-6">
             <ScanHistoryEmptyState />
           </div>
@@ -89,47 +82,24 @@ export default function ScanHistoryPage() {
       transition={{ duration: 0.3 }}
       className="min-h-screen bg-background"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-24">
         {/* Header */}
         <ScanHistoryHeader />
 
-        {/* Stats */}
-        <div className="mt-6">
-          <ScanHistoryStats stats={stats} loading={loading} />
-        </div>
-
-        {/* Filters */}
-        <div className="mt-6">
-          <ScanHistoryFilters
-            search={search}
-            category={category}
-            sort={sort}
-            categories={quoteCategories}
-            onSearchChange={setSearch}
-            onCategoryChange={setCategory}
-            onSortChange={setSort}
-            onReset={resetFilters}
-            totalItems={pagination?.total}
-            isLoading={loading}
-          />
-        </div>
-
-        {/* Grid */}
-        <div className="mt-6">
-          <ScanHistoryGrid
-            history={history}
-            loading={loading}
-            pagination={pagination}
-            onPageChange={handlePageChange}
-            onViewDetail={viewDetail}
-            hasAnyHistory={hasAnyHistory}
-            hasFilters={hasFilters}
-            onResetFilters={resetFilters}
-          />
+        {/* Latest 2 Revealed Quotes */}
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {latestQuotes.map((item) => (
+            <ScanHistoryCard
+              key={item._id}
+              item={item}
+              onViewDetail={viewDetail}
+              view="grid"
+            />
+          ))}
         </div>
       </div>
 
-      {/* Detail Modal */}
+      {/* Quote Detail Modal (View, Save, Share) */}
       <ScanHistoryDetailModal
         isOpen={isModalOpen}
         onClose={closeDetail}

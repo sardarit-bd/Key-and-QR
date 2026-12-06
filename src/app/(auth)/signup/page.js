@@ -57,11 +57,16 @@ function SignUpPageContent() {
   const isPasswordMatched = isConfirmNotEmpty && password === confirmPassword;
   const isPasswordMismatched = isConfirmNotEmpty && password !== confirmPassword;
 
-  // Redirect if already logged in
+  // Redirect if already logged in (allow newly registered unverified local users to proceed to /verify-email)
   useEffect(() => {
-    if (user) {
+    if (user && !isSubmitting) {
       if (user.role === "admin") {
         router.push("/dashboard/admin");
+      } else if (user.provider === "local" && !user.isEmailVerified) {
+        const params = new URLSearchParams();
+        if (rawRedirect) params.set("redirect", rawRedirect);
+        const query = params.toString();
+        router.push(query ? `/verify-email?${query}` : "/verify-email");
       } else {
         const isScanRedirect = redirectPath.startsWith("/t/") || redirectPath.startsWith("/tag/");
         const safeRedirect = redirectPath.startsWith("/dashboard/admin") || redirectPath.startsWith("/admin") || isScanRedirect
@@ -70,7 +75,7 @@ function SignUpPageContent() {
         router.push(safeRedirect);
       }
     }
-  }, [user, router, redirectPath]);
+  }, [user, isSubmitting, router, redirectPath, rawRedirect]);
 
   // Handle registration
   const handleSubmit = async (e) => {
@@ -397,7 +402,7 @@ function SignUpPageContent() {
 
             {/* ************* Social Login ************* */}
             <div className="mt-6">
-              <SocialLogin redirect={rawRedirect || ""} />
+              <SocialLogin redirect={rawRedirect || ""} tagCode={searchParams.get("tagCode") || ""} />
             </div>
 
             {/* ************* Login Link ************* */}
@@ -405,7 +410,7 @@ function SignUpPageContent() {
               Already have an account?{" "}
               <Link 
                 className="text-gray-900 font-medium hover:underline transition-colors duration-200" 
-                href={`/login${rawRedirect ? `?redirect=${encodeURIComponent(rawRedirect)}` : ''}`}
+                href={`/login${rawRedirect || searchParams.get("tagCode") ? `?${new URLSearchParams({ ...(rawRedirect ? { redirect: rawRedirect } : {}), ...(searchParams.get("tagCode") ? { tagCode: searchParams.get("tagCode") } : {}) }).toString()}` : ''}`}
               >
                 Sign In
               </Link>

@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Package, Clock, CheckCircle, XCircle, Truck, ShoppingBag,
   Search, X, Eye, Copy, CreditCard, MapPin, ChevronsRight,
-  AlertCircle, CheckCircle2, Pencil, Lock, Loader2,
+  AlertCircle, CheckCircle2, Pencil, Lock, Loader2, RefreshCw,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -52,14 +52,20 @@ const PAYMENT_STYLES = {
   abandoned:        { label: 'Abandoned',      chip: 'border-slate-500/35 bg-slate-500/15 text-slate-300 dark:text-slate-200 light:text-slate-700' },
 };
 
-const PAYABLE_PAYMENT_STATUSES = ['pending', 'processing', 'failed', 'abandoned'];
-const NON_PAYABLE_FULFILLMENT  = ['cancelled', 'returned', 'delivered'];
-const ADDRESS_LOCKED_STATUSES  = ['shipped', 'delivered', 'cancelled', 'returned'];
+const PENDING_VERIFICATION_STATUSES = ['pending', 'processing'];
+const RETRYABLE_PAYMENT_STATUSES    = ['failed', 'cancelled', 'abandoned'];
+const NON_PAYABLE_FULFILLMENT       = ['cancelled', 'returned', 'delivered'];
+const ADDRESS_LOCKED_STATUSES       = ['shipped', 'delivered', 'cancelled', 'returned'];
+const SAFE_VERIFYING_MESSAGE =
+  "Your payment may have been submitted. We're verifying its status. Please don't make another payment.";
 
 const getFulfillmentStyle = (s) => FULFILLMENT_STYLES[s] || FULFILLMENT_STYLES.pending;
 const getPaymentStyle     = (s) => PAYMENT_STYLES[s]     || PAYMENT_STYLES.pending;
-const isPayable = (order) =>
-  PAYABLE_PAYMENT_STATUSES.includes(order?.paymentStatus) &&
+const isPendingVerification = (order) =>
+  PENDING_VERIFICATION_STATUSES.includes(order?.paymentStatus) &&
+  !NON_PAYABLE_FULFILLMENT.includes(order?.fulfillmentStatus);
+const isRetryable = (order) =>
+  RETRYABLE_PAYMENT_STATUSES.includes(order?.paymentStatus) &&
   !NON_PAYABLE_FULFILLMENT.includes(order?.fulfillmentStatus);
 const isAddressEditable = (order) =>
   !ADDRESS_LOCKED_STATUSES.includes(order?.fulfillmentStatus);
@@ -80,6 +86,7 @@ export default function OrdersPage() {
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
   const [detailId, setDetailId] = useState(null);
+  const [checkingOrderId, setCheckingOrderId] = useState(null);
 
   const debouncedSearch = useDebounce(search, 300);
 
@@ -105,9 +112,35 @@ export default function OrdersPage() {
 
   const handleReset = useCallback(() => { setSearch(''); setStatus('all'); setSort('newest'); }, []);
 
-  const handlePayNow = useCallback((order) => {
+  const handleRetryPayment = useCallback((order) => {
     router.push(`/checkout?orderId=${order._id}`);
   }, [router]);
+
+  const handleCheckPaymentStatus = useCallback(async (order) => {
+    if (!order?._id || checkingOrderId) return;
+    setCheckingOrderId(order._id);
+    try {
+      const res = await api.get(`/payment/status/${order._id}`);
+      const payload = res.data?.data || {};
+      const nextStatus = payload.paymentStatus;
+      await queryClient.invalidateQueries({ queryKey: ['user-orders'] });
+      await queryClient.invalidateQueries({ queryKey: ['order-detail', order._id] });
+
+      if (nextStatus === 'paid') {
+        toast.success('Payment confirmed! Your order is now marked as Paid.');
+      } else if (!payload.verified) {
+        toast(SAFE_VERIFYING_MESSAGE, { icon: '⏳', duration: 5000 });
+      } else if (nextStatus === 'failed' || nextStatus === 'cancelled') {
+        toast.error('Payment did not complete. You can now safely retry payment.');
+      } else {
+        toast(SAFE_VERIFYING_MESSAGE, { icon: '⏳', duration: 5000 });
+      }
+    } catch {
+      toast(SAFE_VERIFYING_MESSAGE, { icon: '⏳', duration: 5000 });
+    } finally {
+      setCheckingOrderId(null);
+    }
+  }, [checkingOrderId, queryClient]);
 
   // Stats from backend meta
   const stats = useMemo(() => ({
@@ -234,7 +267,9 @@ export default function OrdersPage() {
                     {orders.map((order, i) => {
                       const fs = getFulfillmentStyle(order.fulfillmentStatus);
                       const ps = getPaymentStyle(order.paymentStatus);
-                      const payable = isPayable(order);
+                      const pendingCheck = isPendingVerification(order);
+                      const retryable = isRetryable(order);
+                      const isChecking = checkingOrderId === order._id;
                       const itemNames = (order.items || [])
                         .slice(0, 2)
                         .map((it) => it.product?.name || 'Item')
@@ -255,10 +290,21 @@ export default function OrdersPage() {
                           <div className="text-foreground-tertiary text-[12px]">{format(new Date(order.createdAt), 'MMM d, yyyy')}</div>
                           <div className="text-foreground font-medium">${Number(total).toFixed(2)}</div>
                           <div className="flex items-center justify-end gap-1">
-                            {payable && (
-                              <button onClick={() => handlePayNow(order)} title="Pay Now"
+                            {pendingCheck && (
+                              <button
+                                onClick={() => handleCheckPaymentStatus(order)}
+                                disabled={isChecking}
+                                title="Check Payment Status"
+                                className="inline-flex items-center gap-1 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2 py-1 text-[11px] font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors cursor-pointer disabled:opacity-50"
+                              >
+                                <RefreshCw size={11} className={isChecking ? 'animate-spin' : ''} />
+                                {isChecking ? 'Checking...' : 'Check Payment Status'}
+                              </button>
+                            )}
+                            {retryable && (
+                              <button onClick={() => handleRetryPayment(order)} title="Retry Payment"
                                 className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer">
-                                <CreditCard size={11} /> Pay Now
+                                <CreditCard size={11} /> Retry Payment
                               </button>
                             )}
                             <button onClick={() => setDetailId(order._id)} className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center hover:bg-primary/20 transition-colors cursor-pointer" title="View Details"><Eye size={13} className="text-primary" /></button>
@@ -276,7 +322,9 @@ export default function OrdersPage() {
                 {orders.map((order) => {
                   const fs = getFulfillmentStyle(order.fulfillmentStatus);
                   const ps = getPaymentStyle(order.paymentStatus);
-                  const payable = isPayable(order);
+                  const pendingCheck = isPendingVerification(order);
+                  const retryable = isRetryable(order);
+                  const isChecking = checkingOrderId === order._id;
                   const total = order.grandTotal || order.total || 0;
                   return (
                     <div key={order._id} className={`${CARD_SURFACE} p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-[0_24px_48px_-16px_rgb(0_0_0/0.55)]`}>
@@ -295,11 +343,26 @@ export default function OrdersPage() {
                         ))}
                         {(order.items?.length || 0) > 2 && <span className="text-[11px] text-foreground-tertiary">+{order.items.length - 2} more</span>}
                       </div>
+                      {pendingCheck && (
+                        <p className="mt-2 rounded-lg border border-blue-500/25 bg-blue-500/10 px-2.5 py-1.5 text-[11px] text-blue-300 light:text-blue-700">
+                          {SAFE_VERIFYING_MESSAGE}
+                        </p>
+                      )}
                       <div className="mt-3 flex items-center gap-1 justify-end">
-                        {payable && (
-                          <button onClick={() => handlePayNow(order)}
+                        {pendingCheck && (
+                          <button
+                            onClick={() => handleCheckPaymentStatus(order)}
+                            disabled={isChecking}
+                            className="inline-flex items-center gap-1 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw size={11} className={isChecking ? 'animate-spin' : ''} />
+                            {isChecking ? 'Checking...' : 'Check Payment Status'}
+                          </button>
+                        )}
+                        {retryable && (
+                          <button onClick={() => handleRetryPayment(order)}
                             className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer">
-                            <CreditCard size={11} /> Pay Now
+                            <CreditCard size={11} /> Retry Payment
                           </button>
                         )}
                         <Button variant="ghost" size="sm" onClick={() => setDetailId(order._id)} className="cursor-pointer gap-1 text-foreground-tertiary hover:text-foreground"><Eye size={14} /> Details</Button>
@@ -320,7 +383,9 @@ export default function OrdersPage() {
         <OrderDetailModal
           orderId={detailId}
           onClose={() => setDetailId(null)}
-          onPayNow={handlePayNow}
+          onRetryPayment={handleRetryPayment}
+          onCheckPaymentStatus={handleCheckPaymentStatus}
+          checkingOrderId={checkingOrderId}
           onOrderUpdated={() => {
             queryClient.invalidateQueries({ queryKey: ['user-orders'] });
             queryClient.invalidateQueries({ queryKey: ['order-detail', detailId] });
@@ -474,7 +539,7 @@ function AddressForm({ initialAddress, onSubmit, isSubmitting }) {
 
 // ===== Order Detail Modal =====
 
-function OrderDetailModal({ orderId, onClose, onPayNow, onOrderUpdated }) {
+function OrderDetailModal({ orderId, onClose, onRetryPayment, onCheckPaymentStatus, checkingOrderId, onOrderUpdated }) {
   const queryClient = useQueryClient();
   const [showAddressForm, setShowAddressForm] = useState(false);
 
@@ -511,7 +576,9 @@ function OrderDetailModal({ orderId, onClose, onPayNow, onOrderUpdated }) {
   });
 
   const canEditAddress = order && isAddressEditable(order);
-  const canPay = order && isPayable(order);
+  const pendingCheck = order && isPendingVerification(order);
+  const canRetry = order && isRetryable(order);
+  const isChecking = order && checkingOrderId === order._id;
   const fs = order ? getFulfillmentStyle(order.fulfillmentStatus) : null;
   const ps = order ? getPaymentStyle(order.paymentStatus) : null;
 
@@ -543,16 +610,36 @@ function OrderDetailModal({ orderId, onClose, onPayNow, onOrderUpdated }) {
                     </div>
                   </div>
 
-                  {/* Pay Now banner */}
-                  {canPay && (
+                  {/* Payment Status Verification Banner (PENDING / PROCESSING — never shows Pay Now) */}
+                  {pendingCheck && (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-blue-500/25 bg-blue-500/10 p-3.5">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <Clock size={16} className="text-blue-400 shrink-0 mt-0.5" />
+                        <p className="text-[12.5px] text-blue-300 light:text-blue-800 font-medium leading-relaxed">
+                          {SAFE_VERIFYING_MESSAGE}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => onCheckPaymentStatus(order)}
+                        disabled={isChecking}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/20 px-3 py-1.5 text-[12px] font-semibold text-blue-300 light:text-blue-800 hover:bg-blue-500/30 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                      >
+                        <RefreshCw size={12} className={isChecking ? 'animate-spin' : ''} />
+                        {isChecking ? 'Checking...' : 'Check Payment Status'}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Retry Payment Banner (ONLY for verified FAILED / CANCELLED orders) */}
+                  {canRetry && (
                     <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 p-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <AlertCircle size={16} className="text-amber-400 shrink-0" />
-                        <p className="text-[13px] text-amber-300 font-medium truncate">Payment pending — complete your order</p>
+                        <p className="text-[13px] text-amber-300 font-medium truncate">Payment did not complete — retry safely</p>
                       </div>
-                      <button onClick={() => { onClose(); onPayNow(order); }}
+                      <button onClick={() => { onClose(); onRetryPayment(order); }}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/20 px-3 py-1.5 text-[12px] font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer shrink-0">
-                        <CreditCard size={12} /> Pay Now <ChevronsRight size={12} />
+                        <CreditCard size={12} /> Retry Payment <ChevronsRight size={12} />
                       </button>
                     </div>
                   )}

@@ -24,8 +24,8 @@ const DEFAULT_ACTIONS = [
   },
   {
     id: 'scan-history',
-    label: 'Scan History',
-    description: 'Your scanned tags and QR codes',
+    label: 'Latest Quotes',
+    description: 'Your 2 most recently revealed quotes',
     href: '/dashboard/user/scan-history',
     tone: 'default',
   },

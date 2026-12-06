@@ -63,17 +63,26 @@ export const isValidPostalCode = (postalCode) => {
     return { valid: true, error: null };
 };
 
-// Country validation
+// Country validation — Domestic shipping restricted to USA only
+const ALLOWED_US_COUNTRIES = new Set(['US', 'USA', 'UNITED STATES', 'UNITED STATES OF AMERICA']);
 export const isValidCountry = (country) => {
-    if (!country || typeof country !== 'string' || country.trim() === '' || country === 'Select your country') {
-        return { valid: false, error: 'Please select a country' };
+    if (!country || typeof country !== 'string' || country.trim() === '') {
+        return { valid: false, error: 'United States (USA) shipping is required' };
+    }
+    if (!ALLOWED_US_COUNTRIES.has(country.trim().toUpperCase())) {
+        return { valid: false, error: 'Domestic shipping is currently available within the United States (USA) only' };
     }
     return { valid: true, error: null };
 };
 
-// Gift message validation
-export const isValidGiftMessage = (message) => {
-    if (!message) return { valid: true, error: null };
+// Gift message validation (required for gift orders; From remains optional)
+export const isValidGiftMessage = (message, required = false) => {
+    if (!message || !message.trim()) {
+        if (required) {
+            return { valid: false, error: 'Gift message is required for gift orders' };
+        }
+        return { valid: true, error: null };
+    }
     if (message.length > 500) {
         return { valid: false, error: 'Gift message cannot exceed 500 characters' };
     }
@@ -84,8 +93,11 @@ export const isValidGiftMessage = (message) => {
 export const validateCheckoutForm = (formData) => {
     const errors = {};
 
-    const emailValidation = isValidEmail(formData.email);
-    if (!emailValidation.valid) errors.email = emailValidation.error;
+    // Email is collected directly by Stripe Hosted Checkout when not already known
+    if (formData.email && formData.email.trim()) {
+        const emailValidation = isValidEmail(formData.email);
+        if (!emailValidation.valid) errors.email = emailValidation.error;
+    }
 
     const nameValidation = isValidName(formData.fullName);
     if (!nameValidation.valid) errors.fullName = nameValidation.error;
@@ -109,7 +121,7 @@ export const validateCheckoutForm = (formData) => {
     if (!postalValidation.valid) errors.postalCode = postalValidation.error;
 
     if (formData.purchaseType === 'gift') {
-        const giftValidation = isValidGiftMessage(formData.giftMessage);
+        const giftValidation = isValidGiftMessage(formData.giftMessage, true);
         if (!giftValidation.valid) errors.giftMessage = giftValidation.error;
     }
 

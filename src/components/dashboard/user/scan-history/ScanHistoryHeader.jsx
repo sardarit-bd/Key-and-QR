@@ -24,10 +24,10 @@ export default function ScanHistoryHeader() {
 
           <div>
             <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-foreground sm:text-3xl md:text-[34px]">
-              Scan History
+              Latest Quotes
             </h1>
             <p className="mt-1 text-sm text-foreground-tertiary">
-              Every message you&apos;ve discovered through your journey
+              Your 2 most recently revealed quotes — revisit, save, or share anytime
             </p>
           </div>
         </div>
@@ -42,7 +42,7 @@ export default function ScanHistoryHeader() {
           {/* Sheen sweep on hover */}
           <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
           <Sparkles className="h-3.5 w-3.5 text-emerald-500 transition-transform duration-300 group-hover:rotate-12 light:text-emerald-600" />
-          <span>Scan Journey</span>
+          <span>Back to Overview</span>
           <ArrowRight className="h-3.5 w-3.5 text-emerald-500/70 transition-transform duration-300 group-hover:translate-x-0.5 light:text-emerald-600/70" />
         </button>
       </Link>

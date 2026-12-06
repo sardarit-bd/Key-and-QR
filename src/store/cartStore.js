@@ -67,6 +67,7 @@ export const useCartStore = create(
                                 purchaseType: product.purchaseType !== undefined ? product.purchaseType : (item.purchaseType || "self"),
                                 giftOption: product.giftOption !== undefined ? product.giftOption : (item.giftOption || "same"),
                                 giftMessage: product.giftMessage !== undefined ? product.giftMessage : item.giftMessage,
+                                giftSenderName: product.giftSenderName !== undefined ? product.giftSenderName : (item.giftSenderName || null),
                                 giftMessages: product.giftMessages !== undefined ? product.giftMessages : (item.giftMessages || []),
                                 stock: typeof resolvedStock === 'number' ? resolvedStock : item.stock,
                                 stockQuantity: typeof resolvedStock === 'number' ? resolvedStock : item.stockQuantity,
@@ -82,6 +83,7 @@ export const useCartStore = create(
                             purchaseType: product.purchaseType || "self",
                             giftOption: product.giftOption || "same",
                             giftMessage: product.giftMessage || null,
+                            giftSenderName: product.giftSenderName || null,
                             giftMessages: product.giftMessages || [],
                             stock: typeof resolvedStock === 'number' ? resolvedStock : product.stock,
                             stockQuantity: typeof resolvedStock === 'number' ? resolvedStock : product.stockQuantity,
@@ -104,6 +106,25 @@ export const useCartStore = create(
                 set({
                     cart: cart.map((item) =>
                         item.id === id ? { ...item, qty: quantity } : item
+                    ),
+                });
+            },
+
+            // Update gift message / sender metadata directly from Cart
+            updateItemGift: (id, { giftMessage, giftSenderName, giftOption, giftMessages } = {}) => {
+                const { cart } = get();
+                set({
+                    cart: cart.map((item) =>
+                        item.id === id
+                            ? {
+                                  ...item,
+                                  purchaseType: "gift",
+                                  ...(giftOption !== undefined ? { giftOption } : {}),
+                                  ...(giftMessage !== undefined ? { giftMessage: giftMessage?.trim() || null } : {}),
+                                  ...(giftSenderName !== undefined ? { giftSenderName: giftSenderName?.trim() || null } : {}),
+                                  ...(giftMessages !== undefined ? { giftMessages } : {}),
+                              }
+                            : item
                     ),
                 });
             },
@@ -187,6 +208,7 @@ export const useCartStore = create(
                     purchaseType: item.purchaseType || "self",
                     giftOption: item.giftOption || "same",
                     giftMessage: item.giftMessage || null,
+                    giftSenderName: item.giftSenderName || null,
                     giftMessages: item.giftMessages || [],
                 }));
             },

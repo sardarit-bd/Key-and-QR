@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Calendar, Tag, Eye, Share2, Quote as QuoteIcon } from 'lucide-react';
+import { Calendar, Eye, Share2, Quote as QuoteIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 import FavoriteButton from '@/components/ui/FavoriteButton';
@@ -31,8 +31,7 @@ export default function ScanHistoryCard({
   view = 'grid',
 }) {
   const quote = item?.quote;
-  const tag = item?.tag;
-  const category = quote?.category || item?.category || 'motivation';
+  const category = quote?.category || (typeof item?.category === 'object' ? item.category?.slug : item?.category) || 'motivation';
   const categoryLabel = getCategoryLabel(category);
   const chip = getCategoryChipTheme(category);
   const quoteText = quote?.text || (item?.category === 'personal' ? 'Personal Message' : 'Inspiration Quote');
@@ -44,11 +43,12 @@ export default function ScanHistoryCard({
     (typeof quote?.image === 'string' ? quote.image : null) ||
     resolveBackgroundImage(category);
 
-  const formattedDate = item.createdAt
-    ? format(new Date(item.createdAt), 'MMM d, yyyy')
+  const revealTimestamp = item?.receivedAt || item?.revealedAt || item?.createdAt;
+  const formattedDate = revealTimestamp
+    ? format(new Date(revealTimestamp), 'MMM d, yyyy')
     : '';
-  const formattedTime = item.createdAt
-    ? format(new Date(item.createdAt), 'h:mm a')
+  const formattedTime = revealTimestamp
+    ? format(new Date(revealTimestamp), 'h:mm a')
     : '';
 
   const { isShareOpen, shareData, closeShare, shareQuote } = useShareQuote();
@@ -94,10 +94,6 @@ export default function ScanHistoryCard({
             </span>
             <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`}>
               {categoryLabel}
-            </span>
-            <span className="flex items-center gap-1 text-[10px] text-foreground-tertiary">
-              <Tag className="h-3 w-3" />
-              {tag?.tagCode || 'N/A'}
             </span>
             <span className="flex items-center gap-1 text-[10px] text-foreground-tertiary">
               <Calendar className="h-3 w-3" />
@@ -167,14 +163,8 @@ export default function ScanHistoryCard({
         {/* Light-mode warm ivory wash — blends the photo into the Summary-card surface */}
         <div className="pointer-events-none absolute inset-0 light:bg-gradient-to-b light:from-[#FDFBF6]/40 light:via-[#F8F2E7]/35 light:to-[#FBF7EF]/85" />
 
-        {/* Top chips (display-only, not clickable) */}
-        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          {/* Tag chip — matches category chip height/padding/border */}
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/95 backdrop-blur-md light:border-[#E8DFCE]/80 light:bg-white/70 light:text-[#4A3C2D]">
-            <Tag className="h-3 w-3" />
-            {tag?.tagCode || 'N/A'}
-          </span>
-
+        {/* Top category chip (display-only, no Tag ID) */}
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-end gap-2">
           {/* Category chip — readable in both themes */}
           <span
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize backdrop-blur-md ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText} ${chip.glow}`}

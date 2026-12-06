@@ -3,11 +3,10 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Share2, Sparkles, BookOpen, X, Gift, Check, Music, Clock } from "lucide-react";
+import { Heart, Share2, Sparkles, BookOpen, X, Gift, Check, Music, Clock, Info, LayoutDashboard } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import favoriteService from "@/services/favorite-service/favorite.service";
-import premiumService from "@/services/premium-service/premium.service";
 import orderService from "@/services/order.service";
 import { useAuthStore } from "@/store/authStore";
 import {
@@ -20,6 +19,8 @@ import VisualQuoteAudioPlayer from "@/components/public/quote/VisualQuoteAudioPl
 import useShareQuote from "@/hooks/useShareQuote";
 import ShareQuoteModal from "@/components/public/quote/ShareQuoteModal";
 import GiftDedicationCard from "@/components/common/GiftDedicationCard";
+import RevealTransition from "@/components/public/quote/RevealTransition";
+import HowItWorksModal from "@/components/public/quote/HowItWorksModal";
 
 export default function PublicQuoteDisplay({ data, tagCode }) {
   const router = useRouter();
@@ -52,13 +53,66 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   const [showDedicationModal, setShowDedicationModal] = useState(false);
   const [dedicationSaved, setDedicationSaved] = useState(false);
   const [dedicationFavoriteLoading, setDedicationFavoriteLoading] = useState(false);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
+  const [showRevealTransition, setShowRevealTransition] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState(
+    () => quoteData?.defaultCategory || (quoteData?.isSubscriber ? "surprise-me" : "")
+  );
+  // Gifted first-scan ceremony state: "intro" -> "reading" -> "done"
+  const [giftCeremonyStep, setGiftCeremonyStep] = useState(
+    () => (quoteData?.giftCeremonyPending ? "intro" : "done")
+  );
+  const [isOpeningGift, setIsOpeningGift] = useState(false);
+
+  const selectableCategories = useMemo(() => {
+    if (Array.isArray(quoteData?.availableCategories) && quoteData.availableCategories.length > 0) {
+      return quoteData.availableCategories;
+    }
+    return [
+      { slug: "love", name: "Love" },
+      { slug: "strength", name: "Strength" },
+      { slug: "healing", name: "Healing" },
+      { slug: "faith", name: "Faith" },
+      { slug: "gratitude", name: "Gratitude" },
+    ];
+  }, [quoteData?.availableCategories]);
+
+  const handleReadGiftMessage = () => {
+    setIsOpeningGift(true);
+    setTimeout(() => {
+      setIsOpeningGift(false);
+      setGiftCeremonyStep("reading");
+    }, 900);
+  };
+
+  const handleContinueFromGift = async () => {
+    try {
+      await api.post(`/scan/gift-opened/${tagCode}`);
+    } catch {
+      // Non-blocking: proceed to inspiration experience
+    }
+    setQuoteData((prev) => (prev ? { ...prev, giftCeremonyPending: false, giftOpenedAt: new Date().toISOString() } : prev));
+    setGiftCeremonyStep("done");
+  };
+
+  const handleViewCurrentQuote = () => {
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.prime();
+    }
+    setIsRevealed(true);
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.play().catch(() => {});
+    }
+  };
 
   const isPersonalMessage = Boolean(
     quoteData?.isPersonalMessage || quoteData?.latestQuote?.isPersonalMessage
   );
 
-  // Initialize isRevealed dynamically: if already unlocked today or personal message, show quote immediately
+  // Initialize isRevealed dynamically: if gift ceremony is pending, show ceremony first;
+  // otherwise if already unlocked today or personal message, show quote immediately
   const [isRevealed, setIsRevealed] = useState(() => {
+    if (quoteData?.giftCeremonyPending) return false;
     if (isPersonalMessage) return true;
     return Boolean(quoteData?.latestQuote && !quoteData?.canReveal);
   });
@@ -229,10 +283,23 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
       return;
     }
 
+    if (quoteData?.needsCategorySelection && !selectedCategory) {
+      toast.error("Please choose your inspiration category first");
+      return;
+    }
+
     setIsRevealing(true);
+    setShowRevealTransition(true);
+    const animStart = Date.now();
     try {
-      const response = await api.post(`/scan/reveal/${tagCode}`);
+      const revealPayload = selectedCategory ? { category: selectedCategory } : {};
+      const response = await api.post(`/scan/reveal/${tagCode}`, revealPayload);
       const unlockedData = response.data?.data;
+      const remainingDelay = Math.max(0, 1900 - (Date.now() - animStart));
+      if (remainingDelay > 0) {
+        await new Promise((r) => setTimeout(r, remainingDelay));
+      }
+      setShowRevealTransition(false);
       if (unlockedData) {
         // Resolve incoming audio track from unlocked quote payload
         const activeUnlocked = unlockedData.latestQuote || unlockedData.quote || unlockedData;
@@ -284,6 +351,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
         setIsRevealed(true);
       }
     } catch (err) {
+      setShowRevealTransition(false);
       const isLimit =
         err.response?.status === 429 ||
         err.response?.data?.code === "DAILY_LIMIT_REACHED" ||
@@ -422,7 +490,6 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   const [favoriteId, setFavoriteId] = useState(null);
   const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [isClaiming, setIsClaiming] = useState(false);
   const [isClaimed, setIsClaimed] = useState(false);
 
@@ -504,21 +571,11 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
     try {
       setDedicationFavoriteLoading(true);
-      const premium = await premiumService.hasActiveSubscription();
-      if (!premium?.data?.hasActive) {
-        setShowUpgradeModal(true);
-        return;
-      }
       await favoriteService.addFavorite({ quoteId: giftDedication.quoteId });
       setDedicationSaved(true);
       toast.success("Saved gift dedication to favorites!");
     } catch (error) {
-      const code = error.response?.data?.code;
-      if (code === "UPGRADE_REQUIRED") {
-        setShowUpgradeModal(true);
-      } else {
-        toast.error(error.response?.data?.message || "Failed to save dedication");
-      }
+      toast.error(error.response?.data?.message || "Failed to save dedication");
     } finally {
       setDedicationFavoriteLoading(false);
     }
@@ -598,26 +655,16 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
       return;
     }
 
-    // Adding a quote favorite requires Premium (subscriber-only save, P0.5)
+    // Save quote to collection (available to all registered users)
     try {
       setFavoriteLoading(true);
-      const premium = await premiumService.hasActiveSubscription();
-      if (!premium?.data?.hasActive) {
-        setShowUpgradeModal(true);
-        return;
-      }
       const response = await favoriteService.addFavorite({ quoteId: id });
       setSaved(true);
       setFavoriteId(response?.data?._id || null);
       toast.success("Saved to favorites");
     } catch (error) {
       console.error("Favorite action failed:", error);
-      const code = error.response?.data?.code;
-      if (code === "UPGRADE_REQUIRED") {
-        setShowUpgradeModal(true);
-      } else {
-        toast.error(error.response?.data?.message || "Failed to save favorite");
-      }
+      toast.error(error.response?.data?.message || "Failed to save favorite");
     } finally {
       setFavoriteLoading(false);
     }
@@ -746,53 +793,124 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-white/45 font-light">
-                    Resets at midnight in your local timezone
+                  <p className="text-[11px] text-white/45 font-light mb-5">
+                    Next quote available after 24 hours
                   </p>
+
+                  {quoteData?.latestQuote && (
+                    <button
+                      type="button"
+                      onClick={handleViewCurrentQuote}
+                      className="cursor-pointer inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-6 py-2.5 text-xs sm:text-sm font-medium text-white transition"
+                    >
+                      View Current Quote
+                    </button>
+                  )}
+                </div>
+              ) : giftCeremonyStep === "intro" ? (
+                <div className="flex flex-col items-center max-w-sm">
+                  <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/10 animate-pulse">
+                    <Gift size={26} className="text-white" />
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-light tracking-tight text-white mb-2">
+                    A Gift Message for You
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/70 font-light leading-relaxed mb-6">
+                    Someone special included a personal dedication with your MyInspireTag.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={isOpeningGift}
+                    onClick={handleReadGiftMessage}
+                    className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-full bg-white text-black px-7 py-3 text-xs sm:text-sm font-semibold hover:bg-white/90 transition disabled:opacity-70"
+                  >
+                    <Gift size={15} />
+                    <span>{isOpeningGift ? "Opening..." : "Read Message"}</span>
+                  </button>
+                </div>
+              ) : giftCeremonyStep === "reading" && giftDedication ? (
+                <div className="flex flex-col items-center max-w-md w-full rounded-2xl border border-white/15 bg-neutral-950/90 p-6 text-center shadow-2xl">
+                  <p className="text-[11px] uppercase tracking-widest text-white/55 mb-1">
+                    Personal Message
+                  </p>
+                  <p className="text-xs font-medium text-white/80 mb-4">
+                    From {giftDedication.senderName || "a loved one"}
+                  </p>
+                  <div className="w-full max-h-48 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.04] p-4 mb-6">
+                    <p className="font-serif italic text-base sm:text-lg text-white leading-relaxed whitespace-pre-wrap">
+                      &ldquo;{giftDedication.text}&rdquo;
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleContinueFromGift}
+                    className="cursor-pointer w-full rounded-full bg-white text-black px-6 py-3 text-xs sm:text-sm font-semibold hover:bg-white/90 transition"
+                  >
+                    Continue to Your Inspiration
+                  </button>
                 </div>
               ) : (
                 <>
                   {/* Glowing Aura Icon */}
                   <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
-                    <div className="absolute inset-0 rounded-full bg-amber-400/30 blur-xl animate-pulse" />
-                    <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-amber-400/40 bg-neutral-950/80 backdrop-blur-md shadow-[0_0_30px_rgba(245,158,11,0.4)]">
-                      <Sparkles size={22} className="text-amber-300 fill-amber-300/30" />
+                    <div className="absolute inset-0 rounded-full bg-white/15 blur-xl animate-pulse" />
+                    <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-neutral-950/80 backdrop-blur-md">
+                      <Sparkles size={22} className="text-white" />
                     </div>
                   </div>
 
                   <h2 className="text-2xl sm:text-3xl font-light tracking-tight text-white drop-shadow-md mb-2">
-                    Your inspiration is ready
+                    {quoteData?.needsCategorySelection ? "Choose Your Inspiration" : "Your inspiration is ready"}
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/70 font-light leading-relaxed mb-6 max-w-[280px]">
-                    Reveal today&apos;s quote
-                    {quoteData?.remainingQuotesToday ? ` (${quoteData.remainingQuotesToday} available today)` : ""}
+                  <p className="text-xs sm:text-sm text-white/70 font-light leading-relaxed mb-5 max-w-[300px]">
+                    {quoteData?.needsCategorySelection
+                      ? "Select a category for your daily quotes."
+                      : quoteData?.isSubscriber && quoteData?.dailyLimit
+                        ? `${quoteData.remainingQuotesToday ?? 0} of ${quoteData.dailyLimit} reveals remaining today`
+                        : "Tap below when you are ready for your next quote."}
                   </p>
 
-                  {/* Primary Reveal Button with Interactive Expanding Pulse */}
+                  {/* Category Selector (First Scan OR Plus Subscriber) */}
+                  {(quoteData?.needsCategorySelection || quoteData?.isSubscriber) && (
+                    <div className="flex flex-wrap items-center justify-center gap-2 mb-6 max-w-sm">
+                      {quoteData?.isSubscriber && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCategory("surprise-me")}
+                          className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+                            selectedCategory === "surprise-me"
+                              ? "bg-white text-black border-white"
+                              : "bg-white/10 text-white border-white/20 hover:bg-white/20"
+                          }`}
+                        >
+                          Surprise Me
+                        </button>
+                      )}
+                      {selectableCategories.map((cat) => (
+                        <button
+                          key={cat._id || cat.slug}
+                          type="button"
+                          onClick={() => setSelectedCategory(cat.slug)}
+                          className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+                            selectedCategory === cat.slug
+                              ? "bg-white text-black border-white"
+                              : "bg-white/10 text-white border-white/20 hover:bg-white/20"
+                          }`}
+                        >
+                          {cat.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Primary Reveal Button */}
                   <motion.button
                     type="button"
-                    disabled={isRevealing}
+                    disabled={isRevealing || (quoteData?.needsCategorySelection && !selectedCategory)}
                     whileHover={!isRevealing ? { scale: 1.03 } : {}}
                     whileTap={!isRevealing ? { scale: 0.96 } : {}}
-                    animate={
-                      isRevealing
-                        ? {
-                          scale: [1, 1.05, 1],
-                          boxShadow: [
-                            "0 0 25px rgba(245,158,11,0.5)",
-                            "0 0 50px rgba(245,158,11,0.9)",
-                            "0 0 25px rgba(245,158,11,0.5)",
-                          ],
-                        }
-                        : { scale: 1 }
-                    }
-                    transition={
-                      isRevealing
-                        ? { repeat: Infinity, duration: 1.1, ease: "easeInOut" }
-                        : { duration: 0.2 }
-                    }
                     onClick={handleReveal}
-                    className="cursor-pointer group relative inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 px-7 py-3 text-xs sm:text-sm font-bold text-black shadow-[0_0_35px_rgba(245,158,11,0.5)] hover:shadow-[0_0_45px_rgba(245,158,11,0.7)] hover:brightness-105 transition-all duration-200 disabled:opacity-90 disabled:cursor-not-allowed"
+                    className="cursor-pointer group relative inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3 text-xs sm:text-sm font-bold text-black shadow-[0_0_30px_rgba(255,255,255,0.25)] hover:bg-white/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isRevealing ? (
                       <div className="h-4 w-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
@@ -800,13 +918,23 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                       <Sparkles size={15} className="fill-current text-black" />
                     )}
                     <span className="tracking-wide font-bold">
-                      {isRevealing ? "Revealing Today's Quote..." : "Reveal Today's Quote"}
+                      {isRevealing ? "Revealing..." : "Reveal New Quote"}
                     </span>
                     <Music size={15} className="text-black/80" />
                   </motion.button>
 
+                  {quoteData?.latestQuote && !quoteData?.needsCategorySelection && (
+                    <button
+                      type="button"
+                      onClick={handleViewCurrentQuote}
+                      className="mt-3 cursor-pointer inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-6 py-2 text-xs font-medium text-white transition"
+                    >
+                      View Current Quote
+                    </button>
+                  )}
+
                   <div className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] text-white/50 font-medium">
-                    <Music size={11} className="text-amber-400/80" />
+                    <Music size={11} className="text-white/70" />
                     <span>Includes audio experience</span>
                   </div>
                 </>
@@ -825,14 +953,23 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
       {/* Top Header Bar: Centered Brand Mark, Category Pill, & Audio Control */}
       <header className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pointer-events-auto">
-        {/* Left: Audio Control (or balanced spacer) */}
-        <div className="flex items-center justify-start min-w-[70px] sm:min-w-[90px]">
+        {/* Left: Audio Control + Info (i) Button */}
+        <div className="flex items-center justify-start gap-2 min-w-[70px] sm:min-w-[90px]">
           <VisualQuoteAudioPlayer
             ref={audioPlayerRef}
             track={audioTrack}
             disableAutoplay={!isRevealed}
             compact
           />
+          <button
+            type="button"
+            onClick={() => setShowHowItWorks(true)}
+            aria-label="How It Works"
+            title="How It Works"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white/85 hover:bg-black/75 hover:text-white backdrop-blur-md transition cursor-pointer"
+          >
+            <Info size={14} />
+          </button>
         </div>
 
         {/* Center: MyInspireTag Brand */}
@@ -1070,15 +1207,36 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
             </button>
           </div>
 
-          {/* User sign-in status (High Contrast Pill) */}
+          {/* Plus multi-reveal CTA: reopen reveal selector without consuming a reveal */}
+          {quoteData?.isSubscriber &&
+            quoteData?.canReveal &&
+            (quoteData?.remainingQuotesToday ?? 0) > 0 &&
+            !isPersonalMessage && (
+              <div className="mt-2.5 text-center">
+                <button
+                  type="button"
+                  onClick={() => setIsRevealed(false)}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-black hover:brightness-110 active:scale-95 text-xs font-semibold transition cursor-pointer shadow-md"
+                >
+                  <Sparkles size={12} />
+                  <span>
+                    Reveal New Quote ({quoteData.remainingQuotesToday} of {quoteData.dailyLimit || 3} left)
+                  </span>
+                </button>
+              </div>
+            )}
+
+          {/* Post-reveal Dashboard CTA for signed-in users */}
           <div className="mt-2.5 text-center">
             {user ? (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 shadow-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <p className="text-xs text-white font-normal tracking-normal">
-                  Signed in as <span className="text-amber-300 font-semibold">{user.name || user.email?.split('@')[0]}</span>
-                </p>
-              </div>
+              <button
+                type="button"
+                onClick={() => router.push("/dashboard/user")}
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-black hover:bg-white/90 text-xs font-semibold transition cursor-pointer shadow-sm"
+              >
+                <LayoutDashboard size={12} />
+                <span>Go to Dashboard</span>
+              </button>
             ) : (
               <button
                 onClick={() => goToAuth("login")}
@@ -1143,50 +1301,18 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
         </div>
       )}
 
-      {/* Upgrade Modal */}
-      {showUpgradeModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center px-4">
-          <div className="w-full max-w-md rounded-2xl bg-neutral-900 border border-white/15 p-6 shadow-2xl relative text-white">
-            <button
-              onClick={() => setShowUpgradeModal(false)}
-              className="absolute right-4 top-4 text-white/50 hover:text-white cursor-pointer"
-              aria-label="Close"
-            >
-              <X size={20} />
-            </button>
-            <h3 className="text-xl font-semibold text-white mb-2">
-              Premium required to save quotes
-            </h3>
-            <p className="text-white/70 text-sm mb-5 font-light leading-relaxed">
-              Free accounts can&apos;t save quotes to favorites. Upgrade to Premium for unlimited saves and exclusive categories.
-            </p>
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4 mb-6">
-              <p className="text-amber-200/90 italic text-center text-sm">&ldquo;{quoteText}&rdquo;</p>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => router.push("/dashboard/user/premium")}
-                className="h-11 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 text-black font-bold text-sm shadow-md transition-all active:scale-[0.98] cursor-pointer"
-              >
-                Upgrade Now
-              </button>
-              <button
-                onClick={() => setShowUpgradeModal(false)}
-                className="h-11 rounded-xl border border-white/20 bg-white/5 text-white/80 font-medium text-sm hover:bg-white/10 hover:text-white transition cursor-pointer"
-              >
-                Maybe Later
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Unified Share Quote Modal */}
       <ShareQuoteModal
         isOpen={isShareOpen}
         onClose={closeShare}
         quoteData={shareData}
       />
+
+      {/* Branded ~2s Reveal Transition */}
+      <RevealTransition isVisible={showRevealTransition} message="A moment for you" />
+
+      {/* How It Works Modal */}
+      <HowItWorksModal isOpen={showHowItWorks} onClose={() => setShowHowItWorks(false)} />
 
       {/* Persistent Gift Dedication Modal */}
       <GiftDedicationCard

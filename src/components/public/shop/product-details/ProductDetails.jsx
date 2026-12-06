@@ -40,6 +40,7 @@ export const ProductDetails = () => {
   // Shared purchase state
   const [selectedOption, setSelectedOption] = useState("self");
   const [customMessage, setCustomMessage] = useState("");
+  const [giftSenderName, setGiftSenderName] = useState("");
   const [giftOption, setGiftOption] = useState("same");
   const [giftMessages, setGiftMessages] = useState([]);
   const [quantity, setQuantity] = useState(1);
@@ -124,6 +125,8 @@ export const ProductDetails = () => {
                 onOptionChange={setSelectedOption}
                 customMessage={customMessage}
                 onGiftMessageChange={setCustomMessage}
+                giftSenderName={giftSenderName}
+                onGiftSenderNameChange={setGiftSenderName}
                 giftOption={giftOption}
                 onGiftOptionChange={setGiftOption}
                 giftMessages={giftMessages}

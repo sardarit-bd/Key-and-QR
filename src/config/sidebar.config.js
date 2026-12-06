@@ -22,6 +22,7 @@ import {
   Layers,
   ImageIcon,
   Megaphone,
+  Music,
 } from "lucide-react";
 
 /**
@@ -80,7 +81,7 @@ export const SIDEBAR_CONFIG = {
     // },
     {
       id: "scan-history",
-      title: "Scan History",
+      title: "Latest Quotes",
       icon: QrCode,
       href: "/dashboard/user/scan-history",
       visibility: MENU_VISIBILITY.ALL,
@@ -294,6 +295,20 @@ export const SIDEBAR_CONFIG = {
       ],
     },
     {
+      id: "admin-gift-messages",
+      title: "Gift Messages",
+      icon: Gift,
+      href: "/dashboard/admin/gift-messages",
+      visibility: MENU_VISIBILITY.ADMIN,
+    },
+    {
+      id: "admin-music",
+      title: "Music Library",
+      icon: Music,
+      href: "/dashboard/admin/music",
+      visibility: MENU_VISIBILITY.ADMIN,
+    },
+    {
       id: "admin-categories",
       title: "Categories",
       icon: Layers,
@@ -416,6 +431,7 @@ export const ICON_MAP = {
   DollarSign,
   Layers,
   ImageIcon,
+  Music,
 };
 
 export default SIDEBAR_CONFIG;

@@ -5,8 +5,13 @@ export async function GET(request) {
   
   const { searchParams } = new URL(request.url);
   const redirect = searchParams.get("redirect");
-  const target = redirect
-    ? `${backendUrl}/api/v1/auth/google?redirect=${encodeURIComponent(redirect)}`
+  const tagCode = searchParams.get("tagCode");
+  const params = new URLSearchParams();
+  if (redirect) params.set("redirect", redirect);
+  if (tagCode) params.set("tagCode", tagCode);
+  const query = params.toString();
+  const target = query
+    ? `${backendUrl}/api/v1/auth/google?${query}`
     : `${backendUrl}/api/v1/auth/google`;
 
   // Direct redirect to backend

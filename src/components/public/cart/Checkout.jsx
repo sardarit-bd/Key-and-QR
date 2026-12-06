@@ -15,11 +15,12 @@ import CheckoutSkeleton from "@/components/ui/skeletons/CheckoutSkeleton";
 import { CHECKOUT_CONFIG, formatPrice, getCountryName } from "@/config/checkout.config";
 import { validateCheckoutForm } from "@/lib/validators/checkout.validator";
 import { cn } from "@/lib/utils";
-import { ChevronDown, ShieldCheck, Lock, CreditCard, Gift, Sparkles, AlertCircle } from "lucide-react";
+import { ChevronDown, ShieldCheck, Lock, Gift, Sparkles, AlertCircle } from "lucide-react";
+import PaymentMethodLogos, { StripeLogo } from "@/components/public/cart/PaymentMethodLogos";
 import CountryCombobox from "@/components/ui/CountryCombobox";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import toast from "react-hot-toast";
 
@@ -71,6 +72,24 @@ export default function Checkout() {
     const [isRedirecting, setIsRedirecting] = useState(false);
     const [fieldErrors, setFieldErrors] = useState({});
     const [checkoutError, setCheckoutError] = useState(null);
+    const [currentStep, setCurrentStep] = useState(1); // 1: Shipping, 2: Payment, 3: Final Review
+    const idempotencyStateRef = useRef({ fingerprint: null, key: null });
+
+    const getCheckoutIdempotencyKey = (payloadWithoutKey) => {
+        const fingerprint = JSON.stringify(payloadWithoutKey);
+        if (
+            idempotencyStateRef.current.fingerprint === fingerprint &&
+            idempotencyStateRef.current.key
+        ) {
+            return idempotencyStateRef.current.key;
+        }
+        const newKey =
+            typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+                ? crypto.randomUUID()
+                : `chk_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+        idempotencyStateRef.current = { fingerprint, key: newKey };
+        return newKey;
+    };
 
     const [formData, setFormData] = useState(() => {
         if (typeof window !== "undefined") {
@@ -87,9 +106,10 @@ export default function Checkout() {
                             city: parsed.city || "",
                             state: parsed.state || "",
                             postalCode: parsed.postalCode || "",
-                            country: parsed.country || CHECKOUT_CONFIG.defaults.country,
+                            country: "US",
                             purchaseType: parsed.purchaseType || CHECKOUT_CONFIG.defaults.purchaseType,
                             giftMessage: parsed.giftMessage || "",
+                            giftSenderName: parsed.giftSenderName || "",
                         };
                     }
                 }
@@ -105,9 +125,10 @@ export default function Checkout() {
             city: "",
             state: "",
             postalCode: "",
-            country: CHECKOUT_CONFIG.defaults.country,
+            country: "US",
             purchaseType: CHECKOUT_CONFIG.defaults.purchaseType,
             giftMessage: "",
+            giftSenderName: "",
         };
     });
 
@@ -137,6 +158,7 @@ export default function Checkout() {
                 purchaseType: item.purchaseType || CHECKOUT_CONFIG.defaults.purchaseType,
                 giftOption: item.giftOption || "same",
                 giftMessage: item.giftMessage || null,
+                giftSenderName: item.giftSenderName || null,
                 giftMessages: item.giftMessages || [],
             }));
         }
@@ -209,7 +231,8 @@ export default function Checkout() {
                     return {
                         ...prev,
                         purchaseType: "gift",
-                        giftMessage: prev.giftMessage || giftItem.giftMessage || "",
+                        giftMessage: giftItem.giftMessage || prev.giftMessage || "",
+                        giftSenderName: giftItem.giftSenderName || prev.giftSenderName || "",
                     };
                 });
             }
@@ -262,7 +285,10 @@ export default function Checkout() {
         );
 
         const resolvedGiftMessage = isGiftOrder
-            ? (formData.giftMessage?.trim() || cartItems.find((item) => item.giftMessage)?.giftMessage?.trim() || null)
+            ? (cartItems.find((item) => item.giftMessage)?.giftMessage?.trim() || formData.giftMessage?.trim() || null)
+            : null;
+        const resolvedGiftSenderName = isGiftOrder
+            ? (cartItems.find((item) => item.giftSenderName)?.giftSenderName?.trim() || formData.giftSenderName?.trim() || null)
             : null;
 
         // Convert to backend expected format
@@ -279,6 +305,7 @@ export default function Checkout() {
                 purchaseType: isItemGift ? "gift" : (item.purchaseType || "self"),
                 giftOption: itemGiftOption,
                 giftMessage: isItemGift ? (item.giftMessage || resolvedGiftMessage || null) : null,
+                giftSenderName: isItemGift ? (item.giftSenderName || resolvedGiftSenderName || null) : null,
                 giftMessages: itemMessages,
             };
         });
@@ -286,7 +313,7 @@ export default function Checkout() {
         // Collect all distinct gift messages across items
         const allGiftMessages = items.flatMap(i => i.giftMessages || []);
 
-        return {
+        const basePayload = {
             items,
             // Legacy support for single product
             productId: items.length === 1 ? items[0].product : undefined,
@@ -294,6 +321,7 @@ export default function Checkout() {
             purchaseType: isGiftOrder ? "gift" : "self",
             giftOption: hasDifferentGiftOption ? "different" : "same",
             giftMessage: isGiftOrder ? resolvedGiftMessage : null,
+            giftSenderName: isGiftOrder ? resolvedGiftSenderName : null,
             giftMessages: allGiftMessages.length > 0 ? allGiftMessages : undefined,
             fullName: formData.fullName,
             email: formData.email,
@@ -302,7 +330,12 @@ export default function Checkout() {
             city: formData.city,
             state: formData.state,
             postalCode: formData.postalCode,
-            country: formData.country,
+            country: "US",
+        };
+
+        return {
+            ...basePayload,
+            idempotencyKey: getCheckoutIdempotencyKey(basePayload),
         };
     };
 
@@ -449,6 +482,30 @@ export default function Checkout() {
 
     // Check if cart has multiple items
     const hasMultipleItems = checkoutItems.length > 1;
+    const checkoutGiftItems = checkoutItems.filter((item) => item.purchaseType === "gift");
+    const hasGiftItems = checkoutGiftItems.length > 0 || formData.purchaseType === "gift";
+
+    const handleContinueToPayment = () => {
+        const { errors } = validateCheckoutForm({ ...formData, country: "US" });
+        const shippingKeys = ["phone", "fullName", "address", "city", "state", "postalCode", "country"];
+        const shippingErrors = {};
+        for (const k of shippingKeys) {
+            if (errors[k]) shippingErrors[k] = errors[k];
+        }
+        if (Object.keys(shippingErrors).length > 0) {
+            setFieldErrors(shippingErrors);
+            toast.error("Please complete all required USA shipping fields.");
+            return;
+        }
+        setFieldErrors({});
+        setCurrentStep(2);
+    };
+
+    const CHECKOUT_STEPS = [
+        { id: 1, label: "Shipping" },
+        { id: 2, label: "Payment" },
+        { id: 3, label: "Final Review" },
+    ];
 
     return (
         <motion.section
@@ -457,13 +514,13 @@ export default function Checkout() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-7xl mx-auto py-12 sm:py-16 px-4 sm:px-6 bg-[#FDFBF6] text-[#2E2A24]"
         >
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#2E2A24]">
                         {orderId ? "Complete Payment" : "Checkout"}
                     </h1>
                     <p className="mt-1 text-sm text-[#8A7A5C]">
-                        {orderId ? "Finish securing your order" : "Secure checkout — fill in your details to continue"}
+                        {orderId ? "Finish securing your order" : "3-step secure checkout — Shipping, Payment, and Final Review"}
                     </p>
                 </div>
                 <Link
@@ -474,407 +531,414 @@ export default function Checkout() {
                 </Link>
             </div>
 
+            {/* 3-Step Checkout Stepper: 1. Shipping -> 2. Payment -> 3. Final Review */}
+            <div className="mb-8 flex items-center justify-between gap-2 rounded-2xl border border-[#EDE4D0]/80 bg-white p-3.5 sm:p-4 shadow-xs" role="navigation" aria-label="Checkout steps">
+                {CHECKOUT_STEPS.map((step, idx) => {
+                    const isActive = currentStep === step.id;
+                    const isCompleted = currentStep > step.id;
+                    return (
+                        <div key={step.id} className="flex flex-1 items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (step.id < currentStep) setCurrentStep(step.id);
+                                }}
+                                disabled={step.id > currentStep}
+                                className={cn(
+                                    "flex items-center gap-2 text-left transition-colors",
+                                    step.id < currentStep ? "cursor-pointer" : "cursor-default"
+                                )}
+                            >
+                                <span
+                                    className={cn(
+                                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors",
+                                        isActive
+                                            ? "bg-[#2E2A24] text-white"
+                                            : isCompleted
+                                            ? "bg-[#2E5B3A] text-white"
+                                            : "bg-[#F5EDDC] text-[#8A7A5C]"
+                                    )}
+                                >
+                                    {isCompleted ? "✓" : step.id}
+                                </span>
+                                <span
+                                    className={cn(
+                                        "text-xs sm:text-sm font-semibold",
+                                        isActive ? "text-[#2E2A24]" : isCompleted ? "text-[#2E5B3A]" : "text-[#A99B7F]"
+                                    )}
+                                >
+                                    {step.label}
+                                </span>
+                            </button>
+                            {idx < CHECKOUT_STEPS.length - 1 && (
+                                <div className={cn("h-px flex-1 mx-2", isCompleted ? "bg-[#2E5B3A]/40" : "bg-[#EDE4D0]")} />
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-start">
-                {/* LEFT: Checkout Form */}
+                {/* LEFT: 3-Step Checkout Form */}
                 <div className="lg:col-span-3">
-                    <form onSubmit={handleSubmit} className="space-y-8">
-                        {/* Contact */}
-                        <div className="rounded-2xl border border-[#EDE4D0]/80 bg-white p-5 sm:p-6 shadow-[0_2px_12px_-4px_rgb(60_45_15/0.06)]">
-                            <h2 className="mb-5 flex items-center gap-2 text-base font-bold tracking-tight text-[#2E2A24]">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2E2A24] text-[13px] font-bold text-white">1</span>
-                                Contact
-                            </h2>
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* STEP 1: SHIPPING (Contact + USA Shipping Address) */}
+                        {currentStep === 1 && (
+                            <div className="space-y-6">
+                                <div className="rounded-2xl border border-[#EDE4D0]/80 bg-white p-5 sm:p-6 shadow-[0_2px_12px_-4px_rgb(60_45_15/0.06)]">
+                                    <h2 className="mb-5 flex items-center gap-2 text-base font-bold tracking-tight text-[#2E2A24]">
+                                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2E2A24] text-[13px] font-bold text-white">1</span>
+                                        Shipping Details (USA Only)
+                                    </h2>
 
-                            <div className="space-y-4">
-                                <Field label="Email" htmlFor="email" required error={fieldErrors.email}>
-                                    <input
-                                        id="email"
-                                        type="email"
-                                        required
-                                        value={formData.email}
-                                        onChange={(e) => {
-                                            setFormData({ ...formData, email: e.target.value });
-                                            if (fieldErrors.email) {
-                                                const { errors } = validateCheckoutForm({ ...formData, email: e.target.value });
-                                                setFieldErrors(prev => ({ ...prev, email: errors.email }));
-                                            }
-                                        }}
-                                        placeholder="you@example.com"
-                                        className={inputClass(fieldErrors.email)}
-                                        disabled={isSubmitting || loading || isRedirecting}
-                                        aria-label="Email address"
-                                    />
-                                </Field>
-
-                                <Field label="Phone number" htmlFor="phone" error={fieldErrors.phone}>
-                                    <input
-                                        id="phone"
-                                        type="tel"
-                                        value={formData.phone}
-                                        onChange={(e) => {
-                                            setFormData({ ...formData, phone: e.target.value });
-                                            if (fieldErrors.phone) {
-                                                const { errors } = validateCheckoutForm({ ...formData, phone: e.target.value });
-                                                setFieldErrors(prev => ({ ...prev, phone: errors.phone }));
-                                            }
-                                        }}
-                                        placeholder="+1 (555) 000-0000"
-                                        className={inputClass(fieldErrors.phone)}
-                                        disabled={isSubmitting || loading || isRedirecting}
-                                        aria-label="Phone number"
-                                    />
-                                </Field>
-                            </div>
-                        </div>
-
-                        {/* Shipping Information */}
-                        <div className="rounded-2xl border border-[#EDE4D0]/80 bg-white p-5 sm:p-6 shadow-[0_2px_12px_-4px_rgb(60_45_15/0.06)]">
-                            <h2 className="mb-5 flex items-center gap-2 text-base font-bold tracking-tight text-[#2E2A24]">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2E2A24] text-[13px] font-bold text-white">2</span>
-                                Shipping Information
-                            </h2>
-
-                            <div className="space-y-4">
-                                <Field label="Full name" htmlFor="fullName" required error={fieldErrors.fullName}>
-                                    <input
-                                        id="fullName"
-                                        type="text"
-                                        required
-                                        placeholder="John Doe"
-                                        value={formData.fullName}
-                                        onChange={(e) => {
-                                            setFormData({ ...formData, fullName: e.target.value });
-                                            if (fieldErrors.fullName) {
-                                                const { errors } = validateCheckoutForm({ ...formData, fullName: e.target.value });
-                                                setFieldErrors(prev => ({ ...prev, fullName: errors.fullName }));
-                                            }
-                                        }}
-                                        className={inputClass(fieldErrors.fullName)}
-                                        disabled={isSubmitting || loading || isRedirecting}
-                                        aria-label="Full name"
-                                    />
-                                </Field>
-
-                                {/* Country Combobox (Searchable ISO-3166) */}
-                                <Field label="Country" htmlFor="country" required error={fieldErrors.country}>
-                                    <CountryCombobox
-                                        id="country"
-                                        name="country"
-                                        value={formData.country}
-                                        onChange={(code) => {
-                                            setFormData({ ...formData, country: code });
-                                            if (fieldErrors.country) {
-                                                const { errors } = validateCheckoutForm({ ...formData, country: code });
-                                                setFieldErrors(prev => ({ ...prev, country: errors.country }));
-                                            }
-                                        }}
-                                        error={fieldErrors.country}
-                                        disabled={isSubmitting || loading || isRedirecting}
-                                        placeholder="Select your country"
-                                    />
-                                </Field>
-
-                                <Field label="Address" htmlFor="address" required error={fieldErrors.address}>
-                                    <input
-                                        id="address"
-                                        type="text"
-                                        required
-                                        placeholder="123 Main Street"
-                                        value={formData.address}
-                                        onChange={(e) => {
-                                            setFormData({ ...formData, address: e.target.value });
-                                            if (fieldErrors.address) {
-                                                const { errors } = validateCheckoutForm({ ...formData, address: e.target.value });
-                                                setFieldErrors(prev => ({ ...prev, address: errors.address }));
-                                            }
-                                        }}
-                                        className={inputClass(fieldErrors.address)}
-                                        disabled={isSubmitting || loading || isRedirecting}
-                                        aria-label="Address"
-                                    />
-                                </Field>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    <Field label="City" htmlFor="city" required error={fieldErrors.city}>
-                                        <input
-                                            id="city"
-                                            type="text"
-                                            placeholder="City"
-                                            value={formData.city}
-                                            onChange={(e) => {
-                                                setFormData({ ...formData, city: e.target.value });
-                                                if (fieldErrors.city) {
-                                                    const { errors } = validateCheckoutForm({ ...formData, city: e.target.value });
-                                                    setFieldErrors(prev => ({ ...prev, city: errors.city }));
-                                                }
-                                            }}
-                                            className={inputClass(fieldErrors.city)}
-                                            disabled={isSubmitting || loading || isRedirecting}
-                                            aria-label="City"
-                                        />
-                                    </Field>
-                                    <Field label="State" htmlFor="state" required error={fieldErrors.state}>
-                                        <input
-                                            id="state"
-                                            type="text"
-                                            placeholder="State"
-                                            value={formData.state}
-                                            onChange={(e) => {
-                                                setFormData({ ...formData, state: e.target.value });
-                                                if (fieldErrors.state) {
-                                                    const { errors } = validateCheckoutForm({ ...formData, state: e.target.value });
-                                                    setFieldErrors(prev => ({ ...prev, state: errors.state }));
-                                                }
-                                            }}
-                                            className={inputClass(fieldErrors.state)}
-                                            disabled={isSubmitting || loading || isRedirecting}
-                                            aria-label="State"
-                                        />
-                                    </Field>
-                                    <Field label="ZIP Code" htmlFor="postalCode" required error={fieldErrors.postalCode}>
-                                        <input
-                                            id="postalCode"
-                                            type="text"
-                                            placeholder="ZIP"
-                                            value={formData.postalCode}
-                                            onChange={(e) => {
-                                                setFormData({ ...formData, postalCode: e.target.value });
-                                                if (fieldErrors.postalCode) {
-                                                    const { errors } = validateCheckoutForm({ ...formData, postalCode: e.target.value });
-                                                    setFieldErrors(prev => ({ ...prev, postalCode: errors.postalCode }));
-                                                }
-                                            }}
-                                            className={inputClass(fieldErrors.postalCode)}
-                                            disabled={isSubmitting || loading || isRedirecting}
-                                            aria-label="ZIP Code"
-                                        />
-                                    </Field>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Purchase Type & Gift Information */}
-                        {!orderId && (
-                            <div className="rounded-2xl border border-[#EDE4D0]/80 bg-white p-5 sm:p-6 shadow-[0_2px_12px_-4px_rgb(60_45_15/0.06)]">
-                                <h2 className="mb-5 flex items-center gap-2 text-base font-bold tracking-tight text-[#2E2A24]">
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2E2A24] text-[13px] font-bold text-white">3</span>
-                                    Gift Information
-                                </h2>
-
-                                <div className="space-y-4">
-                                    <Field label="Purchase Type" htmlFor="purchaseType">
-                                        <Select
-                                            key={`purchaseType-${formData.purchaseType || "self"}`}
-                                            value={formData.purchaseType || "self"}
-                                            onValueChange={(val) => {
-                                                setFormData(prev => ({ ...prev, purchaseType: val }));
-                                                if (fieldErrors.purchaseType) {
-                                                    setFieldErrors(prev => ({ ...prev, purchaseType: undefined }));
-                                                }
-                                            }}
-                                            disabled={isSubmitting || loading || isRedirecting}
-                                        >
-                                            <SelectTrigger
-                                                id="purchaseType"
-                                                className="h-11 w-full bg-white text-[#2E2A24] [&>span]:text-[#2E2A24]"
-                                                aria-label="Purchase type"
-                                            >
-                                                <SelectValue placeholder="Select purchase type" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="self">For myself</SelectItem>
-                                                <SelectItem value="gift">As a gift</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </Field>
-
-                                    {formData.purchaseType === "gift" && (
-                                        <motion.div
-                                            initial={reduceMotion ? false : { opacity: 0, height: 0 }}
-                                            animate={{ opacity: 1, height: 'auto' }}
-                                            transition={{ duration: 0.25, ease: 'easeOut' }}
-                                            className="overflow-hidden space-y-3"
-                                        >
-                                            {/* Unified Personal Gift Message Card */}
-                                            {formData.giftMessage && (
-                                                <div className="rounded-xl border border-[#C6922D]/30 bg-[#FDF8EE] p-3.5 text-[#2E2A24] space-y-1.5">
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A6782B]">
-                                                            <Sparkles size={13} className="text-[#C6922D]" />
-                                                            Personal Gift Message (Synced from item)
-                                                        </span>
-                                                        <span className="text-[11px] font-medium text-[#8A7A5C]">
-                                                            Included with tag
-                                                        </span>
-                                                    </div>
-                                                    <div className="relative rounded-lg bg-white/90 p-2.5 border border-[#EDE4D0] italic text-xs text-[#2E2A24] leading-relaxed max-h-28 overflow-y-auto break-words whitespace-pre-wrap [scrollbar-width:thin]">
-                                                        &ldquo;{formData.giftMessage}&rdquo;
-                                                    </div>
-                                                    <p className="text-[11.5px] text-[#8A7A5C]">
-                                                        Your dedication is synced from your selection. You can refine or edit it below before checkout.
-                                                    </p>
-                                                </div>
-                                            )}
-
-                                            <Field label="Gift Message" htmlFor="giftMessage" error={fieldErrors.giftMessage}>
-                                                <textarea
-                                                    id="giftMessage"
-                                                    placeholder="Write something heartfelt and meaningful to be read upon scanning..."
-                                                    value={formData.giftMessage}
+                                    <div className="space-y-4">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <Field label="Full name" htmlFor="fullName" required error={fieldErrors.fullName}>
+                                                <input
+                                                    id="fullName"
+                                                    type="text"
+                                                    required
+                                                    placeholder="John Doe"
+                                                    value={formData.fullName}
                                                     onChange={(e) => {
-                                                        setFormData({ ...formData, giftMessage: e.target.value });
-                                                        if (fieldErrors.giftMessage) {
-                                                            const { errors } = validateCheckoutForm({ ...formData, giftMessage: e.target.value });
-                                                            setFieldErrors(prev => ({ ...prev, giftMessage: errors.giftMessage }));
+                                                        setFormData({ ...formData, fullName: e.target.value });
+                                                        if (fieldErrors.fullName) {
+                                                            const { errors } = validateCheckoutForm({ ...formData, fullName: e.target.value });
+                                                            setFieldErrors(prev => ({ ...prev, fullName: errors.fullName }));
                                                         }
                                                     }}
-                                                    rows={5}
-                                                    maxLength={500}
-                                                    className={`min-h-[120px] w-full resize-none rounded-xl border bg-white p-3.5 text-sm text-[#2E2A24] leading-relaxed placeholder:text-[#A99B7F] transition-all duration-200 focus:outline-none ${
-                                                        fieldErrors.giftMessage
-                                                            ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/15"
-                                                            : "border-[#E5DCC8] hover:border-[#C6922D]/40 focus:border-[#C6922D] focus:ring-3 focus:ring-[#C6922D]/15"
-                                                    }`}
+                                                    className={inputClass(fieldErrors.fullName)}
                                                     disabled={isSubmitting || loading || isRedirecting}
-                                                    aria-label="Gift message"
+                                                    aria-label="Full name"
                                                 />
-                                                <div className="mt-2 flex items-center justify-between text-xs">
-                                                    <span className="text-[#8A7A5C] text-[12px] flex items-center gap-1.5">
-                                                        <span>✨</span>
-                                                        <span>Write a heartfelt message to be linked to this physical tag and delivered on first scan.</span>
-                                                    </span>
-                                                    <span className={cn(
-                                                        "font-medium tabular-nums shrink-0 ml-3 text-[11.5px] px-2 py-0.5 rounded-md",
-                                                        (formData.giftMessage?.length || 0) === 0 ? "text-[#A99B7F] bg-[#F5EDDC]/50" : (formData.giftMessage?.length || 0) >= 450 ? "text-[#A6782B] bg-[#FCE8CB]" : "text-[#7A6A4E] bg-[#F5EDDC]"
-                                                    )}>
-                                                        {formData.giftMessage?.length || 0}/500
-                                                    </span>
-                                                </div>
                                             </Field>
-                                        </motion.div>
-                                    )}
-                                </div>
-                            </div>
-                        )}
 
-                        {/* Multiple Items Notice */}
-                        {!orderId && checkoutItems.length > 1 && (
-                            <div className="flex items-start gap-3 rounded-xl bg-[#EAF0F8] p-4 text-sm text-[#4A6A8A]">
-                                <Gift size={16} className="mt-0.5 shrink-0" />
-                                <div>
-                                    <p className="font-semibold">Multiple Items</p>
-                                    <p className="mt-0.5 text-xs">
-                                        You have {checkoutItems.length} items in your cart. Each item will be processed separately.
-                                    </p>
-                                </div>
-                            </div>
-                        )}
+                                            <Field label="Phone number (Optional)" htmlFor="phone" error={fieldErrors.phone}>
+                                                <input
+                                                    id="phone"
+                                                    type="tel"
+                                                    value={formData.phone}
+                                                    onChange={(e) => {
+                                                        setFormData({ ...formData, phone: e.target.value });
+                                                        if (fieldErrors.phone) {
+                                                            const { errors } = validateCheckoutForm({ ...formData, phone: e.target.value });
+                                                            setFieldErrors(prev => ({ ...prev, phone: errors.phone }));
+                                                        }
+                                                    }}
+                                                    placeholder="+1 (555) 000-0000"
+                                                    className={inputClass(fieldErrors.phone)}
+                                                    disabled={isSubmitting || loading || isRedirecting}
+                                                    aria-label="Phone number"
+                                                />
+                                            </Field>
+                                        </div>
 
-                        {/* Inline Error Alert Banner */}
-                        {checkoutError && (
-                            <motion.div
-                                initial={{ opacity: 0, y: -8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -8 }}
-                                transition={{ duration: 0.2 }}
-                                className="rounded-xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-700 flex items-start gap-3 shadow-sm"
-                                role="alert"
-                            >
-                                <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
-                                <div className="flex-1 min-w-0">
-                                    <h4 className="font-semibold text-red-800 text-[13.5px]">Unable to process order</h4>
-                                    <p className="mt-0.5 text-xs text-red-600 leading-relaxed break-words">{checkoutError}</p>
+                                        {/* USA-Only Domestic Shipping Country */}
+                                        <Field label="Country" htmlFor="country" required error={fieldErrors.country}>
+                                            <div className="flex items-center justify-between rounded-xl border border-[#E5DCC8] bg-[#FDFBF6] px-4 py-2.5 text-sm text-[#2E2A24]">
+                                                <span className="font-medium">🇺🇸 United States (USA)</span>
+                                                <span className="rounded-full bg-[#E4F2E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#2E5B3A]">
+                                                    Domestic Shipping Only
+                                                </span>
+                                            </div>
+                                        </Field>
+
+                                        <Field label="Street Address" htmlFor="address" required error={fieldErrors.address}>
+                                            <input
+                                                id="address"
+                                                type="text"
+                                                required
+                                                placeholder="123 Main Street"
+                                                value={formData.address}
+                                                onChange={(e) => {
+                                                    setFormData({ ...formData, address: e.target.value });
+                                                    if (fieldErrors.address) {
+                                                        const { errors } = validateCheckoutForm({ ...formData, address: e.target.value });
+                                                        setFieldErrors(prev => ({ ...prev, address: errors.address }));
+                                                    }
+                                                }}
+                                                className={inputClass(fieldErrors.address)}
+                                                disabled={isSubmitting || loading || isRedirecting}
+                                                aria-label="Address"
+                                            />
+                                        </Field>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                            <Field label="City" htmlFor="city" required error={fieldErrors.city}>
+                                                <input
+                                                    id="city"
+                                                    type="text"
+                                                    placeholder="City"
+                                                    value={formData.city}
+                                                    onChange={(e) => {
+                                                        setFormData({ ...formData, city: e.target.value });
+                                                        if (fieldErrors.city) {
+                                                            const { errors } = validateCheckoutForm({ ...formData, city: e.target.value });
+                                                            setFieldErrors(prev => ({ ...prev, city: errors.city }));
+                                                        }
+                                                    }}
+                                                    className={inputClass(fieldErrors.city)}
+                                                    disabled={isSubmitting || loading || isRedirecting}
+                                                    aria-label="City"
+                                                />
+                                            </Field>
+                                            <Field label="State" htmlFor="state" required error={fieldErrors.state}>
+                                                <input
+                                                    id="state"
+                                                    type="text"
+                                                    placeholder="e.g. CA, NY, TX"
+                                                    value={formData.state}
+                                                    onChange={(e) => {
+                                                        setFormData({ ...formData, state: e.target.value });
+                                                        if (fieldErrors.state) {
+                                                            const { errors } = validateCheckoutForm({ ...formData, state: e.target.value });
+                                                            setFieldErrors(prev => ({ ...prev, state: errors.state }));
+                                                        }
+                                                    }}
+                                                    className={inputClass(fieldErrors.state)}
+                                                    disabled={isSubmitting || loading || isRedirecting}
+                                                    aria-label="State"
+                                                />
+                                            </Field>
+                                            <Field label="ZIP Code" htmlFor="postalCode" required error={fieldErrors.postalCode}>
+                                                <input
+                                                    id="postalCode"
+                                                    type="text"
+                                                    placeholder="ZIP"
+                                                    value={formData.postalCode}
+                                                    onChange={(e) => {
+                                                        setFormData({ ...formData, postalCode: e.target.value });
+                                                        if (fieldErrors.postalCode) {
+                                                            const { errors } = validateCheckoutForm({ ...formData, postalCode: e.target.value });
+                                                            setFieldErrors(prev => ({ ...prev, postalCode: errors.postalCode }));
+                                                        }
+                                                    }}
+                                                    className={inputClass(fieldErrors.postalCode)}
+                                                    disabled={isSubmitting || loading || isRedirecting}
+                                                    aria-label="ZIP Code"
+                                                />
+                                            </Field>
+                                        </div>
+                                    </div>
                                 </div>
+
                                 <button
                                     type="button"
-                                    onClick={() => setCheckoutError(null)}
-                                    className="text-red-400 hover:text-red-600 cursor-pointer text-sm p-1 rounded-md transition-colors"
-                                    aria-label="Dismiss error"
+                                    onClick={handleContinueToPayment}
+                                    className="w-full h-[52px] rounded-xl bg-[#2E2A24] text-white text-sm font-bold hover:bg-[#1F1C18] transition-all cursor-pointer shadow-md"
                                 >
-                                    ✕
+                                    Continue to Payment →
                                 </button>
-                            </motion.div>
+                            </div>
                         )}
 
-                        {/* Submit Button */}
-                        {(() => {
-                            const isProcessing = Boolean(isSubmitting || loading || isRedirecting);
-                            const isEmpty = checkoutItems.length === 0;
+                        {/* STEP 2: PAYMENT */}
+                        {currentStep === 2 && (
+                            <div className="space-y-6">
+                                <div className="rounded-2xl border border-[#EDE4D0]/80 bg-white p-5 sm:p-6 shadow-[0_2px_12px_-4px_rgb(60_45_15/0.06)]">
+                                    <h2 className="mb-4 flex items-center gap-2 text-base font-bold tracking-tight text-[#2E2A24]">
+                                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2E2A24] text-[13px] font-bold text-white">2</span>
+                                        Payment Method
+                                    </h2>
 
-                            return (
-                                <button
-                                    type="submit"
-                                    disabled={isProcessing || isEmpty}
-                                    className={`relative w-full h-[54px] flex items-center justify-center gap-2.5 rounded-xl text-sm font-bold overflow-hidden transition-all duration-300 select-none ${
-                                        isProcessing
-                                            ? "bg-neutral-900 text-white border border-neutral-800 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.35),0_0_15px_rgba(245,158,11,0.08)] cursor-wait"
-                                            : isEmpty
-                                            ? "bg-[#EDE4D0] text-[#A99B7F] cursor-not-allowed"
-                                            : "bg-[#2E2A24] text-white hover:bg-[#1F1C18] active:scale-[0.99] cursor-pointer shadow-md hover:shadow-lg hover:shadow-black/10"
-                                    }`}
-                                >
-                                    {/* Luxury shimmer sweep animation when processing */}
-                                    {isProcessing && (
-                                        <motion.div
-                                            initial={{ x: "-100%" }}
-                                            animate={{ x: "200%" }}
-                                            transition={{
-                                                repeat: Infinity,
-                                                duration: 1.8,
-                                                ease: "easeInOut",
-                                            }}
-                                            className="pointer-events-none absolute inset-0 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.12] to-transparent"
-                                        />
-                                    )}
+                                    <div className="rounded-xl border-2 border-[#C6922D] bg-[#FDFBF7] p-4 sm:p-5 space-y-3.5">
+                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex h-10 items-center justify-center rounded-xl border border-[#E5DCC8] bg-white px-3 shadow-2xs">
+                                                    <StripeLogo className="h-4.5 w-auto" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-semibold text-[#2E2A24]">
+                                                        Secure Stripe Checkout
+                                                    </p>
+                                                    <p className="text-xs text-[#8A7A5C]">
+                                                        Powered by Stripe
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <PaymentMethodLogos />
+                                        </div>
 
-                                    {isProcessing ? (
-                                        <span className="relative z-10 flex items-center justify-center gap-2.5">
-                                            {/* Warm amber circular spinner */}
-                                            <span className="relative flex items-center justify-center shrink-0">
-                                                <span className="absolute inset-0 rounded-full bg-amber-500/20 blur-sm animate-pulse" />
-                                                <svg
-                                                    className="relative h-4 w-4 animate-spin text-amber-400"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    fill="none"
-                                                    viewBox="0 0 24 24"
-                                                    aria-hidden="true"
+                                        <p className="text-xs text-[#5C5346] leading-relaxed">
+                                            Pay securely with your credit or debit card on Stripe&apos;s encrypted checkout page after final review.
+                                        </p>
+
+                                        <div className="flex items-center gap-2 border-t border-[#EDE4D0]/70 pt-3 text-[11px] font-medium text-[#2E5B3A]">
+                                            <ShieldCheck size={13} className="shrink-0" />
+                                            <span>256-bit SSL encrypted · Card details are handled directly by Stripe</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentStep(1)}
+                                        className="h-[52px] px-5 rounded-xl border border-[#E5DCC8] bg-white text-sm font-semibold text-[#5C5346] hover:bg-[#F5EDDC]/40 transition cursor-pointer"
+                                    >
+                                        ← Back
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentStep(3)}
+                                        className="flex-1 h-[52px] rounded-xl bg-[#2E2A24] text-white text-sm font-bold hover:bg-[#1F1C18] transition-all cursor-pointer shadow-md"
+                                    >
+                                        Continue to Final Review →
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* STEP 3: FINAL REVIEW */}
+                        {currentStep === 3 && (
+                            <div className="space-y-6">
+                                <div className="rounded-2xl border border-[#EDE4D0]/80 bg-white p-5 sm:p-6 shadow-[0_2px_12px_-4px_rgb(60_45_15/0.06)] space-y-5">
+                                    <h2 className="flex items-center gap-2 text-base font-bold tracking-tight text-[#2E2A24]">
+                                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2E2A24] text-[13px] font-bold text-white">3</span>
+                                        Final Review
+                                    </h2>
+
+                                    {/* Shipping Review */}
+                                    <div className="rounded-xl border border-[#EDE4D0] bg-[#FDFBF6] p-4 flex items-start justify-between gap-3">
+                                        <div className="text-xs sm:text-sm space-y-0.5 text-[#5C5346]">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8A7A5C]">Shipping Address (USA)</p>
+                                            <p className="font-semibold text-[#2E2A24]">{formData.fullName}</p>
+                                            <p>{formData.address}</p>
+                                            <p>{formData.city}, {formData.state} {formData.postalCode}, United States</p>
+                                            <p className="text-xs text-[#8A7A5C]">
+                                                {formData.email
+                                                    ? `${formData.email}${formData.phone ? ` · ${formData.phone}` : ""}`
+                                                    : `Email collected on Stripe Checkout${formData.phone ? ` · ${formData.phone}` : ""}`}
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCurrentStep(1)}
+                                            className="text-xs font-semibold text-[#A6782B] hover:underline cursor-pointer shrink-0"
+                                        >
+                                            Edit
+                                        </button>
+                                    </div>
+
+                                    {/* Payment Review */}
+                                    <div className="rounded-xl border border-[#EDE4D0] bg-[#FDFBF6] p-4 flex items-center justify-between gap-3">
+                                        <div className="text-xs sm:text-sm text-[#5C5346]">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8A7A5C]">Payment</p>
+                                            <p className="font-semibold text-[#2E2A24]">Stripe Secure Checkout ({formatPrice(total)})</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCurrentStep(2)}
+                                            className="text-xs font-semibold text-[#A6782B] hover:underline cursor-pointer shrink-0"
+                                        >
+                                            Edit
+                                        </button>
+                                    </div>
+
+                                    {/* Read-only Gift Summary (Entered once on Product/Cart — no duplicate input here) */}
+                                    {hasGiftItems && (
+                                        <div className="rounded-xl border border-[#C6922D]/35 bg-[#FDF8EE] p-4 space-y-2">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A6782B]">
+                                                    <Gift size={13} className="text-[#C6922D]" />
+                                                    Gift Message Summary
+                                                </span>
+                                                <Link
+                                                    href="/cart"
+                                                    className="text-xs font-semibold text-[#A6782B] hover:underline"
                                                 >
-                                                    <circle
-                                                        className="opacity-25"
-                                                        cx="12"
-                                                        cy="12"
-                                                        r="10"
-                                                        stroke="currentColor"
-                                                        strokeWidth="3.5"
-                                                    />
-                                                    <path
-                                                        className="opacity-95"
-                                                        fill="currentColor"
-                                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                                    />
-                                                </svg>
-                                            </span>
-                                            <span className="tracking-wide text-white/95 font-medium text-[13.5px]">
-                                                Securing your order...
-                                            </span>
-                                        </span>
-                                    ) : (
-                                        <span className="relative z-10 flex items-center justify-center gap-2">
-                                            <Lock size={15} className="text-[#D8B36E] shrink-0" />
-                                            <span>{orderId ? "Pay Now" : "Place Order"}</span>
-                                            <span className="text-white/40">•</span>
-                                            <span className="tabular-nums font-bold text-amber-200/90">{formatPrice(total)}</span>
-                                        </span>
+                                                    Edit in Cart
+                                                </Link>
+                                            </div>
+                                            <p className="italic text-xs sm:text-sm text-[#2E2A24] leading-relaxed whitespace-pre-wrap">
+                                                &ldquo;{checkoutGiftItems[0]?.giftMessage || formData.giftMessage}&rdquo;
+                                            </p>
+                                            {(checkoutGiftItems[0]?.giftSenderName || formData.giftSenderName) && (
+                                                <p className="text-xs font-medium text-[#8A6D3B]">
+                                                    From: {checkoutGiftItems[0]?.giftSenderName || formData.giftSenderName}
+                                                </p>
+                                            )}
+                                        </div>
                                     )}
-                                </button>
-                            );
-                        })()}
+                                </div>
 
-                        {/* Security note */}
-                        <p className="flex items-center justify-center gap-1.5 text-xs text-[#A99B7F]">
-                            <ShieldCheck size={14} className="text-green-600" />
-                            Your payment information is encrypted and processed securely.
-                        </p>
+                                {/* Inline Error Alert Banner */}
+                                {checkoutError && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: -8 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -8 }}
+                                        transition={{ duration: 0.2 }}
+                                        className="rounded-xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-700 flex items-start gap-3 shadow-sm"
+                                        role="alert"
+                                    >
+                                        <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
+                                        <div className="flex-1 min-w-0">
+                                            <h4 className="font-semibold text-red-800 text-[13.5px]">Unable to process order</h4>
+                                            <p className="mt-0.5 text-xs text-red-600 leading-relaxed break-words">{checkoutError}</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCheckoutError(null)}
+                                            className="text-red-400 hover:text-red-600 cursor-pointer text-sm p-1 rounded-md transition-colors"
+                                            aria-label="Dismiss error"
+                                        >
+                                            ✕
+                                        </button>
+                                    </motion.div>
+                                )}
+
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentStep(2)}
+                                        disabled={isSubmitting || loading || isRedirecting}
+                                        className="h-[54px] px-5 rounded-xl border border-[#E5DCC8] bg-white text-sm font-semibold text-[#5C5346] hover:bg-[#F5EDDC]/40 transition cursor-pointer disabled:opacity-50"
+                                    >
+                                        ← Back
+                                    </button>
+                                    {/* Submit Button */}
+                                    {(() => {
+                                        const isProcessing = Boolean(isSubmitting || loading || isRedirecting);
+                                        const isEmpty = checkoutItems.length === 0;
+
+                                        return (
+                                            <button
+                                                type="submit"
+                                                disabled={isProcessing || isEmpty}
+                                                className={`relative flex-1 h-[54px] flex items-center justify-center gap-2.5 rounded-xl text-sm font-bold overflow-hidden transition-all duration-300 select-none ${
+                                                    isProcessing
+                                                        ? "bg-neutral-900 text-white border border-neutral-800 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.35),0_0_15px_rgba(245,158,11,0.08)] cursor-wait"
+                                                        : isEmpty
+                                                        ? "bg-[#EDE4D0] text-[#A99B7F] cursor-not-allowed"
+                                                        : "bg-[#2E2A24] text-white hover:bg-[#1F1C18] active:scale-[0.99] cursor-pointer shadow-md hover:shadow-lg hover:shadow-black/10"
+                                                }`}
+                                            >
+                                                {isProcessing ? (
+                                                    <span className="relative z-10 flex items-center justify-center gap-2.5">
+                                                        <span className="tracking-wide text-white/95 font-medium text-[13.5px]">
+                                                            Securing your order...
+                                                        </span>
+                                                    </span>
+                                                ) : (
+                                                    <span className="relative z-10 flex items-center justify-center gap-2">
+                                                        <Lock size={15} className="text-[#D8B36E] shrink-0" />
+                                                        <span>{orderId ? "Pay Now" : "Place Order & Pay"}</span>
+                                                        <span className="text-white/40">•</span>
+                                                        <span className="tabular-nums font-bold text-amber-200/90">{formatPrice(total)}</span>
+                                                    </span>
+                                                )}
+                                            </button>
+                                        );
+                                    })()}
+                                </div>
+
+                                <p className="flex items-center justify-center gap-1.5 text-xs text-[#A99B7F]">
+                                    <ShieldCheck size={14} className="text-green-600" />
+                                    Your payment information is encrypted and processed securely.
+                                </p>
+                            </div>
+                        )}
                     </form>
                 </div>
 
@@ -953,12 +1017,15 @@ export default function Checkout() {
                                 </span>
                                 Secure 256-bit SSL encrypted checkout
                             </p>
-                            <p className="flex items-center gap-2.5 text-xs text-[#8A7A5C]">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF0F8]">
-                                    <CreditCard size={15} className="text-[#4A6A8A]" />
+                            <div className="flex items-center justify-between gap-2.5 text-xs text-[#8A7A5C]">
+                                <span className="flex items-center gap-2">
+                                    <span className="inline-flex h-7 items-center justify-center rounded-lg border border-[#E5DCC8] bg-white px-2">
+                                        <StripeLogo className="h-3.5 w-auto" />
+                                    </span>
+                                    <span>Processed securely by Stripe</span>
                                 </span>
-                                Payments processed securely by Stripe
-                            </p>
+                                <PaymentMethodLogos />
+                            </div>
                         </div>
                     </div>
                 </div>

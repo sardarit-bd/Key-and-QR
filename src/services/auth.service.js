@@ -141,12 +141,30 @@ export const authService = {
     },
 
     /**
-     * Google OAuth - Redirect to backend
+     * Verify email with 6-digit OTP
      */
-    googleLogin: (redirect = null) => {
-        const targetUrl = redirect
-            ? `/api/auth/google?redirect=${encodeURIComponent(redirect)}`
-            : "/api/auth/google";
+    verifyEmail: async (payload) => {
+        const response = await api.post("/auth/verify-email", payload);
+        return response.data;
+    },
+
+    /**
+     * Resend 6-digit email verification OTP
+     */
+    resendVerification: async (payload = {}) => {
+        const response = await api.post("/auth/resend-verification", payload);
+        return response.data;
+    },
+
+    /**
+     * Google OAuth - Redirect to backend (preserving redirect and tagCode)
+     */
+    googleLogin: (redirect = null, tagCode = null) => {
+        const params = new URLSearchParams();
+        if (redirect) params.set("redirect", redirect);
+        if (tagCode) params.set("tagCode", tagCode);
+        const query = params.toString();
+        const targetUrl = query ? `/api/auth/google?${query}` : "/api/auth/google";
         window.location.href = targetUrl;
     },
 };

@@ -10,11 +10,28 @@ export const adminQuotesService = {
     return response.data;
   },
 
-  /** Fetch pending quotes with status filter */
-  getPendingQuotes: async ({ search = '', status = 'all', page = 1, limit = 10 } = {}) => {
+  /** Fetch pending quotes with status, type ("community" | "gift"), and orderSource filters */
+  getPendingQuotes: async ({ search = '', status = 'all', type = '', orderSource = 'all', page = 1, limit = 10 } = {}) => {
     const params = { search, page, limit };
     if (status && status !== 'all') params.status = status;
+    if (type) params.type = type;
+    if (orderSource && orderSource !== 'all') params.orderSource = orderSource;
     const response = await api.get('/pending-quotes', { params });
+    return response.data;
+  },
+
+  /** Assign an approved paid gift message to a specific physical QR tag */
+  assignGiftToTag: async (id, { tagId, tagCode }) => {
+    const response = await api.post(`/pending-quotes/${id}/assign-tag`, {
+      ...(tagId ? { tagId } : {}),
+      ...(tagCode ? { tagCode } : {}),
+    });
+    return response.data;
+  },
+
+  /** Create a paid manual / Etsy / TikTok gift order */
+  createExternalGiftOrder: async (payload) => {
+    const response = await api.post('/orders/admin/manual-order', payload);
     return response.data;
   },
 

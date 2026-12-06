@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Calendar, Tag, Share2, Copy, Quote as QuoteIcon } from 'lucide-react';
+import { X, Calendar, Share2, Copy, Quote as QuoteIcon } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
@@ -90,8 +90,7 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
   }, [isOpen]);
 
   const quote = data?.quote;
-  const tag = data?.tag;
-  const category = quote?.category || data?.category || 'motivation';
+  const category = quote?.category || (typeof data?.category === 'object' ? data.category?.slug : data?.category) || 'motivation';
   const categoryLabel = getCategoryLabel(category);
   const chip = getCategoryChipTheme(category);
   const chipClass = `${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`.trim();
@@ -124,11 +123,12 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
     return null;
   }, [quote]);
 
-  const formattedDate = data?.createdAt
-    ? format(new Date(data.createdAt), 'MMMM d, yyyy')
+  const revealTimestamp = data?.receivedAt || data?.revealedAt || data?.createdAt;
+  const formattedDate = revealTimestamp
+    ? format(new Date(revealTimestamp), 'MMMM d, yyyy')
     : '';
-  const formattedTime = data?.createdAt
-    ? format(new Date(data.createdAt), 'h:mm a')
+  const formattedTime = revealTimestamp
+    ? format(new Date(revealTimestamp), 'h:mm a')
     : '';
 
   if (!isOpen || !data || !mounted) return null;
@@ -170,7 +170,7 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
           tabIndex={-1}
           role="dialog"
           aria-modal="true"
-          aria-label="Scan detail"
+          aria-label="Quote detail"
         >
           {/* Ambient glow orbs — Overview Card DNA */}
           <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-primary/[0.05] blur-3xl" />
@@ -245,18 +245,10 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
               <div className="mt-6 space-y-2.5 rounded-2xl border border-white/6 bg-background-secondary/40 p-4 text-sm text-foreground-tertiary light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/60">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent/10">
-                    <Tag className="h-3.5 w-3.5 text-accent" />
-                  </span>
-                  <span>
-                    Tag: <span className="font-medium text-foreground-secondary">{tag?.tagCode || 'N/A'}</span>
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent/10">
                     <Calendar className="h-3.5 w-3.5 text-accent" />
                   </span>
                   <span>
-                    Scanned on: <span className="font-medium text-foreground-secondary">{formattedDate} at {formattedTime}</span>
+                    Revealed on: <span className="font-medium text-foreground-secondary">{formattedDate} at {formattedTime}</span>
                   </span>
                 </div>
               </div>

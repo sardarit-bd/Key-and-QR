@@ -111,10 +111,12 @@ export default function FloatingQuoteControls({
                 </button>
 
                 {dailyLimit !== undefined && (
-                  <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-medium text-[#27272A] select-none px-1 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#27272A] select-none px-1 shrink-0">
                     <Sparkles size={11} className="text-amber-600 shrink-0" />
                     <span>
-                      {dailyLimit === 0 ? 'Unlimited' : `${usedToday} of ${dailyLimit} used`}
+                      {dailyLimit === 0
+                        ? 'Unlimited'
+                        : `${Math.max(0, dailyLimit - usedToday)} of ${dailyLimit} reveals remaining today`}
                     </span>
                   </span>
                 )}
