@@ -4,7 +4,7 @@ import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Tag, ShoppingBag, ArrowRight, Sparkles } from 'lucide-react';
+import { Tag, ShoppingBag, ArrowRight, Sparkles, Info } from 'lucide-react';
 import GreetingSection from './GreetingSection';
 import WelcomeCard from './WelcomeCard';
 import LatestInspirationCard from './LatestInspirationCard';
@@ -16,6 +16,8 @@ import ReceiveOverlay from './ReceiveOverlay';
 import { useReceiveQuoteMutation, useReadAgainMutation } from '@/hooks/received-quote/useReceivedQuote';
 import useShareQuote from "@/hooks/useShareQuote";
 import ShareQuoteModal from "@/components/public/quote/ShareQuoteModal";
+import RevealTransition from "@/components/public/quote/RevealTransition";
+import HowItWorksModal from "@/components/public/quote/HowItWorksModal";
 import toast from 'react-hot-toast';
 
 /**
@@ -173,6 +175,13 @@ export default function DashboardHome({
     );
   }, [subscription, dailyUsage, user]);
 
+  const [pendingRevealCategory, setPendingRevealCategory] = useState(null);
+  const [showRevealTransition, setShowRevealTransition] = useState(false);
+  const [showTrialModal, setShowTrialModal] = useState(false);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
+
+  // Selecting a category or tapping Inspire opens an explicit Reveal prompt
+  // and NEVER consumes a reveal until the user explicitly presses "Reveal New Quote".
   const handleSelectCategory = useCallback((category) => {
     const isExclusive = Boolean(
       category?.isSubscriberOnly ||
@@ -186,10 +195,13 @@ export default function DashboardHome({
       return;
     }
 
-    // Pre-flight daily limit check — prevents the overlay from opening only
-    // to flash-close instantly when the backend returns 429.
+    if (dailyUsage?.isDigitalOnly && dailyUsage?.isTrialExhausted) {
+      setShowTrialModal(true);
+      return;
+    }
+
     if (dailyUsage?.isLimitReached) {
-      toast('Come back tomorrow for more inspiration ✨', {
+      toast('Your next quote will be available after 24 hours ✨', {
         id: 'daily-limit-reached-toast',
         icon: '✨',
         style: { background: '#1e1e2e', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.1)' },
@@ -197,10 +209,18 @@ export default function DashboardHome({
       return;
     }
 
-    overlayCategoryRef.current = category?.name || 'Inspiration';
-    setRevealState({ quote: null });
-    setIsOverlayOpen(true);
-    receiveQuote.mutate(category?.slug || 'inspiration', {
+    setPendingRevealCategory(category || { slug: 'inspiration', name: 'Inspiration' });
+  }, [dailyUsage, isSubscriber, router]);
+
+  // Explicit "Reveal New Quote" action — runs ~2s branded transition & consumes 1 reveal
+  const executeExplicitReveal = useCallback((categoryObj) => {
+    const target = categoryObj || pendingRevealCategory || { slug: 'inspiration', name: 'Inspiration' };
+    setPendingRevealCategory(null);
+    overlayCategoryRef.current = target?.name || 'Inspiration';
+    setShowRevealTransition(true);
+    const animStart = Date.now();
+
+    receiveQuote.mutate(target?.slug || 'inspiration', {
       onSuccess: (quote) => {
         const flattened = flattenQuotePayload(quote);
         const formattedInspiration = {
@@ -215,22 +235,30 @@ export default function DashboardHome({
           renderedImages: flattened.renderedImages || null,
           theme: flattened.theme || null,
           editorData: flattened.editorData || null,
-          category: flattened.category || { name: category?.name || 'Inspiration', slug: category?.slug || 'inspiration' },
+          category: flattened.category || { name: target?.name || 'Inspiration', slug: target?.slug || 'inspiration' },
           receivedAt: flattened.receivedAt || new Date().toISOString(),
           favorite: flattened.favorite || false,
           favoriteId: flattened.favoriteId || null,
           dailyUsage: dailyUsage || null,
         };
-        // Immediately synchronize the main dashboard's Today's Quote card state
         setActiveInspiration(formattedInspiration);
-        setTimeout(() => setRevealState({ quote: flattened }), 600);
+        const remainingDelay = Math.max(0, 1900 - (Date.now() - animStart));
+        setTimeout(() => {
+          setShowRevealTransition(false);
+          setRevealState({ quote: flattened });
+          setIsOverlayOpen(true);
+        }, remainingDelay);
       },
-      onError: () => {
+      onError: (err) => {
+        setShowRevealTransition(false);
         setIsOverlayOpen(false);
         setRevealState(null);
+        if (err?.response?.data?.code === 'DIGITAL_TRIAL_EXHAUSTED') {
+          setShowTrialModal(true);
+        }
       },
     });
-  }, [dailyUsage, receiveQuote, flattenQuotePayload]);
+  }, [pendingRevealCategory, dailyUsage, receiveQuote, flattenQuotePayload]);
 
   const handleReceiveFirst = useCallback(() => {
     handleSelectCategory({ slug: 'inspiration', name: 'Inspiration' });
@@ -323,7 +351,20 @@ export default function DashboardHome({
       className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8 md:py-10 space-y-6 sm:space-y-8 md:space-y-10 overflow-y-auto overflow-x-hidden"
     >
       {/* 1. Greeting */}
-      <GreetingSection greeting={greeting} user={user} subscription={subscription} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <GreetingSection greeting={greeting} user={user} subscription={subscription} />
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowHowItWorks(true)}
+          className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 py-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground hover:bg-muted transition cursor-pointer"
+          aria-label="How MyInspireTag works"
+        >
+          <Info className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">How It Works</span>
+        </button>
+      </div>
 
       {/* 2. Today's Quote — PRIMARY FOCUS */}
       {hasReceivedQuote ? (
@@ -439,6 +480,123 @@ export default function DashboardHome({
         onClose={closeShare}
         quoteData={shareData}
       />
+
+      {/* Branded ~2s Reveal Transition */}
+      <RevealTransition isVisible={showRevealTransition} message="A moment for you" />
+
+      {/* Explicit Reveal Prompt (never auto-consumes on Inspire / Category tap) */}
+      {pendingRevealCategory && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => setPendingRevealCategory(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-lg font-semibold text-foreground mb-1">
+              Your inspiration is ready
+            </h3>
+            <p className="text-xs text-foreground-secondary mb-4">
+              {isSubscriber
+                ? `${dailyUsage?.remainingToday ?? 3} of ${dailyUsage?.dailyLimit ?? 3} reveals remaining today`
+                : dailyUsage?.isDigitalOnly
+                  ? `${dailyUsage?.digitalTrialRemaining ?? 0} of ${dailyUsage?.digitalTrialLimit ?? 3} free digital reveals remaining`
+                  : 'Reveal your next quote when you are ready.'}
+            </p>
+
+            {isSubscriber && Array.isArray(categories) && categories.length > 0 && (
+              <div className="mb-5">
+                <p className="text-[11px] font-medium text-foreground-secondary uppercase tracking-wider mb-2">
+                  Choose Category or Surprise Me
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPendingRevealCategory({ slug: 'surprise-me', name: 'Surprise Me' })}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+                      pendingRevealCategory?.slug === 'surprise-me'
+                        ? 'bg-foreground text-background border-foreground'
+                        : 'bg-muted/50 text-foreground border-border hover:bg-muted'
+                    }`}
+                  >
+                    Surprise Me
+                  </button>
+                  {categories.map((cat) => (
+                    <button
+                      key={cat._id || cat.slug}
+                      type="button"
+                      onClick={() => setPendingRevealCategory(cat)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+                        pendingRevealCategory?.slug === cat.slug
+                          ? 'bg-foreground text-background border-foreground'
+                          : 'bg-muted/50 text-foreground border-border hover:bg-muted'
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={() => executeExplicitReveal(pendingRevealCategory)}
+                className="flex-1 h-11 rounded-xl bg-foreground text-background text-xs sm:text-sm font-semibold hover:opacity-90 transition cursor-pointer"
+              >
+                Reveal New Quote
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingRevealCategory(null)}
+                className="h-11 px-4 rounded-xl border border-border bg-background text-xs sm:text-sm font-medium text-foreground-secondary hover:text-foreground transition cursor-pointer"
+              >
+                View Current Quote
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Digital Trial Exhausted Modal (Continue with MyInspireTag+ or Get a Physical Tag) */}
+      {showTrialModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => setShowTrialModal(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-lg font-semibold text-foreground mb-2">
+              You&apos;ve completed your 3 free reveals
+            </h3>
+            <p className="text-xs sm:text-sm text-foreground-secondary leading-relaxed mb-5">
+              Continue receiving daily inspiration with MyInspireTag+ or connect a physical MyInspireTag for a daily tap-to-reveal experience.
+            </p>
+            <div className="flex flex-col gap-2.5">
+              <Link
+                href="/dashboard/user/premium"
+                onClick={() => setShowTrialModal(false)}
+                className="flex h-11 items-center justify-center rounded-xl bg-foreground text-background text-xs sm:text-sm font-semibold hover:opacity-90 transition"
+              >
+                Continue with MyInspireTag+
+              </Link>
+              <Link
+                href="/shop"
+                onClick={() => setShowTrialModal(false)}
+                className="flex h-11 items-center justify-center rounded-xl border border-border bg-background text-xs sm:text-sm font-semibold text-foreground hover:bg-muted transition"
+              >
+                Get a Physical Tag
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <HowItWorksModal isOpen={showHowItWorks} onClose={() => setShowHowItWorks(false)} />
     </motion.div>
   );
 }

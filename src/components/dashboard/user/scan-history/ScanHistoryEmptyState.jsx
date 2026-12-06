@@ -26,12 +26,12 @@ export default function ScanHistoryEmptyState() {
       </div>
 
       <h2 className="mt-7 text-2xl font-semibold tracking-tight text-foreground">
-        No Scan History Yet
+        No Quotes Revealed Yet
       </h2>
 
       <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-foreground-tertiary">
-        Scan your first InspireTag to start building your inspiration journey.
-        Every quote you discover will appear here.
+        Reveal your first quote to see your inspiration here. Your 2 most
+        recently revealed quotes will appear here to revisit, save, or share.
       </p>
 
       <Link href="/dashboard/user" className="inline-block">

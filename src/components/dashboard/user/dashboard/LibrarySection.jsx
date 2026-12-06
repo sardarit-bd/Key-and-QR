@@ -21,8 +21,8 @@ export default function LibrarySection({
     },
     {
       id: 'history',
-      label: 'Scan History',
-      value: recentCount,
+      label: 'Latest Quotes',
+      value: Math.min(recentCount, 2),
       icon: Clock,
       href: '/dashboard/user/scan-history',
     },

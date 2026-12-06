@@ -80,7 +80,7 @@ export const SIDEBAR_CONFIG = {
     // },
     {
       id: "scan-history",
-      title: "Scan History",
+      title: "Latest Quotes",
       icon: QrCode,
       href: "/dashboard/user/scan-history",
       visibility: MENU_VISIBILITY.ALL,

@@ -523,6 +523,13 @@ export default function AdminQuotesPage() {
                         {quote.isActive !== false ? 'Active' : 'Inactive'}
                       </span>
 
+                      {quote.isHero && (
+                        <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-md font-medium border bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30">
+                          <Sparkles className="w-3 h-3" />
+                          Hero Quote
+                        </span>
+                      )}
+
                       <span className="text-xs text-foreground-secondary flex items-center gap-1 font-medium">
                         <Calendar className="w-3.5 h-3.5 text-foreground-secondary/70" />
                         <span>Created {formatDate(quote.createdAt)}</span>
@@ -617,6 +624,22 @@ export default function AdminQuotesPage() {
                           >
                             <Sparkles className="w-4 h-4 text-foreground-secondary" />
                             <span>Open Preview</span>
+                          </DropdownMenuItem>
+
+                          <DropdownMenuItem
+                            onClick={async () => {
+                              try {
+                                const res = await api.patch(`/quotes/${quote._id}/toggle-hero`);
+                                toast.success(res.data?.message || 'Hero Quote status updated');
+                                refetch?.();
+                              } catch (err) {
+                                toast.error(err.response?.data?.message || 'Failed to toggle Hero Quote');
+                              }
+                            }}
+                            className="text-xs sm:text-sm cursor-pointer rounded-lg flex items-center gap-2"
+                          >
+                            <Sparkles className="w-4 h-4 text-amber-500" />
+                            <span>{quote.isHero ? 'Unmark Hero Quote' : 'Mark as Hero Quote'}</span>
                           </DropdownMenuItem>
 
                           <DropdownMenuItem

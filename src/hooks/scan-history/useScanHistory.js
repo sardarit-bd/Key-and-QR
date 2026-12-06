@@ -1,46 +1,54 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { useRouter } from 'next/navigation';
+import api from '@/lib/api';
 import scanHistoryService from '@/services/scanHistory-service/scanHistory.service';
 
+const MAX_LATEST_QUOTES = 2;
+
+const normalizeLatestQuoteItem = (item) => {
+  if (!item) return null;
+  const quote = item.quote || null;
+  const resolvedCategory =
+    quote?.category ||
+    (typeof item.category === 'object' ? item.category?.slug || item.category?.name : item.category) ||
+    item.categorySlug ||
+    'inspire';
+
+  return {
+    ...item,
+    _id: item._id || item.id,
+    quote,
+    category: resolvedCategory,
+    createdAt: item.receivedAt || item.revealedAt || item.createdAt || null,
+  };
+};
+
 /**
- * Custom hook for managing scan history
+ * Custom hook for Customer Dashboard — Latest Quotes.
+ * Fetches only the user's 2 most recently revealed quotes (preserving full
+ * reveal history in the backend and keeping Collection separate).
  */
 export const useScanHistory = () => {
   const router = useRouter();
   const { user, isInitialized } = useAuthStore();
-  
+
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [stats, setStats] = useState({
-    totalScans: 0,
-    todayScans: 0,
-    uniqueTags: 0,
-    categoryDistribution: {},
-    lastScan: null,
-  });
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('all');
-  const [sort, setSort] = useState('newest');
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 20,
-    total: 0,
-    totalPages: 0,
-  });
 
   // Check authentication
   useEffect(() => {
     if (isInitialized && !user) {
-      router.push('/login?redirect=/dashboard/scan-history');
+      router.push('/login?redirect=/dashboard/user/scan-history');
     }
   }, [isInitialized, user, router]);
 
   /**
-   * Fetch scan history
+   * Fetch the 2 most recently revealed quotes (from received-quotes history,
+   * falling back to scan history if no received-quotes exist yet).
    */
   const fetchHistory = useCallback(async () => {
     if (!user) return;
@@ -49,146 +57,72 @@ export const useScanHistory = () => {
     setError(null);
 
     try {
-      const { page, limit } = pagination;
-      
-      const result = await scanHistoryService.getScanHistory({
-        page,
-        limit,
-        search,
-        category: category !== 'all' ? category : '',
-        sortBy: 'createdAt',
-        sortOrder: sort === 'newest' ? 'desc' : 'asc',
-      });
+      let items = [];
 
-      if (result.success) {
-        setHistory(result.data || []);
-        setPagination(prev => ({
-          ...prev,
-          total: result.meta?.total || 0,
-          totalPages: result.meta?.totalPage || 0,
-        }));
-      } else {
-        setError(result.message);
-        setHistory([]);
+      try {
+        const res = await api.get(`/received-quotes/history?page=1&limit=${MAX_LATEST_QUOTES}`);
+        const raw = res.data?.data || [];
+        if (Array.isArray(raw) && raw.length > 0) {
+          items = raw;
+        }
+      } catch {
+        // Fall through to scan history fallback
       }
-    } catch (err) {
-      setError('Failed to load scan history. Please try again.');
+
+      if (items.length === 0) {
+        const fallback = await scanHistoryService.getScanHistory({
+          page: 1,
+          limit: MAX_LATEST_QUOTES,
+          sortBy: 'createdAt',
+          sortOrder: 'desc',
+        });
+        if (fallback.success) {
+          items = fallback.data || [];
+        } else if (items.length === 0) {
+          setError(fallback.message || 'Failed to load latest quotes. Please try again.');
+          setHistory([]);
+          return;
+        }
+      }
+
+      const normalized = items
+        .map(normalizeLatestQuoteItem)
+        .filter((entry) => entry && entry.quote)
+        .slice(0, MAX_LATEST_QUOTES);
+
+      setHistory(normalized);
+    } catch {
+      setError('Failed to load latest quotes. Please try again.');
       setHistory([]);
     } finally {
       setLoading(false);
     }
-  }, [user, pagination.page, pagination.limit, search, category, sort]);
-
-  /**
-   * Fetch scan statistics
-   */
-  const fetchStats = useCallback(async () => {
-    if (!user) return;
-
-    try {
-      const result = await scanHistoryService.getScanStats();
-      
-      if (result.success) {
-        setStats(result.data);
-      }
-    } catch (err) {
-      console.error('Failed to fetch scan stats:', err);
-    }
   }, [user]);
 
-  /**
-   * View scan detail
-   */
   const viewDetail = useCallback((item) => {
     setSelectedItem(item);
     setIsModalOpen(true);
   }, []);
 
-  /**
-   * Close detail modal
-   */
   const closeDetail = useCallback(() => {
     setIsModalOpen(false);
     setSelectedItem(null);
   }, []);
 
-  /**
-   * Handle page change
-   */
-  const handlePageChange = useCallback((newPage) => {
-    setPagination(prev => ({
-      ...prev,
-      page: newPage,
-    }));
-  }, []);
-
-  /**
-   * Handle search
-   */
-  const handleSearch = useCallback((value) => {
-    setSearch(value);
-    setPagination(prev => ({ ...prev, page: 1 }));
-  }, []);
-
-  /**
-   * Handle category change
-   */
-  const handleCategoryChange = useCallback((value) => {
-    setCategory(value);
-    setPagination(prev => ({ ...prev, page: 1 }));
-  }, []);
-
-  /**
-   * Handle sort change
-   */
-  const handleSortChange = useCallback((value) => {
-    setSort(value);
-    setPagination(prev => ({ ...prev, page: 1 }));
-  }, []);
-
-  /**
-   * Reset filters
-   */
-  const resetFilters = useCallback(() => {
-    setSearch('');
-    setCategory('all');
-    setSort('newest');
-    setPagination(prev => ({ ...prev, page: 1 }));
-  }, []);
-
-  // Initial data fetch
-  useEffect(() => {
-    if (user && isInitialized) {
-      fetchHistory();
-      fetchStats();
-    }
-  }, [user, isInitialized, fetchHistory, fetchStats]);
-
-  // Refetch on filter/sort/page change
   useEffect(() => {
     if (user && isInitialized) {
       fetchHistory();
     }
-  }, [search, category, sort, pagination.page, user, isInitialized, fetchHistory]);
+  }, [user, isInitialized, fetchHistory]);
 
   return {
     history,
     loading,
     error,
-    stats,
-    search,
-    category,
-    sort,
-    pagination,
     selectedItem,
     isModalOpen,
-    setSearch: handleSearch,
-    setCategory: handleCategoryChange,
-    setSort: handleSortChange,
-    handlePageChange,
     viewDetail,
     closeDetail,
-    resetFilters,
     fetchHistory,
     isAuthenticated: !!user,
   };
