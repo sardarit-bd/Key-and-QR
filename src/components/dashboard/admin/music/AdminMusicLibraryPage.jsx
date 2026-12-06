@@ -59,12 +59,11 @@ export default function AdminMusicLibraryPage() {
   const [statusFilter, setStatusFilter] = useState('active');
   const [page, setPage] = useState(1);
 
-  // Upload state
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [uploadTitle, setUploadTitle] = useState('');
-  const [uploadCategory, setUploadCategory] = useState('');
-  const [uploadProgress, setUploadProgress] = useState(0);
+  // Multi-file upload queue state
+  const [uploadQueue, setUploadQueue] = useState([]);
+  const [batchCategory, setBatchCategory] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadSummary, setUploadSummary] = useState(null);
 
   // Inline edit state
   const [editingId, setEditingId] = useState(null);
@@ -127,7 +126,16 @@ export default function AdminMusicLibraryPage() {
     staleTime: 10_000,
   });
 
-  const tracks = listResponse?.data || [];
+  // Deduplicate tracks by MusicAsset._id so frontend never renders duplicate rows
+  const tracks = useMemo(() => {
+    const raw = listResponse?.data || [];
+    const seen = new Set();
+    return raw.filter((item) => {
+      if (!item?._id || seen.has(item._id)) return false;
+      seen.add(item._id);
+      return true;
+    });
+  }, [listResponse?.data]);
   const meta = listResponse?.meta || { page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1 };
 
   const activeCount = activeCountRes?.meta?.total ?? 0;
@@ -155,70 +163,235 @@ export default function AdminMusicLibraryPage() {
     }
   };
 
-  // Upload handler
-  const handleFileSelect = (e) => {
-    const file = e.target.files?.[0];
+  // Compute SHA-256 fingerprint in browser when Web Crypto is available (falls back to name+size+mtime)
+  const computeFileFingerprint = async (file) => {
+    try {
+      if (typeof window !== 'undefined' && window.crypto?.subtle && typeof file.arrayBuffer === 'function') {
+        const buf = await file.arrayBuffer();
+        const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(hashBuf))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+      }
+    } catch {
+      // fallback below
+    }
+    return `${file.name}::${file.size}::${file.lastModified || 0}`;
+  };
+
+  // Multi-file selection handler with per-file validation and in-batch duplicate detection
+  const handleFileSelect = async (e) => {
+    const pickedFiles = Array.from(e.target.files || []);
     e.target.value = '';
-    if (!file) return;
+    if (pickedFiles.length === 0) return;
 
-    const extValid = ALLOWED_EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext));
-    const mimeValid = file.type.startsWith('audio/');
-    if (!extValid || !mimeValid) {
-      toast.error('Please select a valid audio file (MP3, WAV, AAC, M4A, OGG, FLAC).');
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      toast.error(`File is ${(file.size / (1024 * 1024)).toFixed(1)} MB. Maximum allowed size is 10 MB.`);
-      return;
+    setUploadSummary(null);
+
+    const existingFingerprints = new Set(
+      uploadQueue
+        .filter((item) => item.status !== 'failed')
+        .map((item) => item.fingerprint)
+        .filter(Boolean)
+    );
+
+    const newEntries = [];
+    for (const file of pickedFiles) {
+      const queueId = `q_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const extValid = ALLOWED_EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext));
+      const mimeValid = file.type.startsWith('audio/');
+
+      if (!extValid || !mimeValid) {
+        newEntries.push({
+          queueId,
+          file,
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          size: file.size,
+          fingerprint: null,
+          status: 'failed',
+          progress: 0,
+          message: 'Unsupported format (allowed: MP3, WAV, AAC, M4A, OGG, FLAC).',
+          retryable: false,
+        });
+        continue;
+      }
+
+      if (file.size > MAX_FILE_SIZE) {
+        newEntries.push({
+          queueId,
+          file,
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          size: file.size,
+          fingerprint: null,
+          status: 'failed',
+          progress: 0,
+          message: `Exceeds 10 MB limit (${(file.size / (1024 * 1024)).toFixed(1)} MB).`,
+          retryable: false,
+        });
+        continue;
+      }
+
+      const fingerprint = await computeFileFingerprint(file);
+      if (existingFingerprints.has(fingerprint)) {
+        newEntries.push({
+          queueId,
+          file,
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          size: file.size,
+          fingerprint,
+          status: 'duplicate',
+          progress: 100,
+          message: 'Duplicate file in selection — skipped.',
+          retryable: false,
+        });
+        continue;
+      }
+
+      existingFingerprints.add(fingerprint);
+      newEntries.push({
+        queueId,
+        file,
+        title: file.name.replace(/\.[^/.]+$/, ''),
+        size: file.size,
+        fingerprint,
+        status: 'queued',
+        progress: 0,
+        message: 'Ready to upload',
+        retryable: true,
+      });
     }
 
-    setSelectedFile(file);
-    setUploadTitle(file.name.replace(/\.[^/.]+$/, ''));
+    setUploadQueue((prev) => [...prev, ...newEntries]);
+  };
+
+  const removeQueueItem = (queueId) => {
+    if (isUploading) return;
+    setUploadQueue((prev) => prev.filter((item) => item.queueId !== queueId));
+  };
+
+  const updateQueueItemTitle = (queueId, nextTitle) => {
+    setUploadQueue((prev) =>
+      prev.map((item) => (item.queueId === queueId ? { ...item, title: nextTitle } : item))
+    );
+  };
+
+  const runQueueUpload = async (targetStatuses = ['queued']) => {
+    if (isUploading) return;
+
+    const itemsToProcess = uploadQueue.filter(
+      (item) => targetStatuses.includes(item.status) && item.retryable !== false
+    );
+    if (itemsToProcess.length === 0) return;
+
+    setIsUploading(true);
+    setUploadSummary(null);
+
+    let uploadedCount = 0;
+    let duplicateCount = uploadQueue.filter((i) => i.status === 'duplicate').length;
+    let failedCount = uploadQueue.filter((i) => i.status === 'failed' && !targetStatuses.includes('failed')).length;
+
+    for (const item of itemsToProcess) {
+      setUploadQueue((prev) =>
+        prev.map((q) =>
+          q.queueId === item.queueId
+            ? { ...q, status: 'uploading', progress: 0, message: 'Uploading...' }
+            : q
+        )
+      );
+
+      try {
+        const res = await adminMusicService.uploadMusic({
+          file: item.file,
+          title: item.title,
+          category: batchCategory,
+          onUploadProgress: (progressEvent) => {
+            if (progressEvent.total) {
+              const pct = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+              setUploadQueue((prev) =>
+                prev.map((q) => (q.queueId === item.queueId ? { ...q, progress: pct } : q))
+              );
+            }
+          },
+        });
+
+        const isDuplicate = Boolean(res?.data?.duplicate);
+        const assetId = res?.data?.asset?._id || null;
+
+        if (isDuplicate) {
+          duplicateCount += 1;
+          setUploadQueue((prev) =>
+            prev.map((q) =>
+              q.queueId === item.queueId
+                ? {
+                    ...q,
+                    status: 'duplicate',
+                    progress: 100,
+                    assetId,
+                    message: 'Already exists in Music Library.',
+                  }
+                : q
+            )
+          );
+        } else {
+          uploadedCount += 1;
+          setUploadQueue((prev) =>
+            prev.map((q) =>
+              q.queueId === item.queueId
+                ? {
+                    ...q,
+                    status: 'uploaded',
+                    progress: 100,
+                    assetId,
+                    message: 'Uploaded successfully.',
+                  }
+                : q
+            )
+          );
+        }
+      } catch (err) {
+        failedCount += 1;
+        const msg =
+          err?.response?.data?.message ||
+          err?.message ||
+          'Upload failed. Please retry.';
+        setUploadQueue((prev) =>
+          prev.map((q) =>
+            q.queueId === item.queueId
+              ? { ...q, status: 'failed', progress: 0, message: msg, retryable: true }
+              : q
+          )
+        );
+      }
+    }
+
+    setIsUploading(false);
+    setUploadSummary({
+      uploaded: uploadedCount,
+      duplicates: duplicateCount,
+      failed: failedCount,
+    });
+
+    if (uploadedCount > 0) {
+      toast.success(`Uploaded ${uploadedCount} audio ${uploadedCount === 1 ? 'track' : 'tracks'} to Music Library.`);
+    } else if (duplicateCount > 0 && failedCount === 0) {
+      toast('Selected audio file(s) already exist in Music Library.', { icon: 'ℹ️' });
+    } else if (failedCount > 0) {
+      toast.error(`${failedCount} ${failedCount === 1 ? 'file' : 'files'} failed to upload.`);
+    }
+
+    invalidateMusicQueries();
   };
 
   const handleUploadSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedFile || isUploading) return;
-
-    setIsUploading(true);
-    setUploadProgress(0);
-    try {
-      const res = await adminMusicService.uploadMusic({
-        file: selectedFile,
-        title: uploadTitle,
-        category: uploadCategory,
-        onUploadProgress: (progressEvent) => {
-          if (progressEvent.total) {
-            setUploadProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
-          }
-        },
-      });
-
-      const isDuplicate = Boolean(res?.data?.duplicate);
-      if (isDuplicate) {
-        toast('Identical audio file already exists in the Music Library. Reusing existing track.', {
-          icon: 'ℹ️',
-          duration: 5000,
-        });
-      } else {
-        toast.success('Audio track uploaded to Music Library!');
-      }
-
-      setSelectedFile(null);
-      setUploadTitle('');
-      setUploadCategory('');
-      setUploadProgress(0);
-      invalidateMusicQueries();
-    } catch (err) {
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        'Audio upload failed. Please try again.';
-      toast.error(msg);
-    } finally {
-      setIsUploading(false);
-    }
+    await runQueueUpload(['queued']);
   };
+
+  const handleRetryFailed = async () => {
+    await runQueueUpload(['failed']);
+  };
+
+  const queuedCount = uploadQueue.filter((i) => i.status === 'queued').length;
+  const retryableFailedCount = uploadQueue.filter((i) => i.status === 'failed' && i.retryable !== false).length;
 
   // Update metadata mutation
   const updateMutation = useMutation({
@@ -347,7 +520,7 @@ export default function AdminMusicLibraryPage() {
         </div>
       </div>
 
-      {/* Simple Single-File Upload Card */}
+      {/* Multi-File Audio Upload Card (supports 1 or many files in one queue) */}
       <form
         onSubmit={handleUploadSubmit}
         className="rounded-2xl border border-border/70 bg-card p-5 space-y-4 shadow-sm"
@@ -356,15 +529,16 @@ export default function AdminMusicLibraryPage() {
           <div>
             <h2 className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-2">
               <Upload size={16} className="text-primary" />
-              Upload Audio Track
+              Upload Audio Tracks
             </h2>
             <p className="text-xs text-foreground-tertiary mt-0.5">
-              MP3, WAV, AAC, M4A, OGG, or FLAC &middot; Max 10 MB &middot; Automatic duplicate detection.
+              Select one or multiple audio files (MP3, WAV, AAC, M4A, OGG, FLAC &middot; Max 10 MB each) &middot; Automatic SHA-256 duplicate protection.
             </p>
           </div>
           <input
             ref={fileInputRef}
             type="file"
+            multiple
             accept="audio/*,.mp3,.wav,.aac,.m4a,.ogg,.flac"
             onChange={handleFileSelect}
             className="hidden"
@@ -378,81 +552,168 @@ export default function AdminMusicLibraryPage() {
             className="rounded-xl cursor-pointer self-start sm:self-auto"
           >
             <Upload size={14} className="mr-1.5" />
-            {selectedFile ? 'Change File' : 'Select Audio File'}
+            {uploadQueue.length > 0 ? 'Add More Audio Files' : 'Select Audio Files'}
           </Button>
         </div>
 
-        {selectedFile && (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-border/50 items-end">
-            <div className="md:col-span-5">
-              <label className="block text-[11px] font-medium text-foreground-tertiary mb-1">
-                Title (optional)
-              </label>
-              <input
-                type="text"
-                value={uploadTitle}
-                onChange={(e) => setUploadTitle(e.target.value)}
-                placeholder="Track title"
-                disabled={isUploading}
-                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:border-primary"
-              />
-            </div>
-            <div className="md:col-span-4">
-              <label className="block text-[11px] font-medium text-foreground-tertiary mb-1">
-                Category (optional)
-              </label>
-              <input
-                type="text"
-                value={uploadCategory}
-                onChange={(e) => setUploadCategory(e.target.value)}
-                placeholder="e.g. ambient, piano, faith"
-                disabled={isUploading}
-                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:border-primary"
-              />
-            </div>
-            <div className="md:col-span-3 flex items-center gap-2">
-              <Button
-                type="submit"
-                disabled={isUploading}
-                className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold cursor-pointer"
-              >
-                {isUploading ? (
-                  <>
-                    <Loader2 size={14} className="mr-1.5 animate-spin" />
-                    {uploadProgress}%
-                  </>
-                ) : (
-                  'Upload to Library'
+        {uploadQueue.length > 0 && (
+          <div className="space-y-3 pt-3 border-t border-border/50">
+            {/* Optional shared category + batch actions */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="sm:max-w-xs w-full">
+                <label className="block text-[11px] font-medium text-foreground-tertiary mb-1">
+                  Category for batch (optional)
+                </label>
+                <input
+                  type="text"
+                  value={batchCategory}
+                  onChange={(e) => setBatchCategory(e.target.value)}
+                  placeholder="e.g. ambient, piano, faith"
+                  disabled={isUploading}
+                  className="w-full h-9 px-3 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {queuedCount > 0 && (
+                  <Button
+                    type="submit"
+                    disabled={isUploading}
+                    className="h-9 px-4 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold cursor-pointer"
+                  >
+                    {isUploading ? (
+                      <>
+                        <Loader2 size={14} className="mr-1.5 animate-spin" />
+                        Uploading...
+                      </>
+                    ) : (
+                      `Upload ${queuedCount} ${queuedCount === 1 ? 'File' : 'Files'}`
+                    )}
+                  </Button>
                 )}
-              </Button>
-              {!isUploading && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedFile(null);
-                    setUploadTitle('');
-                    setUploadCategory('');
-                  }}
-                  aria-label="Cancel selected file"
-                  className="h-10 w-10 rounded-xl border border-border flex items-center justify-center text-foreground-tertiary hover:text-foreground cursor-pointer"
+
+                {retryableFailedCount > 0 && !isUploading && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleRetryFailed}
+                    className="h-9 px-3 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 text-xs font-semibold cursor-pointer"
+                  >
+                    <RefreshCw size={13} className="mr-1.5" />
+                    Retry Failed ({retryableFailedCount})
+                  </Button>
+                )}
+
+                {!isUploading && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setUploadQueue([]);
+                      setUploadSummary(null);
+                    }}
+                    className="h-9 px-3 rounded-xl text-xs cursor-pointer"
+                  >
+                    Clear Queue
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Individual File Queue */}
+            <div className="divide-y divide-border/50 rounded-xl border border-border/60 bg-background/50 overflow-hidden">
+              {uploadQueue.map((item) => (
+                <div
+                  key={item.queueId}
+                  className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
                 >
-                  <X size={15} />
-                </button>
-              )}
-            </div>
-            <div className="md:col-span-12 text-xs text-foreground-tertiary flex items-center justify-between">
-              <span className="truncate">
-                Selected: <strong className="text-foreground">{selectedFile.name}</strong> ({formatBytes(selectedFile.size)})
-              </span>
-              {isUploading && (
-                <div className="w-40 h-1.5 bg-muted rounded-full overflow-hidden ml-4 shrink-0">
-                  <div
-                    className="h-full bg-primary transition-all duration-150"
-                    style={{ width: `${uploadProgress}%` }}
-                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-2">
+                      {item.status === 'queued' ? (
+                        <input
+                          type="text"
+                          value={item.title}
+                          onChange={(e) => updateQueueItemTitle(item.queueId, e.target.value)}
+                          disabled={isUploading}
+                          aria-label="Track title"
+                          className="h-7 px-2 rounded-lg border border-border bg-card text-xs font-medium text-foreground w-full max-w-[260px]"
+                        />
+                      ) : (
+                        <span className="font-semibold text-foreground truncate">{item.title}</span>
+                      )}
+                      <span className="text-[11px] text-foreground-tertiary shrink-0">
+                        {formatBytes(item.size)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          item.status === 'uploaded'
+                            ? 'bg-emerald-500/15 text-emerald-500'
+                            : item.status === 'duplicate'
+                              ? 'bg-amber-500/15 text-amber-500'
+                              : item.status === 'failed'
+                                ? 'bg-destructive/15 text-destructive'
+                                : item.status === 'uploading'
+                                  ? 'bg-primary/15 text-primary'
+                                  : 'bg-muted text-foreground-secondary'
+                        }`}
+                      >
+                        {item.status === 'uploaded'
+                          ? 'Uploaded'
+                          : item.status === 'duplicate'
+                            ? 'Already Exists'
+                            : item.status === 'failed'
+                              ? 'Failed'
+                              : item.status === 'uploading'
+                                ? `Uploading ${item.progress}%`
+                                : 'Queued'}
+                      </span>
+                      <span className="text-[11px] text-foreground-tertiary truncate">
+                        {item.message}
+                      </span>
+                    </div>
+
+                    {item.status === 'uploading' && (
+                      <div className="w-full max-w-xs h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-primary transition-all duration-150"
+                          style={{ width: `${item.progress}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {!isUploading && (
+                    <button
+                      type="button"
+                      onClick={() => removeQueueItem(item.queueId)}
+                      aria-label={`Remove ${item.title} from queue`}
+                      className="self-end sm:self-center p-1.5 rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted cursor-pointer"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
                 </div>
-              )}
+              ))}
             </div>
+
+            {/* Final Batch Summary */}
+            {uploadSummary && !isUploading && (
+              <div className="rounded-xl border border-border/60 bg-muted/40 px-3.5 py-2.5 flex flex-wrap items-center gap-4 text-xs">
+                <span className="font-semibold text-foreground">Upload Summary:</span>
+                <span className="text-emerald-500 font-medium">
+                  {uploadSummary.uploaded} newly uploaded
+                </span>
+                <span className="text-amber-500 font-medium">
+                  {uploadSummary.duplicates} already existed
+                </span>
+                <span className="text-destructive font-medium">
+                  {uploadSummary.failed} failed
+                </span>
+              </div>
+            )}
           </div>
         )}
       </form>
