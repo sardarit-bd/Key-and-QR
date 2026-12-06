@@ -22,6 +22,12 @@ export const adminMusicService = {
     return response.data;
   },
 
+  /** Fetch paginated Quotes referencing a MusicAsset (lightweight summaries) */
+  getMusicUsage: async (id, { page = 1, limit = 10 } = {}) => {
+    const response = await api.get(`/music/${id}/usage`, { params: { page, limit } });
+    return response.data;
+  },
+
   /** Upload a single audio file (field: "audio", max 10 MB) */
   uploadMusic: async ({ file, title = '', category = '', onUploadProgress } = {}) => {
     const formData = new FormData();

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
@@ -20,6 +21,7 @@ import {
   ChevronLeft,
   ChevronRight,
   RefreshCw,
+  ExternalLink,
 } from 'lucide-react';
 import adminMusicService from '@/services/dashboard-service/admin-music.service';
 import MusicAudioPreview, { formatDuration } from './MusicAudioPreview';
@@ -73,6 +75,7 @@ export default function AdminMusicLibraryPage() {
   // Inline delete confirmation & usage details drawer state
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [usageAssetId, setUsageAssetId] = useState(null);
+  const [usagePage, setUsagePage] = useState(1);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -114,14 +117,14 @@ export default function AdminMusicLibraryPage() {
     staleTime: 30_000,
   });
 
-  // Live usage detail query for selected asset (GET /music/:id)
+  // Live paginated "Used in Quotes" query for selected asset (GET /music/:id/usage)
   const {
     data: usageDetailRes,
     isLoading: isUsageLoading,
     isError: isUsageError,
   } = useQuery({
-    queryKey: ['admin-music-detail', usageAssetId],
-    queryFn: () => adminMusicService.getMusicById(usageAssetId),
+    queryKey: ['admin-music-usage', usageAssetId, usagePage],
+    queryFn: () => adminMusicService.getMusicUsage(usageAssetId, { page: usagePage, limit: 10 }),
     enabled: Boolean(usageAssetId),
     staleTime: 10_000,
   });
@@ -159,7 +162,7 @@ export default function AdminMusicLibraryPage() {
     queryClient.invalidateQueries({ queryKey: ['admin-music'] });
     queryClient.invalidateQueries({ queryKey: ['admin-music-count'] });
     if (usageAssetId) {
-      queryClient.invalidateQueries({ queryKey: ['admin-music-detail', usageAssetId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-music-usage', usageAssetId] });
     }
   };
 
@@ -461,6 +464,13 @@ export default function AdminMusicLibraryPage() {
   };
 
   const usageDetail = usageDetailRes?.data || null;
+  const usageMeta = usageDetailRes?.meta || { page: 1, total: 0, totalPages: 1 };
+  const usageQuotes = usageDetail?.quotes || [];
+
+  const openUsageDetails = (assetId) => {
+    setUsageAssetId(assetId);
+    setUsagePage(1);
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 space-y-6">
@@ -775,48 +785,105 @@ export default function AdminMusicLibraryPage() {
         </div>
       </div>
 
-      {/* Live Usage Detail Panel (GET /api/v1/music/:id) */}
+      {/* Live "Used in Quotes" Panel (GET /api/v1/music/:id/usage) */}
       {usageAssetId && (
-        <div className="rounded-2xl border border-primary/30 bg-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          {isUsageLoading ? (
-            <div className="flex items-center gap-2 text-xs text-foreground-secondary">
-              <Loader2 size={14} className="animate-spin" />
-              Loading live usage details...
-            </div>
-          ) : isUsageError || !usageDetail ? (
-            <div className="text-xs text-destructive">Failed to load usage details for this track.</div>
-          ) : (
-            <div className="space-y-1 text-xs">
+        <div className="rounded-2xl border border-primary/30 bg-card p-4 sm:p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="space-y-0.5">
               <p className="font-semibold text-sm text-foreground flex items-center gap-2">
                 <Info size={15} className="text-primary" />
-                Usage Details: {usageDetail.title}
+                Used in Quotes: {usageDetail?.asset?.title || 'Loading...'}
               </p>
-              <p className="text-foreground-secondary">
-                Referenced by{' '}
-                <strong className="text-foreground">
-                  {usageDetail.usage?.referencedQuoteCount ?? usageDetail.usageCount ?? 0}
-                </strong>{' '}
-                quote(s) &middot; Stored usage count:{' '}
-                <strong className="text-foreground">{usageDetail.usage?.usageCount ?? usageDetail.usageCount ?? 0}</strong>{' '}
-                &middot; Format: <strong className="uppercase">{usageDetail.format || 'audio'}</strong> &middot; Status:{' '}
-                <strong className="capitalize">{usageDetail.status}</strong>
-              </p>
-              {usageDetail.usage?.inUse && (
-                <p className="text-amber-500">
-                  This track is currently in use and protected from deletion. Archive it to hide it from new quotes while preserving playback.
+              {usageDetail?.asset && (
+                <p className="text-xs text-foreground-secondary">
+                  Referenced by <strong className="text-foreground">{usageMeta.total}</strong>{' '}
+                  {usageMeta.total === 1 ? 'quote' : 'quotes'} &middot; Status:{' '}
+                  <strong className="capitalize">{usageDetail.asset.status}</strong>
                 </p>
               )}
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setUsageAssetId(null)}
+              className="self-start sm:self-auto rounded-xl text-xs cursor-pointer"
+            >
+              Close
+            </Button>
+          </div>
+
+          {isUsageLoading ? (
+            <div className="flex items-center gap-2 text-xs text-foreground-secondary py-2">
+              <Loader2 size={14} className="animate-spin" />
+              Loading referencing quotes...
+            </div>
+          ) : isUsageError ? (
+            <div className="text-xs text-destructive">Failed to load usage details for this track.</div>
+          ) : usageQuotes.length === 0 ? (
+            <p className="text-xs text-foreground-tertiary">
+              This track is not currently referenced by any quotes. You can safely delete or archive it.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              <div className="divide-y divide-border/50 rounded-xl border border-border/60 bg-background/50 overflow-hidden">
+                {usageQuotes.map((q) => (
+                  <div
+                    key={q._id}
+                    className="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-foreground truncate">&ldquo;{q.label}&rdquo;</p>
+                      <p className="text-[11px] text-foreground-tertiary">
+                        {q.category || 'Uncategorized'} &middot; {q.isActive ? 'Active' : 'Inactive'}
+                      </p>
+                    </div>
+                    <Link
+                      href={`/dashboard/admin/quotes/${q._id}/edit-visual`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border bg-card hover:bg-muted text-foreground font-medium text-[11px] shrink-0 self-start sm:self-center"
+                    >
+                      <span>Edit Quote</span>
+                      <ExternalLink size={11} />
+                    </Link>
+                  </div>
+                ))}
+              </div>
+
+              {usageMeta.totalPages > 1 && (
+                <div className="flex items-center justify-between pt-1 text-xs text-foreground-tertiary">
+                  <span>
+                    Page {usageMeta.page} of {usageMeta.totalPages}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={usageMeta.page <= 1}
+                      onClick={() => setUsagePage((p) => Math.max(1, p - 1))}
+                      className="h-7 px-2 rounded-lg text-[11px] cursor-pointer"
+                    >
+                      Prev
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={usageMeta.page >= usageMeta.totalPages}
+                      onClick={() => setUsagePage((p) => Math.min(usageMeta.totalPages, p + 1))}
+                      className="h-7 px-2 rounded-lg text-[11px] cursor-pointer"
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              <p className="text-[11px] text-amber-500">
+                Tracks referenced by quotes cannot be permanently deleted. Archive to hide from new quotes while preserving existing playback.
+              </p>
+            </div>
           )}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setUsageAssetId(null)}
-            className="self-start sm:self-auto rounded-xl text-xs cursor-pointer"
-          >
-            Close
-          </Button>
         </div>
       )}
 
@@ -929,12 +996,12 @@ export default function AdminMusicLibraryPage() {
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <button
                             type="button"
-                            onClick={() => setUsageAssetId(track._id)}
+                            onClick={() => openUsageDetails(track._id)}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary hover:bg-primary/20 text-[11px] font-semibold cursor-pointer"
-                            title="View live usage details"
+                            title="View quotes using this track"
                           >
                             <Info size={12} />
-                            {track.usageCount || 0} {track.usageCount === 1 ? 'quote' : 'quotes'}
+                            Used in {track.usageCount || 0} {track.usageCount === 1 ? 'quote' : 'quotes'}
                           </button>
                         </td>
 
@@ -1089,11 +1156,11 @@ export default function AdminMusicLibraryPage() {
                   <div className="flex items-center justify-between pt-2 border-t border-border/50">
                     <button
                       type="button"
-                      onClick={() => setUsageAssetId(track._id)}
+                      onClick={() => openUsageDetails(track._id)}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold cursor-pointer"
                     >
                       <Info size={12} />
-                      {track.usageCount || 0} {track.usageCount === 1 ? 'quote' : 'quotes'}
+                      Used in {track.usageCount || 0} {track.usageCount === 1 ? 'quote' : 'quotes'}
                     </button>
 
                     {isEditing ? (

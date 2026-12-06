@@ -2,9 +2,11 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import useEditorStore from './editorStore';
-import api from '@/lib/api';
+import adminMusicService from '@/services/dashboard-service/admin-music.service';
+import { stopAllAudio } from '@/lib/audioCoordinator';
+import MusicLibraryPickerModal from './MusicLibraryPickerModal';
 import toast from 'react-hot-toast';
-import { Music, Upload, Play, Pause, Loader2, Volume2 } from 'lucide-react';
+import { Music, Upload, Play, Pause, Loader2, Volume2, Library, Trash2 } from 'lucide-react';
 
 function FieldLabel({ children }) {
   return (
@@ -16,22 +18,28 @@ function FieldLabel({ children }) {
 
 export default function AudioProperties({ selectedEl }) {
   const patchElementData = useEditorStore((s) => s.patchElementData);
+  const removeElement = useEditorStore((s) => s.removeElement);
+  const activeDesignVersion = useEditorStore((s) => s.activeDesignVersion);
   const incrementVersion = useEditorStore((s) => s.incrementVersion);
   const pushHistory = useEditorStore((s) => s.pushHistory);
 
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const [playing, setPlaying] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const fileInputRef = useRef(null);
   const audioRef = useRef(null);
 
   const id = selectedEl?.id;
   const audioData = selectedEl?.audioData || {};
   const audioUrl = audioData.source || '';
+  const musicAssetId = audioData.musicAssetId || null;
   const title = audioData.title || '';
   const autoplay = audioData.autoplay ?? false;
   const loop = audioData.loop ?? false;
   const volume = audioData.volume ?? 1;
+  const designLabel = activeDesignVersion === 'mobile' ? 'Mobile' : 'Desktop';
 
   // Sync volume of audio element
   useEffect(() => {
@@ -92,24 +100,27 @@ export default function AudioProperties({ selectedEl }) {
 
     setUploadError(null);
     setUploading(true);
-    const formData = new FormData();
-    formData.append('image', file); // Multer uploadSingleImage expects field name "image"
 
     try {
-      const response = await api.post('/upload/single', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const response = await adminMusicService.uploadMusic({ file });
+      const uploadedAsset = response?.data?.asset;
+      const isDuplicate = Boolean(response?.data?.duplicate);
 
-      if (response.data?.success && response.data?.data?.url) {
-        const url = response.data.data.url;
-        const newTitle = title || file.name.replace(/\.[^/.]+$/, '');
+      if (response?.success && uploadedAsset?.url) {
+        const nextTitle = title || uploadedAsset.title || file.name.replace(/\.[^/.]+$/, '');
+        // Preserves existing autoplay, loop, volume, and custom title
         applyAudioProps({
-          source: url,
-          title: newTitle,
+          musicAssetId: uploadedAsset._id,
+          source: uploadedAsset.url,
+          title: nextTitle,
         });
-        toast.success('Audio file uploaded successfully');
+        toast.success(
+          isDuplicate
+            ? 'Existing Music Library track matched and attached.'
+            : 'Audio uploaded to Music Library and attached.'
+        );
       } else {
-        throw new Error(response.data?.message || 'Invalid response from server');
+        throw new Error(response?.message || 'Invalid response from server');
       }
     } catch (err) {
       console.error('[AudioUpload]', err);
@@ -128,12 +139,34 @@ export default function AudioProperties({ selectedEl }) {
     }
   };
 
+  const handleSelectFromLibrary = (asset) => {
+    if (!asset?.url) return;
+    // Preserve existing autoplay, loop, and volume; only fill title if currently empty or replacing a library track
+    const nextTitle = !title || musicAssetId ? asset.title : title;
+    applyAudioProps({
+      musicAssetId: asset._id,
+      source: asset.url,
+      title: nextTitle,
+    });
+    setConfirmRemove(false);
+    toast.success(`Attached "${asset.title}" to ${designLabel} audio`);
+  };
+
+  const handleConfirmRemove = () => {
+    if (!id) return;
+    stopAllAudio();
+    removeElement(id);
+    setConfirmRemove(false);
+    toast.success(`Removed audio from ${designLabel} layout`);
+  };
+
   const togglePlayback = () => {
     if (!audioRef.current || !audioUrl) return;
     if (playing) {
       audioRef.current.pause();
       setPlaying(false);
     } else {
+      stopAllAudio();
       audioRef.current.play()
         .then(() => setPlaying(true))
         .catch(err => {
@@ -147,7 +180,14 @@ export default function AudioProperties({ selectedEl }) {
     <div className="space-y-5">
       {/* Audio player block */}
       <div>
-        <FieldLabel>Audio Track</FieldLabel>
+        <div className="flex items-center justify-between mb-1.5">
+          <FieldLabel>Audio Track ({designLabel})</FieldLabel>
+          {audioUrl && (
+            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+              {musicAssetId ? 'Music Library' : 'Direct URL'}
+            </span>
+          )}
+        </div>
         <div className="p-3.5 rounded-xl border border-border bg-muted flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
             <Music size={18} className="text-primary" />
@@ -157,7 +197,7 @@ export default function AudioProperties({ selectedEl }) {
               {title || 'No audio selected'}
             </p>
             <p className="text-[10px] text-foreground-tertiary truncate">
-              {audioUrl ? 'Ready to play' : 'Upload file to start'}
+              {audioUrl ? 'Ready to play' : 'Choose from library or upload'}
             </p>
           </div>
           {audioUrl && (
@@ -175,19 +215,30 @@ export default function AudioProperties({ selectedEl }) {
             ref={audioRef}
             src={audioUrl}
             loop={loop}
+            preload="none"
             onEnded={() => setPlaying(false)}
             className="hidden"
           />
         )}
       </div>
 
-      {/* Upload/Replace Input */}
-      <div>
+      {/* Choose from Centralized Music Library + Upload New Audio */}
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          disabled={uploading}
+          className="w-full h-9 flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50"
+        >
+          <Library size={13} />
+          <span>{audioUrl ? 'Replace from Music Library' : 'Choose from Music Library'}</span>
+        </button>
+
         <input
           type="file"
           ref={fileInputRef}
           onChange={handleFileChange}
-          accept="audio/*"
+          accept="audio/*,.mp3,.wav,.aac,.m4a,.ogg,.flac"
           className="hidden"
         />
         <button
@@ -204,10 +255,46 @@ export default function AudioProperties({ selectedEl }) {
           ) : (
             <>
               <Upload size={13} />
-              <span>{audioUrl ? 'Replace Audio File' : 'Upload Audio File'}</span>
+              <span>{audioUrl ? 'Upload New Audio File' : 'Upload Audio File'}</span>
             </>
           )}
         </button>
+
+        {audioUrl && (
+          confirmRemove ? (
+            <div className="p-2.5 rounded-lg border border-destructive/30 bg-destructive/10 flex items-center justify-between gap-2">
+              <span className="text-[11px] text-destructive font-medium">
+                Remove {designLabel.toLowerCase()} audio?
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleConfirmRemove}
+                  className="px-2 py-1 rounded bg-destructive text-destructive-foreground text-[11px] font-semibold cursor-pointer"
+                >
+                  Remove
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmRemove(false)}
+                  className="px-2 py-1 rounded border border-border bg-background text-[11px] cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmRemove(true)}
+              className="w-full h-8 flex items-center justify-center gap-1.5 rounded-lg border border-destructive/25 text-destructive hover:bg-destructive/10 text-xs font-medium cursor-pointer transition-colors"
+            >
+              <Trash2 size={12} />
+              <span>Remove Assigned Audio</span>
+            </button>
+          )
+        )}
+
         <p className="mt-1.5 text-[10px] text-foreground-tertiary">
           Supported: MP3, WAV, AAC, M4A, OGG, FLAC (Max 10 MB)
         </p>
@@ -224,6 +311,14 @@ export default function AudioProperties({ selectedEl }) {
           </div>
         )}
       </div>
+
+      <MusicLibraryPickerModal
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        selectedMusicAssetId={musicAssetId}
+        designLabel={designLabel}
+        onSelect={handleSelectFromLibrary}
+      />
 
       {/* Title */}
       <div>
