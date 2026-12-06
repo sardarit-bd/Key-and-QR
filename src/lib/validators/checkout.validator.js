@@ -93,8 +93,11 @@ export const isValidGiftMessage = (message, required = false) => {
 export const validateCheckoutForm = (formData) => {
     const errors = {};
 
-    const emailValidation = isValidEmail(formData.email);
-    if (!emailValidation.valid) errors.email = emailValidation.error;
+    // Email is collected directly by Stripe Hosted Checkout when not already known
+    if (formData.email && formData.email.trim()) {
+        const emailValidation = isValidEmail(formData.email);
+        if (!emailValidation.valid) errors.email = emailValidation.error;
+    }
 
     const nameValidation = isValidName(formData.fullName);
     if (!nameValidation.valid) errors.fullName = nameValidation.error;

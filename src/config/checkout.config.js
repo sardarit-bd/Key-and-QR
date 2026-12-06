@@ -22,6 +22,17 @@ export const CHECKOUT_CONFIG = {
         label: 'Free',
     },
 
+    // Active Stripe Checkout payment configuration (matches backend payment_method_types: ["card"])
+    payment: {
+        gateway: 'stripe',
+        cardBrands: ['visa', 'mastercard'],
+        // Only display wallet badges when explicitly enabled in the Stripe account
+        wallets: {
+            applePay: process.env.NEXT_PUBLIC_STRIPE_APPLE_PAY === 'true',
+            googlePay: process.env.NEXT_PUBLIC_STRIPE_GOOGLE_PAY === 'true',
+        },
+    },
+
     // Default form values
     defaults: {
         purchaseType: 'self',

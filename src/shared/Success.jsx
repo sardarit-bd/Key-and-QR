@@ -75,8 +75,11 @@ export default function SuccessPage() {
                 return;
             }
 
-            // If still pending and attempts remain, poll every 2 seconds up to 5 times
-            if (status === PAYMENT_STATUS.PENDING && attempt < MAX_POLL_ATTEMPTS) {
+            // If still pending or processing and attempts remain, poll every 2 seconds up to 5 times
+            if (
+                (status === PAYMENT_STATUS.PENDING || status === PAYMENT_STATUS.PROCESSING) &&
+                attempt < MAX_POLL_ATTEMPTS
+            ) {
                 setIsPolling(true);
                 setPollAttempt(attempt);
                 stopPolling();
@@ -256,7 +259,7 @@ export default function SuccessPage() {
                                 ? "Your order has been confirmed and is being processed with love and inspiration."
                                 : isPolling
                                     ? `Verifying payment with Stripe... (Attempt ${pollAttempt} of ${MAX_POLL_ATTEMPTS})`
-                                    : "Your payment is being processed. If you just completed payment, click Refresh Status below."}
+                                    : "Your payment may have been submitted. We're verifying its status. Please don't make another payment."}
                         </p>
 
                         {/* Order Details Card */}
@@ -298,7 +301,7 @@ export default function SuccessPage() {
                                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C6922D] hover:bg-[#A6782B] text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-sm hover:shadow active:scale-95 disabled:opacity-50 cursor-pointer"
                                 >
                                     <RefreshCw size={15} className={isPolling ? "animate-spin" : ""} />
-                                    <span>{isPolling ? "Checking..." : "Refresh Status"}</span>
+                                    <span>{isPolling ? "Checking..." : "Check Payment Status"}</span>
                                 </button>
                             )}
                             {isSuccessful && (

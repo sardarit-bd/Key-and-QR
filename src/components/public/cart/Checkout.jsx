@@ -15,7 +15,8 @@ import CheckoutSkeleton from "@/components/ui/skeletons/CheckoutSkeleton";
 import { CHECKOUT_CONFIG, formatPrice, getCountryName } from "@/config/checkout.config";
 import { validateCheckoutForm } from "@/lib/validators/checkout.validator";
 import { cn } from "@/lib/utils";
-import { ChevronDown, ShieldCheck, Lock, CreditCard, Gift, Sparkles, AlertCircle } from "lucide-react";
+import { ChevronDown, ShieldCheck, Lock, Gift, Sparkles, AlertCircle } from "lucide-react";
+import PaymentMethodLogos, { StripeLogo } from "@/components/public/cart/PaymentMethodLogos";
 import CountryCombobox from "@/components/ui/CountryCombobox";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -485,8 +486,8 @@ export default function Checkout() {
     const hasGiftItems = checkoutGiftItems.length > 0 || formData.purchaseType === "gift";
 
     const handleContinueToPayment = () => {
-        const { valid, errors } = validateCheckoutForm({ ...formData, country: "US" });
-        const shippingKeys = ["email", "phone", "fullName", "address", "city", "state", "postalCode", "country"];
+        const { errors } = validateCheckoutForm({ ...formData, country: "US" });
+        const shippingKeys = ["phone", "fullName", "address", "city", "state", "postalCode", "country"];
         const shippingErrors = {};
         for (const k of shippingKeys) {
             if (errors[k]) shippingErrors[k] = errors[k];
@@ -592,27 +593,27 @@ export default function Checkout() {
 
                                     <div className="space-y-4">
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                            <Field label="Email" htmlFor="email" required error={fieldErrors.email}>
+                                            <Field label="Full name" htmlFor="fullName" required error={fieldErrors.fullName}>
                                                 <input
-                                                    id="email"
-                                                    type="email"
+                                                    id="fullName"
+                                                    type="text"
                                                     required
-                                                    value={formData.email}
+                                                    placeholder="John Doe"
+                                                    value={formData.fullName}
                                                     onChange={(e) => {
-                                                        setFormData({ ...formData, email: e.target.value });
-                                                        if (fieldErrors.email) {
-                                                            const { errors } = validateCheckoutForm({ ...formData, email: e.target.value });
-                                                            setFieldErrors(prev => ({ ...prev, email: errors.email }));
+                                                        setFormData({ ...formData, fullName: e.target.value });
+                                                        if (fieldErrors.fullName) {
+                                                            const { errors } = validateCheckoutForm({ ...formData, fullName: e.target.value });
+                                                            setFieldErrors(prev => ({ ...prev, fullName: errors.fullName }));
                                                         }
                                                     }}
-                                                    placeholder="you@example.com"
-                                                    className={inputClass(fieldErrors.email)}
+                                                    className={inputClass(fieldErrors.fullName)}
                                                     disabled={isSubmitting || loading || isRedirecting}
-                                                    aria-label="Email address"
+                                                    aria-label="Full name"
                                                 />
                                             </Field>
 
-                                            <Field label="Phone number" htmlFor="phone" error={fieldErrors.phone}>
+                                            <Field label="Phone number (Optional)" htmlFor="phone" error={fieldErrors.phone}>
                                                 <input
                                                     id="phone"
                                                     type="tel"
@@ -631,26 +632,6 @@ export default function Checkout() {
                                                 />
                                             </Field>
                                         </div>
-
-                                        <Field label="Full name" htmlFor="fullName" required error={fieldErrors.fullName}>
-                                            <input
-                                                id="fullName"
-                                                type="text"
-                                                required
-                                                placeholder="John Doe"
-                                                value={formData.fullName}
-                                                onChange={(e) => {
-                                                    setFormData({ ...formData, fullName: e.target.value });
-                                                    if (fieldErrors.fullName) {
-                                                        const { errors } = validateCheckoutForm({ ...formData, fullName: e.target.value });
-                                                        setFieldErrors(prev => ({ ...prev, fullName: errors.fullName }));
-                                                    }
-                                                }}
-                                                className={inputClass(fieldErrors.fullName)}
-                                                disabled={isSubmitting || loading || isRedirecting}
-                                                aria-label="Full name"
-                                            />
-                                        </Field>
 
                                         {/* USA-Only Domestic Shipping Country */}
                                         <Field label="Country" htmlFor="country" required error={fieldErrors.country}>
@@ -760,21 +741,31 @@ export default function Checkout() {
                                         Payment Method
                                     </h2>
 
-                                    <div className="rounded-xl border-2 border-[#C6922D] bg-[#FDFBF7] p-4 flex items-start gap-3">
-                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2E2A24] text-amber-300">
-                                            <CreditCard size={18} />
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <p className="text-sm font-semibold text-[#2E2A24]">
-                                                Secure Stripe Checkout
-                                            </p>
-                                            <p className="mt-1 text-xs text-[#8A7A5C] leading-relaxed">
-                                                Pay securely with Credit/Debit Card, Apple Pay, or Google Pay on Stripe&apos;s encrypted payment page after final review.
-                                            </p>
-                                            <div className="mt-2.5 flex items-center gap-2 text-[11px] font-medium text-[#2E5B3A]">
-                                                <ShieldCheck size={13} />
-                                                <span>256-bit SSL encrypted · No card details stored on our servers</span>
+                                    <div className="rounded-xl border-2 border-[#C6922D] bg-[#FDFBF7] p-4 sm:p-5 space-y-3.5">
+                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex h-10 items-center justify-center rounded-xl border border-[#E5DCC8] bg-white px-3 shadow-2xs">
+                                                    <StripeLogo className="h-4.5 w-auto" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-semibold text-[#2E2A24]">
+                                                        Secure Stripe Checkout
+                                                    </p>
+                                                    <p className="text-xs text-[#8A7A5C]">
+                                                        Powered by Stripe
+                                                    </p>
+                                                </div>
                                             </div>
+                                            <PaymentMethodLogos />
+                                        </div>
+
+                                        <p className="text-xs text-[#5C5346] leading-relaxed">
+                                            Pay securely with your credit or debit card on Stripe&apos;s encrypted checkout page after final review.
+                                        </p>
+
+                                        <div className="flex items-center gap-2 border-t border-[#EDE4D0]/70 pt-3 text-[11px] font-medium text-[#2E5B3A]">
+                                            <ShieldCheck size={13} className="shrink-0" />
+                                            <span>256-bit SSL encrypted · Card details are handled directly by Stripe</span>
                                         </div>
                                     </div>
                                 </div>
@@ -814,7 +805,11 @@ export default function Checkout() {
                                             <p className="font-semibold text-[#2E2A24]">{formData.fullName}</p>
                                             <p>{formData.address}</p>
                                             <p>{formData.city}, {formData.state} {formData.postalCode}, United States</p>
-                                            <p className="text-xs text-[#8A7A5C]">{formData.email}{formData.phone ? ` · ${formData.phone}` : ""}</p>
+                                            <p className="text-xs text-[#8A7A5C]">
+                                                {formData.email
+                                                    ? `${formData.email}${formData.phone ? ` · ${formData.phone}` : ""}`
+                                                    : `Email collected on Stripe Checkout${formData.phone ? ` · ${formData.phone}` : ""}`}
+                                            </p>
                                         </div>
                                         <button
                                             type="button"
@@ -1022,12 +1017,15 @@ export default function Checkout() {
                                 </span>
                                 Secure 256-bit SSL encrypted checkout
                             </p>
-                            <p className="flex items-center gap-2.5 text-xs text-[#8A7A5C]">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF0F8]">
-                                    <CreditCard size={15} className="text-[#4A6A8A]" />
+                            <div className="flex items-center justify-between gap-2.5 text-xs text-[#8A7A5C]">
+                                <span className="flex items-center gap-2">
+                                    <span className="inline-flex h-7 items-center justify-center rounded-lg border border-[#E5DCC8] bg-white px-2">
+                                        <StripeLogo className="h-3.5 w-auto" />
+                                    </span>
+                                    <span>Processed securely by Stripe</span>
                                 </span>
-                                Payments processed securely by Stripe
-                            </p>
+                                <PaymentMethodLogos />
+                            </div>
                         </div>
                     </div>
                 </div>

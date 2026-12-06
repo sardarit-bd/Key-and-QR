@@ -208,6 +208,7 @@ export const useCartStore = create(
                     purchaseType: item.purchaseType || "self",
                     giftOption: item.giftOption || "same",
                     giftMessage: item.giftMessage || null,
+                    giftSenderName: item.giftSenderName || null,
                     giftMessages: item.giftMessages || [],
                 }));
             },
