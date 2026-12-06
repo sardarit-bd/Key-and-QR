@@ -229,34 +229,38 @@ export default function AdminGiftMessagesPage() {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-6"
+      className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 space-y-5 overflow-x-hidden"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <Gift className="h-6 w-6 text-amber-500" />
-            Gift Messages
-          </h1>
-          <p className="mt-1 text-sm text-foreground-secondary">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-5">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+              <Gift className="h-5 w-5" />
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate">
+              Gift Messages
+            </h1>
+          </div>
+          <p className="mt-1.5 text-xs sm:text-sm text-foreground-secondary max-w-2xl">
             Paid-only gift message approval &amp; physical QR tag assignment (Website, Etsy, TikTok). Separate from regular quotes.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Button
             variant="outline"
             size="sm"
             onClick={fetchGiftMessages}
-            className="gap-1.5 cursor-pointer"
+            className="h-9 px-3.5 rounded-xl gap-1.5 border-border bg-card text-xs font-medium cursor-pointer flex-1 sm:flex-none"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
           <Button
             size="sm"
             onClick={() => setShowExternalModal(true)}
-            className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-black font-semibold cursor-pointer"
+            className="h-9 px-4 rounded-xl gap-1.5 bg-amber-500 hover:bg-amber-600 text-black text-xs font-semibold cursor-pointer flex-1 sm:flex-none whitespace-nowrap"
           >
             <Plus className="h-4 w-4" />
             Add Etsy / TikTok Gift
@@ -265,61 +269,71 @@ export default function AdminGiftMessagesPage() {
       </div>
 
       {/* Paid-Only Policy Banner */}
-      <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-700 dark:text-emerald-300">
-        <ShieldCheck className="h-4 w-4 shrink-0" />
-        <span>
-          <strong>Paid-Only Enforcement Active:</strong> Only gift orders with confirmed <code>paid</code> status appear here. Unpaid, pending, and failed-payment orders are strictly excluded on the backend.
+      <div className="flex items-start sm:items-center gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-xs leading-relaxed text-emerald-700 dark:text-emerald-300">
+        <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0" />
+        <span className="min-w-0 break-words">
+          <strong>Paid-Only Enforcement Active:</strong> Only gift orders with confirmed{' '}
+          <code className="px-1 py-0.5 rounded bg-emerald-500/15 font-mono text-[11px]">paid</code>{' '}
+          status appear here. Unpaid, pending, and failed-payment orders are strictly excluded on the backend.
         </span>
       </div>
 
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <AdminSearchInput
-            value={search}
-            onChange={(v) => {
-              setSearch(v);
-              setPage(1);
-            }}
-            placeholder="Search gift message or sender..."
-          />
-          <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
-            <SelectTrigger>
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              {STATUS_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={orderSource} onValueChange={(v) => { setOrderSource(v); setPage(1); }}>
-            <SelectTrigger>
-              <SelectValue placeholder="Filter by source" />
-            </SelectTrigger>
-            <SelectContent>
-              {SOURCE_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      {/* Search & Filter Toolbar */}
+      <Card className="p-3.5 sm:p-4 rounded-2xl border border-border/70 bg-card">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div className="md:col-span-6 min-w-0">
+            <AdminSearchInput
+              value={search}
+              onChange={(v) => {
+                setSearch(v);
+                setPage(1);
+              }}
+              placeholder="Search gift message or sender..."
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:col-span-6 gap-3">
+            <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
+              <SelectTrigger className="w-full h-10 rounded-xl">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={orderSource} onValueChange={(v) => { setOrderSource(v); setPage(1); }}>
+              <SelectTrigger className="w-full h-10 rounded-xl">
+                <SelectValue placeholder="Filter by source" />
+              </SelectTrigger>
+              <SelectContent>
+                {SOURCE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </Card>
 
       {/* Gift Messages List */}
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 rounded-2xl border border-border/70 bg-card overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center text-sm text-foreground-secondary">Loading paid gift messages...</div>
+          <div className="p-5 space-y-3 animate-pulse">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-24 rounded-xl bg-muted/60" />
+            ))}
+          </div>
         ) : items.length === 0 ? (
-          <div className="p-12 text-center">
+          <div className="p-10 sm:p-12 text-center">
             <Gift className="mx-auto h-10 w-10 text-foreground-tertiary/50 mb-3" />
-            <p className="text-sm font-medium text-foreground">No paid gift messages found</p>
-            <p className="mt-1 text-xs text-foreground-secondary">
+            <p className="text-sm font-semibold text-foreground">No paid gift messages found</p>
+            <p className="mt-1 text-xs text-foreground-secondary max-w-md mx-auto">
               Paid gift orders from Website, Etsy, and TikTok will appear here for approval and QR tag assignment.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-border/60">
             {items.map((item) => {
               const order = item.order || {};
               const source = (order.orderSource || 'website').toLowerCase();
@@ -330,65 +344,86 @@ export default function AdminGiftMessagesPage() {
               const uniqueTagCodes = Array.from(new Set(assignedTagCodes));
 
               return (
-                <div key={item._id} className="p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[item.status] || STATUS_BADGE.pending}`}>
-                        {item.status}
-                      </span>
-                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase ${SOURCE_BADGE[source] || SOURCE_BADGE.website}`}>
-                        {source}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <div
+                  key={item._id}
+                  className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 hover:bg-muted/20 transition-colors"
+                >
+                  {/* Left: Status & Metadata + Message Information */}
+                  <div className="min-w-0 flex-1 space-y-3">
+                    {/* Status & Metadata Badges */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                         Paid
                       </span>
-                      {uniqueTagCodes.length > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                          <Tag className="h-3 w-3" />
-                          {uniqueTagCodes.join(', ')}
+                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[item.status] || STATUS_BADGE.pending}`}>
+                        {item.status}
+                      </span>
+                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase ${SOURCE_BADGE[source] || SOURCE_BADGE.website}`}>
+                        {source}
+                      </span>
+                      {uniqueTagCodes.map((code) => (
+                        <span
+                          key={code}
+                          className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-mono font-medium text-amber-700 dark:text-amber-300 max-w-full break-all"
+                        >
+                          <Tag className="h-3 w-3 shrink-0" />
+                          <span>{code}</span>
                         </span>
-                      )}
+                      ))}
                     </div>
 
-                    <p className="text-sm font-medium text-foreground italic">
+                    {/* Message Text */}
+                    <p className="text-sm sm:text-[15px] leading-relaxed font-medium text-foreground italic break-words">
                       &ldquo;{item.text}&rdquo;
                     </p>
 
-                    <p className="text-xs text-foreground-secondary">
-                      {item.author ? `From: ${item.author}` : 'From: (Optional — not provided)'}
-                      {order.shippingAddress?.fullName ? ` · Recipient/Order: ${order.shippingAddress.fullName}` : ''}
-                    </p>
+                    {/* Sender & Recipient / Order Info */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-foreground-secondary">
+                      <span className="break-words">
+                        <strong className="font-medium text-foreground/80">From:</strong>{' '}
+                        {item.author ? item.author : '(Optional — not provided)'}
+                      </span>
+                      {order.shippingAddress?.fullName && (
+                        <span className="break-words">
+                          <strong className="font-medium text-foreground/80">Recipient / Order:</strong>{' '}
+                          {order.shippingAddress.fullName}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    {item.status === 'pending' && (
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          setReviewItem(item);
-                          setAdminNote('');
-                        }}
-                        className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
-                      >
-                        <CheckCircle className="h-3.5 w-3.5" />
-                        Review
-                      </Button>
-                    )}
-                    {item.status === 'approved' && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setAssignItem(item);
-                          setTagCodeInput('');
-                        }}
-                        className="gap-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 cursor-pointer"
-                      >
-                        <Tag className="h-3.5 w-3.5" />
-                        Assign to QR Tag
-                      </Button>
-                    )}
-                  </div>
+                  {/* Right: Actions */}
+                  {(item.status === 'pending' || item.status === 'approved') && (
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-border/50 lg:min-w-[168px] lg:justify-end">
+                      {item.status === 'pending' && (
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            setReviewItem(item);
+                            setAdminNote('');
+                          }}
+                          className="h-9 px-4 rounded-xl gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer w-full sm:w-auto"
+                        >
+                          <CheckCircle className="h-3.5 w-3.5" />
+                          Review
+                        </Button>
+                      )}
+                      {item.status === 'approved' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setAssignItem(item);
+                            setTagCodeInput('');
+                          }}
+                          className="h-9 px-3.5 rounded-xl gap-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 text-xs font-semibold cursor-pointer w-full sm:w-auto whitespace-nowrap"
+                        >
+                          <Tag className="h-3.5 w-3.5" />
+                          Assign to QR Tag
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -499,12 +534,12 @@ export default function AdminGiftMessagesPage() {
 
       {/* Add Etsy / TikTok Paid Gift Order Dialog */}
       <Dialog open={showExternalModal} onOpenChange={setShowExternalModal}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add Etsy / TikTok Paid Gift Order</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreateExternalGift} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium mb-1">Order Source</label>
                 <Select
@@ -535,7 +570,7 @@ export default function AdminGiftMessagesPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium mb-1">Customer Name *</label>
                 <input
@@ -569,7 +604,7 @@ export default function AdminGiftMessagesPage() {
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text"
                 required
