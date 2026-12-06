@@ -294,6 +294,13 @@ export const SIDEBAR_CONFIG = {
       ],
     },
     {
+      id: "admin-gift-messages",
+      title: "Gift Messages",
+      icon: Gift,
+      href: "/dashboard/admin/gift-messages",
+      visibility: MENU_VISIBILITY.ADMIN,
+    },
+    {
       id: "admin-categories",
       title: "Categories",
       icon: Layers,

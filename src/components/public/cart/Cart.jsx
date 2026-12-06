@@ -3,19 +3,22 @@
 import { useState, useEffect } from "react";
 import { useCartStore, useCartHydration } from "@/store/cartStore";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { Minus, Plus, Trash2, ShoppingBag, ShieldCheck, ArrowRight, Lock, Gift } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingBag, ShieldCheck, ArrowRight, Lock, Gift, Pencil, Check, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import CartSkeleton from "@/components/ui/skeletons/CartSkeleton";
 import toast from "react-hot-toast";
 
 export default function Cart() {
+    const router = useRouter();
     const isHydrated = useCartHydration();
     const {
         cart,
         increaseQty,
         decreaseQty,
         removeItem,
+        updateItemGift,
         getTotalPrice,
         getTotalQuantity,
         hasItems,
@@ -27,6 +30,45 @@ export default function Cart() {
     const [isValidating, setIsValidating] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [removingId, setRemovingId] = useState(null);
+    const [editingGiftId, setEditingGiftId] = useState(null);
+    const [draftGiftMessage, setDraftGiftMessage] = useState("");
+    const [draftGiftSender, setDraftGiftSender] = useState("");
+
+    const startEditingGift = (item) => {
+        setEditingGiftId(item.id);
+        setDraftGiftMessage(item.giftMessage || "");
+        setDraftGiftSender(item.giftSenderName || "");
+    };
+
+    const saveEditingGift = (id) => {
+        if (!draftGiftMessage.trim()) {
+            toast.error("Gift message is required for gift items.");
+            return;
+        }
+        updateItemGift(id, {
+            giftMessage: draftGiftMessage.trim(),
+            giftSenderName: draftGiftSender.trim() || null,
+        });
+        setEditingGiftId(null);
+        toast.success("Gift message updated!");
+    };
+
+    const handleProceedToCheckout = () => {
+        if (isValidating || isLoading) return;
+        const missingGiftItem = cart.find((item) => {
+            if (item.purchaseType !== "gift") return false;
+            if (item.giftOption === "different" && Array.isArray(item.giftMessages) && item.giftMessages.length > 0) {
+                return item.giftMessages.some((m) => !m?.message?.trim());
+            }
+            return !item.giftMessage?.trim();
+        });
+        if (missingGiftItem) {
+            toast.error(`Please enter a gift message for "${missingGiftItem.name}" before proceeding to checkout.`);
+            startEditingGift(missingGiftItem);
+            return;
+        }
+        router.push("/checkout");
+    };
 
     // Hydration guard — show skeleton for one frame to avoid flash.
     useEffect(() => {
@@ -204,15 +246,96 @@ export default function Cart() {
                                                         ${Number(item.price).toFixed(2)}
                                                     </p>
                                                     {item.purchaseType === "gift" && (
-                                                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                                            <span className="inline-flex items-center gap-1 rounded-full bg-[#FCE8E8] px-2 py-0.5 text-[11px] font-semibold text-[#C25B5B]">
-                                                                <Gift size={11} />
-                                                                Gift
-                                                            </span>
-                                                            {item.giftOption === "different" && (
-                                                                <span className="inline-flex items-center rounded-full bg-[#F5EDDC] px-2 py-0.5 text-[10.5px] font-medium text-[#8A6D3B]">
-                                                                    {item.qty || 1} custom messages
+                                                        <div className="mt-2 space-y-2">
+                                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                                <span className="inline-flex items-center gap-1 rounded-full bg-[#FCE8E8] px-2 py-0.5 text-[11px] font-semibold text-[#C25B5B]">
+                                                                    <Gift size={11} />
+                                                                    Gift
                                                                 </span>
+                                                                {item.giftOption === "different" && (
+                                                                    <span className="inline-flex items-center rounded-full bg-[#F5EDDC] px-2 py-0.5 text-[10.5px] font-medium text-[#8A6D3B]">
+                                                                        {item.qty || 1} custom messages
+                                                                    </span>
+                                                                )}
+                                                                {editingGiftId !== item.id && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => startEditingGift(item)}
+                                                                        className="inline-flex items-center gap-1 rounded-full border border-[#E5DCC8] bg-[#FDFBF6] px-2.5 py-0.5 text-[11px] font-medium text-[#8A6D3B] hover:border-[#C6922D] hover:text-[#2E2A24] transition-colors cursor-pointer"
+                                                                    >
+                                                                        <Pencil size={10} />
+                                                                        Edit Gift Message
+                                                                    </button>
+                                                                )}
+                                                            </div>
+
+                                                            {/* Gift Summary / Inline Editor */}
+                                                            {editingGiftId === item.id ? (
+                                                                <div className="rounded-xl border border-[#C6922D]/50 bg-[#FDFBF6] p-3 space-y-2.5">
+                                                                    <div>
+                                                                        <label className="block text-[11px] font-semibold text-[#5C5346] mb-1">
+                                                                            Gift Message <span className="text-red-500">*</span>
+                                                                        </label>
+                                                                        <textarea
+                                                                            value={draftGiftMessage}
+                                                                            onChange={(e) => setDraftGiftMessage(e.target.value)}
+                                                                            rows={3}
+                                                                            maxLength={500}
+                                                                            placeholder="Write your personal gift message..."
+                                                                            className="w-full resize-none rounded-lg border border-[#DCD3C1] bg-white p-2 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
+                                                                        />
+                                                                    </div>
+                                                                    <div>
+                                                                        <label className="block text-[11px] font-semibold text-[#5C5346] mb-1">
+                                                                            From <span className="font-normal text-[#8A7A5C]">(Optional)</span>
+                                                                        </label>
+                                                                        <input
+                                                                            type="text"
+                                                                            value={draftGiftSender}
+                                                                            onChange={(e) => setDraftGiftSender(e.target.value)}
+                                                                            maxLength={100}
+                                                                            placeholder="e.g. Mom, Alex..."
+                                                                            className="w-full rounded-lg border border-[#DCD3C1] bg-white px-2.5 py-1.5 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
+                                                                        />
+                                                                    </div>
+                                                                    <div className="flex items-center gap-2">
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => saveEditingGift(item.id)}
+                                                                            className="inline-flex items-center gap-1 rounded-lg bg-[#2E2A24] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1F1C18] cursor-pointer"
+                                                                        >
+                                                                            <Check size={12} />
+                                                                            Save
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => setEditingGiftId(null)}
+                                                                            className="inline-flex items-center gap-1 rounded-lg border border-[#E5DCC8] bg-white px-3 py-1.5 text-xs font-medium text-[#5C5346] hover:bg-[#F5EDDC]/40 cursor-pointer"
+                                                                        >
+                                                                            <X size={12} />
+                                                                            Cancel
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            ) : (
+                                                                <div className="rounded-xl border border-[#EDE4D0] bg-[#FDF8EE]/80 px-3 py-2 text-xs text-[#5C5346]">
+                                                                    {item.giftMessage ? (
+                                                                        <>
+                                                                            <p className="italic text-[#2E2A24] line-clamp-2">
+                                                                                &ldquo;{item.giftMessage}&rdquo;
+                                                                            </p>
+                                                                            {item.giftSenderName && (
+                                                                                <p className="mt-0.5 text-[11px] font-medium text-[#8A6D3B]">
+                                                                                    From: {item.giftSenderName}
+                                                                                </p>
+                                                                            )}
+                                                                        </>
+                                                                    ) : (
+                                                                        <p className="text-[#C25B5B] font-medium">
+                                                                            Gift message required — click &ldquo;Edit Gift Message&rdquo; to add one.
+                                                                        </p>
+                                                                    )}
+                                                                </div>
                                                             )}
                                                         </div>
                                                     )}
@@ -300,25 +423,25 @@ export default function Cart() {
                             </div>
 
                             <div className="mt-6">
-                                <Link href="/checkout" className="block">
-                                    <button
-                                        disabled={isValidating || isLoading}
-                                        className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 px-6 text-sm font-semibold transition-all duration-300 ${
-                                            isValidating || isLoading
-                                                ? "bg-[#EDE4D0] text-[#A99B7F] cursor-not-allowed"
-                                                : "bg-[#2E2A24] text-white hover:bg-[#1F1C18] active:scale-[0.99] cursor-pointer"
-                                        }`}
-                                    >
-                                        {isValidating ? (
-                                            "Validating stock..."
-                                        ) : (
-                                            <>
-                                                Proceed to Checkout
-                                                <ArrowRight size={16} />
-                                            </>
-                                        )}
-                                    </button>
-                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={handleProceedToCheckout}
+                                    disabled={isValidating || isLoading}
+                                    className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 px-6 text-sm font-semibold transition-all duration-300 ${
+                                        isValidating || isLoading
+                                            ? "bg-[#EDE4D0] text-[#A99B7F] cursor-not-allowed"
+                                            : "bg-[#2E2A24] text-white hover:bg-[#1F1C18] active:scale-[0.99] cursor-pointer"
+                                    }`}
+                                >
+                                    {isValidating ? (
+                                        "Validating stock..."
+                                    ) : (
+                                        <>
+                                            Proceed to Checkout
+                                            <ArrowRight size={16} />
+                                        </>
+                                    )}
+                                </button>
                             </div>
 
                             {/* Trust badges */}

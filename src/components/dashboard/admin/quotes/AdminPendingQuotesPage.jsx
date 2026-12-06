@@ -65,7 +65,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const [limit, setLimit] = useState(ITEMS_PER_PAGE);
-  const filters = { search, status, page, limit };
+  const filters = { search, status, type: 'community', page, limit };
   const { data, isLoading, isError, error, refetch } = useAdminPendingQuotes(filters);
   const { approveQuote, rejectQuote, deletePendingQuote } = useAdminQuoteActions();
 

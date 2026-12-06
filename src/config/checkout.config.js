@@ -5,8 +5,8 @@ import { COUNTRIES, getCountryName, getCountryByCode, getCountryFlag } from "./c
  * All checkout-related configuration in one place
  */
 export const CHECKOUT_CONFIG = {
-    // Standard worldwide country list
-    countries: COUNTRIES,
+    // Domestic shipping restricted to USA only
+    countries: [{ code: 'US', name: 'United States', flag: '🇺🇸' }],
 
     // Currency
     currency: {

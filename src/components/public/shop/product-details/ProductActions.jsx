@@ -16,6 +16,8 @@ export default function ProductActions({
   onOptionChange,
   customMessage,
   onGiftMessageChange,
+  giftSenderName = "",
+  onGiftSenderNameChange,
   giftOption = "same",
   onGiftOptionChange,
   giftMessages = [],
@@ -31,6 +33,8 @@ export default function ProductActions({
         onOptionChange={onOptionChange}
         giftMessage={customMessage}
         onGiftMessageChange={onGiftMessageChange}
+        giftSenderName={giftSenderName}
+        onGiftSenderNameChange={onGiftSenderNameChange}
         giftOption={giftOption}
         onGiftOptionChange={onGiftOptionChange}
         giftMessages={giftMessages}
@@ -45,6 +49,7 @@ export default function ProductActions({
           selectedImage={selectedImage}
           selectedOption={selectedOption}
           customMessage={customMessage}
+          giftSenderName={giftSenderName}
           giftOption={giftOption}
           giftMessages={giftMessages}
           quantity={quantity}
@@ -59,6 +64,7 @@ export default function ProductActions({
           selectedImage={selectedImage}
           selectedOption={selectedOption}
           customMessage={customMessage}
+          giftSenderName={giftSenderName}
           giftOption={giftOption}
           giftMessages={giftMessages}
           quantity={quantity}

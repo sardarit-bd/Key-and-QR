@@ -22,6 +22,8 @@ export const PurchaseOptions = ({
     onOptionChange,
     giftMessage,
     onGiftMessageChange,
+    giftSenderName = "",
+    onGiftSenderNameChange,
     giftOption = "same",
     onGiftOptionChange,
     giftMessages = [],
@@ -315,6 +317,23 @@ export const PurchaseOptions = ({
                                         aria-label="Gift message"
                                         aria-invalid={nearLimit || undefined}
                                     />
+
+                                    {/* Optional From field */}
+                                    <div className="mt-3">
+                                        <label htmlFor="gift-from" className="block text-xs font-medium text-[#7A6A4E] mb-1">
+                                            From <span className="text-[#A99B7F] font-normal">(Optional)</span>
+                                        </label>
+                                        <input
+                                            id="gift-from"
+                                            type="text"
+                                            value={giftSenderName}
+                                            onChange={(e) => onGiftSenderNameChange?.(e.target.value)}
+                                            placeholder="e.g. Mom, Alex, With love..."
+                                            maxLength={100}
+                                            className="w-full rounded-xl border border-[#DCD3C1] bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#2E2A24] placeholder:text-[#A99B7F] transition-all duration-200 hover:border-[#C6922D]/50 focus:border-[#C6922D] focus:bg-white focus:ring-1 focus:ring-[#C6922D] focus:outline-none"
+                                            aria-label="From (optional)"
+                                        />
+                                    </div>
 
                                     <div className="mt-3 pt-2.5 border-t border-[#EDE4D0]/60 flex items-center justify-between gap-3 text-xs">
                                         <p className="text-[#8A7A5C] text-[12px] flex items-center gap-1.5 min-w-0">

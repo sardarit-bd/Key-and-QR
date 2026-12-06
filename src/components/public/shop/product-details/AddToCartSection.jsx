@@ -15,6 +15,7 @@ export const AddToCartSection = ({
     selectedImage,
     selectedOption,
     customMessage,
+    giftSenderName = "",
     giftOption = "same",
     giftMessages = [],
     quantity: externalQuantity,
@@ -42,6 +43,20 @@ export const AddToCartSection = ({
     const handleAddToCart = async () => {
         if (!product || product.stock <= 0 || isAdding || isAdmin) return;
 
+        // Validate required gift message when purchasing as a gift (From remains optional)
+        if (selectedOption === "gift") {
+            if (giftOption === "different" && (quantity || 1) > 1) {
+                const missing = Array.from({ length: quantity }).some((_, idx) => !giftMessages?.[idx]?.message?.trim());
+                if (missing) {
+                    toast.error("Please enter a gift message for each tag before adding to cart.");
+                    return;
+                }
+            } else if (!customMessage?.trim()) {
+                toast.error("Please enter a gift message before adding to cart.");
+                return;
+            }
+        }
+
         setIsAdding(true);
         const isUpdatingOptions = isProductInCart;
         const qtyToAdd = isProductInCart
@@ -60,6 +75,7 @@ export const AddToCartSection = ({
             purchaseType: selectedOption === "gift" ? "gift" : "self",
             giftOption: selectedOption === "gift" ? giftOption : "same",
             giftMessage: selectedOption === "gift" ? customMessage?.trim() || null : null,
+            giftSenderName: selectedOption === "gift" ? giftSenderName?.trim() || null : null,
             giftMessages: selectedOption === "gift" && giftOption === "different" ? giftMessages : [],
         });
 

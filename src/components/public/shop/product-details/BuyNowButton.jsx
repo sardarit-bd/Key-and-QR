@@ -14,6 +14,7 @@ export const BuyNowButton = ({
     selectedImage,
     selectedOption,
     customMessage,
+    giftSenderName = "",
     giftOption = "same",
     giftMessages = [],
     quantity,
@@ -27,6 +28,20 @@ export const BuyNowButton = ({
 
     const handleBuyNow = async () => {
         if (!product || product.stock <= 0 || isAdmin || isProcessing) return;
+
+        // Validate required gift message when purchasing as a gift (From remains optional)
+        if (selectedOption === "gift") {
+            if (giftOption === "different" && (quantity || 1) > 1) {
+                const missing = Array.from({ length: quantity }).some((_, idx) => !giftMessages?.[idx]?.message?.trim());
+                if (missing) {
+                    toast.error("Please enter a gift message for each tag before proceeding.");
+                    return;
+                }
+            } else if (!customMessage?.trim()) {
+                toast.error("Please enter a gift message before proceeding.");
+                return;
+            }
+        }
 
         setIsProcessing(true);
         const qtyToAdd = Math.min(quantity, product.stock);
@@ -43,6 +58,7 @@ export const BuyNowButton = ({
             purchaseType: selectedOption === "gift" ? "gift" : "self",
             giftOption: selectedOption === "gift" ? giftOption : "same",
             giftMessage: selectedOption === "gift" ? customMessage?.trim() || null : null,
+            giftSenderName: selectedOption === "gift" ? giftSenderName?.trim() || null : null,
             giftMessages: selectedOption === "gift" && giftOption === "different" ? giftMessages : [],
         });
 
