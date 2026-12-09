@@ -5,20 +5,21 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Tag, ShoppingBag, ArrowRight, Sparkles, Info, Gift, CheckCircle2, ExternalLink } from "lucide-react";
-import GreetingSection from './GreetingSection';
+import dynamic from 'next/dynamic';
 import WelcomeCard from './WelcomeCard';
 import LatestInspirationCard from './LatestInspirationCard';
 import CategorySection from './CategorySection';
 import LibrarySection from './LibrarySection';
 import InspirationStreak from './InspirationStreak';
 import YourStats from './YourStats';
-import ReceiveOverlay from './ReceiveOverlay';
 import { useReceiveQuoteMutation, useReadAgainMutation } from '@/hooks/received-quote/useReceivedQuote';
 import useShareQuote from "@/hooks/useShareQuote";
-import ShareQuoteModal from "@/components/public/quote/ShareQuoteModal";
 import RevealTransition from "@/components/public/quote/RevealTransition";
-import HowItWorksModal from "@/components/public/quote/HowItWorksModal";
 import toast from 'react-hot-toast';
+
+const ReceiveOverlay = dynamic(() => import('./ReceiveOverlay'), { ssr: false });
+const ShareQuoteModal = dynamic(() => import('@/components/public/quote/ShareQuoteModal'), { ssr: false });
+const HowItWorksModal = dynamic(() => import('@/components/public/quote/HowItWorksModal'), { ssr: false });
 
 /**
  * User Dashboard — redesigned hierarchy:
@@ -56,7 +57,17 @@ export default function DashboardHome({
 
   const [revealState, setRevealState] = useState(null);
   const [isOverlayOpen, setIsOverlayOpen] = useState(false);
+  const [hasOpenedOverlay, setHasOpenedOverlay] = useState(false);
+  const [hasOpenedShare, setHasOpenedShare] = useState(false);
   const [activeInspiration, setActiveInspiration] = useState(latestInspiration);
+
+  useEffect(() => {
+    if (isOverlayOpen && revealState !== null) setHasOpenedOverlay(true);
+  }, [isOverlayOpen, revealState]);
+
+  useEffect(() => {
+    if (isShareOpen) setHasOpenedShare(true);
+  }, [isShareOpen]);
 
   // Consume pending quote saved during scan-page authentication
   useEffect(() => {
@@ -351,15 +362,12 @@ export default function DashboardHome({
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8 md:py-10 space-y-6 sm:space-y-8 md:space-y-10 overflow-y-auto overflow-x-hidden"
     >
-      {/* 1. Greeting */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <GreetingSection greeting={greeting} user={user} subscription={subscription} />
-        </div>
+      {/* Top utility action (Greeting moved to unified Top Header) */}
+      <div className="flex items-center justify-end">
         <button
           type="button"
           onClick={() => setShowHowItWorks(true)}
-          className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 py-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground hover:bg-muted transition cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 py-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground hover:bg-muted transition cursor-pointer"
           aria-label="How MyInspireTag works"
         >
           <Info className="h-3.5 w-3.5" />
@@ -557,20 +565,24 @@ export default function DashboardHome({
       {/* 6. Your Stats — secondary, collapsible */}
       {/* <YourStats statistics={statistics} isPremium={subscription?.isPremium} /> */}
 
-      {/* Category receive → loading → reveal overlay */}
-      <ReceiveOverlay
-        isOpen={isOverlayOpen && revealState !== null}
-        quote={revealState?.quote || null}
-        categoryName={overlayCategoryRef.current}
-        onClose={handleCloseOverlay}
-      />
+      {/* Category receive → loading → reveal overlay (lazy-loaded on first open) */}
+      {(hasOpenedOverlay || (isOverlayOpen && revealState !== null)) && (
+        <ReceiveOverlay
+          isOpen={isOverlayOpen && revealState !== null}
+          quote={revealState?.quote || null}
+          categoryName={overlayCategoryRef.current}
+          onClose={handleCloseOverlay}
+        />
+      )}
 
-      {/* Unified Share Quote Modal */}
-      <ShareQuoteModal
-        isOpen={isShareOpen}
-        onClose={closeShare}
-        quoteData={shareData}
-      />
+      {/* Unified Share Quote Modal (lazy-loaded on first open) */}
+      {(hasOpenedShare || isShareOpen) && (
+        <ShareQuoteModal
+          isOpen={isShareOpen}
+          onClose={closeShare}
+          quoteData={shareData}
+        />
+      )}
 
       {/* Branded ~2s Reveal Transition */}
       <RevealTransition isVisible={showRevealTransition} message="A moment for you" />
@@ -687,7 +699,9 @@ export default function DashboardHome({
         </div>
       )}
 
-      <HowItWorksModal isOpen={showHowItWorks} onClose={() => setShowHowItWorks(false)} />
+      {showHowItWorks && (
+        <HowItWorksModal isOpen={showHowItWorks} onClose={() => setShowHowItWorks(false)} />
+      )}
     </motion.div>
   );
 }

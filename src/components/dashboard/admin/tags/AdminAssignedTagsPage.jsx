@@ -13,10 +13,12 @@ import { adminTagsService } from '@/services/dashboard-service/admin-tags.servic
 import { adminOrdersService } from '@/services/dashboard-service/admin-orders.service';
 import { adminUsersService } from '@/services/dashboard-service/admin-users.service';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import dynamic from 'next/dynamic';
 import AssignedTagsTable from './AssignedTagsTable';
-import TagQRDialog from './TagQRDialog';
-import AssignTagModal from '../orders/AssignTagModal';
 import UserViewDialog from '../shared/UserViewDialog';
+
+const TagQRDialog = dynamic(() => import('./TagQRDialog'), { ssr: false });
+const AssignTagModal = dynamic(() => import('../orders/AssignTagModal'), { ssr: false });
 import OrderViewDialog from '../shared/OrderViewDialog';
 import ConfirmDialog from '../shared/ConfirmDialog';
 import Pagination from '@/components/ui/Pagination';
@@ -354,14 +356,16 @@ export default function AdminAssignedTagsPage() {
         </div>
       )}
 
-      <TagQRDialog open={!!qrTag} onOpenChange={(o) => { if (!o) setQrTag(null); }} tag={qrTag} />
+      {qrTag && <TagQRDialog open={!!qrTag} onOpenChange={(o) => { if (!o) setQrTag(null); }} tag={qrTag} />}
 
       {/* Replace tag modal */}
-      <AssignTagModal
-        open={replaceOpen}
-        onOpenChange={(o) => { if (!o) { setReplaceOpen(false); setReplaceTag(null); } }}
-        onAssign={handleReplaceConfirm}
-      />
+      {replaceOpen && (
+        <AssignTagModal
+          open={replaceOpen}
+          onOpenChange={(o) => { if (!o) { setReplaceOpen(false); setReplaceTag(null); } }}
+          onAssign={handleReplaceConfirm}
+        />
+      )}
 
       <ConfirmDialog open={unassignOpen} onOpenChange={setUnassignOpen} variant="delete" userName={unassignTag?.tagCode || ''} onConfirm={handleUnassignConfirm} isLoading={false} />
 

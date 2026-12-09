@@ -23,11 +23,13 @@ import TagsStatsCards from './TagsStatsCards';
 import TagsFilters from './TagsFilters';
 import TagsTable from './TagsTable';
 import TagMobileCards from './TagMobileCards';
+import dynamic from 'next/dynamic';
 import TagBatchesList from './TagBatchesList';
-import TagQRDialog from './TagQRDialog';
 import TagCreateDialog from './TagCreateDialog';
-import TagBatchGenerateDialog from './TagBatchGenerateDialog';
 import AssignOrderModal from './AssignOrderModal';
+
+const TagQRDialog = dynamic(() => import('./TagQRDialog'), { ssr: false });
+const TagBatchGenerateDialog = dynamic(() => import('./TagBatchGenerateDialog'), { ssr: false });
 import ConfirmDialog from '../shared/ConfirmDialog';
 import Pagination from '@/components/ui/Pagination';
 
@@ -621,20 +623,22 @@ export default function AdminTagsPage() {
       )}
 
       {/* Dialogs */}
-      <TagQRDialog open={!!qrTag} onOpenChange={(o) => { if (!o) setQrTag(null); }} tag={qrTag} />
+      {qrTag && <TagQRDialog open={!!qrTag} onOpenChange={(o) => { if (!o) setQrTag(null); }} tag={qrTag} />}
       <TagCreateDialog open={createOpen} onOpenChange={setCreateOpen} onSave={handleCreateSave} isLoading={createLoading} />
-      <TagBatchGenerateDialog
-        open={batchOpen}
-        onOpenChange={(open) => {
-          setBatchOpen(open);
-          if (!open) setCompletedBatch(null);
-        }}
-        onSave={handleBatchGenerateSave}
-        isLoading={batchLoading}
-        completedBatch={completedBatch}
-        onDownloadCsv={handleDownloadCsv}
-        onDownloadZip={handleDownloadZip}
-      />
+      {batchOpen && (
+        <TagBatchGenerateDialog
+          open={batchOpen}
+          onOpenChange={(open) => {
+            setBatchOpen(open);
+            if (!open) setCompletedBatch(null);
+          }}
+          onSave={handleBatchGenerateSave}
+          isLoading={batchLoading}
+          completedBatch={completedBatch}
+          onDownloadCsv={handleDownloadCsv}
+          onDownloadZip={handleDownloadZip}
+        />
+      )}
       <AssignOrderModal open={assignOpen} onOpenChange={setAssignOpen} onAssign={handleAssignConfirm} />
 
       <ConfirmDialog

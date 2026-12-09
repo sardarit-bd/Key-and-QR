@@ -62,7 +62,7 @@ export default function InspirationBanner() {
  {/* Next.js Optimized Full-Width Background Image */}
  <div className="absolute inset-0 w-full h-full">
  <Image
- src="/testimonials/banner-image.png"
+ src="/testimonials/banner-image.webp"
  alt="Inspiration Banner Background"
  fill
  className="object-cover object-center"

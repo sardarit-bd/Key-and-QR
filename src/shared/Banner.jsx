@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function PageHeader({ title, breadcrumbs = [] }) {
     return (
         <section
-            className="relative h-[300px] bg-[url('/shop/banner.png')] bg-cover bg-center flex flex-col items-center justify-center text-center px-4"
+            className="relative h-[300px] bg-[url('/shop/banner.webp')] bg-cover bg-center flex flex-col items-center justify-center text-center px-4"
         >
             {/* Overlay */}
             <div className="absolute inset-0 bg-black/50"></div>

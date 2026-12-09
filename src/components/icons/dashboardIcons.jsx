@@ -6,6 +6,7 @@ export { default as SolarIcon } from "./SolarIcon";
 
 export const SOLAR_ICON_MAP = {
   "BarChart3": "chart-2",
+  "Bell": "bell",
   "BookOpen": "book-2",
   "CheckCircle": "check-circle",
   "ChevronDown": "alt-arrow-down",
@@ -25,14 +26,17 @@ export const SOLAR_ICON_MAP = {
   "Megaphone": "megaphone",
   "Menu": "hamburger-menu",
   "MessageSquare": "chat-square",
+  "Moon": "moon",
   "Music": "music-library-2",
   "Package": "box",
   "PenLine": "pen-new-square",
   "QrCode": "qr-code",
   "Quote": "quote-square",
+  "Search": "magnifier",
   "Settings": "settings",
   "ShoppingBag": "bag-4",
   "Sparkles": "sparkles",
+  "Sun": "sun",
   "Tag": "tag",
   "User": "user",
   "UserCircle": "user-circle",
@@ -57,6 +61,7 @@ function createSolarIcon(baseName, displayName) {
 }
 
 export const BarChart3 = createSolarIcon("chart-2", "SolarBarChart3");
+export const Bell = createSolarIcon("bell", "SolarBell");
 export const BookOpen = createSolarIcon("book-2", "SolarBookOpen");
 export const CheckCircle = createSolarIcon("check-circle", "SolarCheckCircle");
 export const ChevronDown = createSolarIcon("alt-arrow-down", "SolarChevronDown");
@@ -76,14 +81,17 @@ export const LogOut = createSolarIcon("logout-2", "SolarLogOut");
 export const Megaphone = createSolarIcon("megaphone", "SolarMegaphone");
 export const Menu = createSolarIcon("hamburger-menu", "SolarMenu");
 export const MessageSquare = createSolarIcon("chat-square", "SolarMessageSquare");
+export const Moon = createSolarIcon("moon", "SolarMoon");
 export const Music = createSolarIcon("music-library-2", "SolarMusic");
 export const Package = createSolarIcon("box", "SolarPackage");
 export const PenLine = createSolarIcon("pen-new-square", "SolarPenLine");
 export const QrCode = createSolarIcon("qr-code", "SolarQrCode");
 export const Quote = createSolarIcon("quote-square", "SolarQuote");
+export const Search = createSolarIcon("magnifier", "SolarSearch");
 export const Settings = createSolarIcon("settings", "SolarSettings");
 export const ShoppingBag = createSolarIcon("bag-4", "SolarShoppingBag");
 export const Sparkles = createSolarIcon("sparkles", "SolarSparkles");
+export const Sun = createSolarIcon("sun", "SolarSun");
 export const Tag = createSolarIcon("tag", "SolarTag");
 export const User = createSolarIcon("user", "SolarUser");
 export const UserCircle = createSolarIcon("user-circle", "SolarUserCircle");

@@ -19,9 +19,11 @@ import OrdersTable from './OrdersTable';
 import OrderMobileCards from './OrderMobileCards';
 import OrderViewDialog from './OrderViewDialog';
 import OrderStatusDialog from './OrderStatusDialog';
+import dynamic from 'next/dynamic';
 import OrderCreateDialog from './OrderCreateDialog';
-import AssignTagModal from './AssignTagModal';
 import ConfirmDialog from '../shared/ConfirmDialog';
+
+const AssignTagModal = dynamic(() => import('./AssignTagModal'), { ssr: false });
 import Pagination from '@/components/ui/Pagination';
 
 const ITEMS_PER_PAGE = 10;
@@ -281,7 +283,7 @@ export default function AdminOrdersPage({
       <OrderViewDialog open={!!viewOrder} onOpenChange={(o) => { if (!o) setViewOrder(null); }} order={viewOrder} onOrderUpdated={() => refetch()} />
       <OrderStatusDialog open={!!statusOrder} onOpenChange={(o) => { if (!o) setStatusOrder(null); }} order={statusOrder} onSave={handleStatusSave} isLoading={statusLoading} />
       <OrderCreateDialog open={createOpen} onOpenChange={setCreateOpen} onSave={handleCreateSave} isLoading={createLoading} />
-      <AssignTagModal open={assignOpen} onOpenChange={setAssignOpen} onAssign={handleAssignConfirm} />
+      {assignOpen && <AssignTagModal open={assignOpen} onOpenChange={setAssignOpen} onAssign={handleAssignConfirm} />}
       <ConfirmDialog open={dialogOpen} onOpenChange={setDialogOpen} variant={dialogVariant} userName={selectedOrder?.orderNumber || selectedOrder?._id || ''} onConfirm={handleConfirm} isLoading={isProcessing} />
       <Toaster position="top-right" toastOptions={{ duration: 3000, style: { borderRadius: '12px', background: 'var(--popover)', color: 'var(--popover-foreground)', border: '1px solid var(--border)' }, success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } }, error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } } }} />
     </div>
