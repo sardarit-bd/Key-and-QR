@@ -18,7 +18,7 @@ const DEFAULT_HERO = {
     'A meaningful shell charm with a surprise inside. Scan to discover daily inspiration, heartfelt messages, and moments that stay with you.',
   primaryCta: { label: 'Shop Collection', href: '/shop' },
   secondaryCta: { label: 'How It Works', href: '/how-it-works' },
-  heroImage: { url: '/hero/hero-bg.png', publicId: '', alt: '' },
+  heroImage: { url: '/hero/hero-bg.webp', publicId: '', alt: '' },
   features: [
     { icon: 'Gift', title: 'Gift a Personal Message', description: '', enabled: true, order: 1 },
     { icon: 'Sun', title: 'Discover Daily Inspiration', description: '', enabled: true, order: 2 },

@@ -41,7 +41,7 @@ export default function SidebarMenuItem({
 
       <Icon
         size={20}
-        strokeWidth={isActive ? 2 : 1.75}
+        active={isActive}
         className={`flex-shrink-0 transition-all duration-200 ${
           isActive
             ? 'text-sidebar-primary'

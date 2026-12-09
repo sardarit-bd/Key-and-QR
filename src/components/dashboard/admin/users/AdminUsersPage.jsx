@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useDebounce } from '@/hooks/search-with-debounce/useDebounce';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
@@ -29,11 +30,37 @@ export default function AdminUsersPage({
   defaultRole = 'all',
   defaultStatus = 'all',
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const urlRole = searchParams.get('role') || defaultRole;
+  const urlStatus = searchParams.get('status') || defaultStatus;
+
   const [search, setSearch] = useState('');
-  const [role, setRole] = useState(defaultRole);
-  const [status, setStatus] = useState(defaultStatus);
+  const [role, setRole] = useState(urlRole);
+  const [status, setStatus] = useState(urlStatus);
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setRole(urlRole);
+    setStatus(urlStatus);
+    setPage(1);
+  }, [urlRole, urlStatus]);
+
+  const updateUrlParams = useCallback(
+    (nextRole, nextStatus) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (nextRole && nextRole !== 'all') params.set('role', nextRole);
+      else params.delete('role');
+      if (nextStatus && nextStatus !== 'all') params.set('status', nextStatus);
+      else params.delete('status');
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
 
   const [viewUser, setViewUser] = useState(null);
   const [editUser, setEditUser] = useState(null);
@@ -57,8 +84,8 @@ export default function AdminUsersPage({
     suspendUser.isPending || activateUser.isPending || deleteUser.isPending;
 
   const handleSearchChange = useCallback((value) => { setSearch(value); setPage(1); }, []);
-  const handleRoleChange    = useCallback((value) => { setRole(value); setPage(1); }, []);
-  const handleStatusChange  = useCallback((value) => { setStatus(value); setPage(1); }, []);
+  const handleRoleChange    = useCallback((value) => { setRole(value); setPage(1); updateUrlParams(value, status); }, [status, updateUrlParams]);
+  const handleStatusChange  = useCallback((value) => { setStatus(value); setPage(1); updateUrlParams(role, value); }, [role, updateUrlParams]);
   const handleSortChange    = useCallback((value) => { setSort(value); setPage(1); }, []);
 
   const handleView = useCallback((user) => setViewUser(user), []);
@@ -115,11 +142,11 @@ export default function AdminUsersPage({
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 space-y-4 sm:space-y-5 md:space-y-6 animate-pulse">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="bg-card rounded-[22px] border border-border h-24" />
+            <div key={i} className="bg-card rounded-xl border border-border h-24" />
           ))}
         </div>
         <div className="h-9 bg-card rounded-lg border border-border w-full" />
-        <div className="bg-card rounded-[22px] border border-border p-6 space-y-4">
+        <div className="bg-card rounded-xl border border-border p-6 space-y-4">
           <div className="h-4 bg-muted rounded w-24" />
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-12 bg-muted rounded-lg" />

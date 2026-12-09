@@ -76,6 +76,7 @@ export default function UserDashboardPage() {
         streak={props.streak}
         statistics={props.statistics}
         categories={props.categories}
+        ownedTags={props.ownedTags}
         user={props.user}
         subscription={props.subscription}
         dailyUsage={props.dailyUsage}

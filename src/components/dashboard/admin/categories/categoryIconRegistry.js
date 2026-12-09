@@ -1,46 +1,163 @@
 'use client';
 
 import { getCategoryLabel } from '@/components/public/quote/category/categoryLabels';
-import * as LucideIcons from 'lucide-react';
+import {
+  Anchor,
+  Baby,
+  Bandage,
+  Banknote,
+  BarChart3,
+  Bell,
+  BookOpen,
+  Brain,
+  Briefcase,
+  Calendar,
+  Camera,
+  Church,
+  Clock,
+  Cloud,
+  Compass,
+  CreditCard,
+  Dumbbell,
+  Feather,
+  Film,
+  Flame,
+  Flower,
+  Gem,
+  Gift,
+  Globe,
+  HandHeart,
+  Heart,
+  HeartHandshake,
+  HeartPulse,
+  Home,
+  Image,
+  Key,
+  Layers,
+  Leaf,
+  Lightbulb,
+  Lock,
+  Mail,
+  Megaphone,
+  MessageCircle,
+  MessagesSquare,
+  Moon,
+  Mountain,
+  Music,
+  Palette,
+  PersonStanding,
+  Phone,
+  Play,
+  Quote,
+  Shield,
+  ShoppingBag,
+  Smile,
+  Sparkles,
+  Star,
+  Sun,
+  Target,
+  TreePine,
+  TrendingUp,
+  Trophy,
+  User,
+  Users,
+  Wand,
+  Zap,
+} from 'lucide-react';
 
 /**
  * Centralized category icon registry — the SINGLE source of truth for
  * category icons in the entire app.
  *
  * The DATABASE stores only a stable icon NAME string (e.g. "Shield").
- * This module resolves that name to the actual Lucide component.
- * Never store React components / JSX / SVG markup in the database.
+ * This module resolves that name to the actual Lucide component using
+ * tree-shakable explicit named imports (no wildcard `import * as`).
  *
- * The full free Lucide set is exposed programmatically (5,000+ icons) so the
- * picker has a large searchable library without a hand-maintained list.
+ * The Admin CategoryIconPicker lazily loads the full Lucide library only
+ * when an admin searches beyond the curated set or expands A–Z browsing.
  */
 
 // ---------------------------------------------------------------------------
-// 1. FULL LUCIDE ICON SET (programmatic)
+// 1. CURATED TREE-SHAKABLE LUCIDE ICON REGISTRY
 // ---------------------------------------------------------------------------
-// Build { Name: Component } for every Lucide export. Lucide exports each icon
-// twice: "Heart" (canonical) and "HeartIcon" (alias). We keep the canonical
-// names (no trailing "Icon") so the DB stores the clean stable key.
-export const CATEGORY_ICON_REGISTRY = Object.fromEntries(
-  Object.entries(LucideIcons).filter(([name, value]) => {
-    // Only forward-ref icon components, drop aliases (*Icon) + non-icons.
-    return (
-      name !== 'default' &&
-      !name.endsWith('Icon') &&
-      typeof value === 'object' &&
-      value !== null &&
-      'render' in value
-    );
-  })
-);
+export const CATEGORY_ICON_REGISTRY = {
+  Anchor,
+  Baby,
+  Bandage,
+  Banknote,
+  BarChart3,
+  Bell,
+  BookOpen,
+  Brain,
+  Briefcase,
+  Calendar,
+  Camera,
+  Church,
+  Clock,
+  Cloud,
+  Compass,
+  CreditCard,
+  Dumbbell,
+  Feather,
+  Film,
+  Flame,
+  Flower,
+  Gem,
+  Gift,
+  Globe,
+  HandHeart,
+  Heart,
+  HeartHandshake,
+  HeartPulse,
+  Home,
+  Image,
+  Key,
+  Layers,
+  Leaf,
+  Lightbulb,
+  Lock,
+  Mail,
+  Megaphone,
+  MessageCircle,
+  MessagesSquare,
+  Moon,
+  Mountain,
+  Music,
+  Palette,
+  PersonStanding,
+  Phone,
+  Play,
+  Quote,
+  Shield,
+  ShoppingBag,
+  Smile,
+  Sparkles,
+  Star,
+  Sun,
+  Target,
+  TreePine,
+  TrendingUp,
+  Trophy,
+  User,
+  Users,
+  Wand,
+  Zap,
+};
 
-/** All available icon names (canonical), sorted for stable display. */
+/** Register an icon dynamically (e.g. selected from the lazy Admin picker). */
+export function registerCategoryIcon(name, IconComponent) {
+  if (name && IconComponent && !CATEGORY_ICON_REGISTRY[name]) {
+    CATEGORY_ICON_REGISTRY[name] = IconComponent;
+  }
+}
+
+/** All curated icon names (canonical), sorted for stable display. */
 export const ALL_CATEGORY_ICON_NAMES = Object.keys(CATEGORY_ICON_REGISTRY).sort((a, b) =>
   a.localeCompare(b)
 );
 
 // ---------------------------------------------------------------------------
-// 2. CURATED GROUPS (shown first in the picker; the full set is searchable)
+// 2. CURATED GROUPS (shown first in the picker; full library loads lazily)
 // ---------------------------------------------------------------------------
 export const CATEGORY_ICON_GROUPS = [
   {
@@ -77,7 +194,7 @@ export const CATEGORY_ICON_GROUPS = [
 ];
 
 /** Default fallback used when a stored icon name is null/invalid/unknown. */
-export const CATEGORY_ICON_FALLBACK = LucideIcons.Layers;
+export const CATEGORY_ICON_FALLBACK = Layers;
 
 /**
  * Build a de-duplicated list of icon definitions `{ name, Icon }` from a

@@ -19,7 +19,7 @@ export default function ProfileSkeleton() {
         </div>
 
         {/* Profile header card */}
-        <div className="rounded-[24px] border border-white/6 bg-card p-6 sm:p-8">
+        <div className="rounded-xl border border-white/6 bg-card p-6 sm:p-8">
           <div className="flex flex-col items-center text-center">
             <div className="h-32 w-32 rounded-full bg-muted" />
             <div className="mt-5 h-6 w-40 rounded-lg bg-muted" />
@@ -32,7 +32,7 @@ export default function ProfileSkeleton() {
         </div>
 
         {/* Account Information */}
-        <div className="rounded-[22px] border border-white/6 bg-card p-5 sm:p-6 space-y-4">
+        <div className="rounded-xl border border-white/6 bg-card p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-full bg-muted" />
             <div className="space-y-1.5">
@@ -49,7 +49,7 @@ export default function ProfileSkeleton() {
         </div>
 
         {/* Security */}
-        <div className="rounded-[22px] border border-white/6 bg-card p-5 sm:p-6 space-y-4">
+        <div className="rounded-xl border border-white/6 bg-card p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-full bg-muted" />
             <div className="space-y-1.5">
@@ -66,7 +66,7 @@ export default function ProfileSkeleton() {
         </div>
 
         {/* Subscription summary */}
-        <div className="rounded-[22px] border border-white/6 bg-card p-5 sm:p-6 space-y-4">
+        <div className="rounded-xl border border-white/6 bg-card p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-full bg-muted" />
             <div className="space-y-1.5">

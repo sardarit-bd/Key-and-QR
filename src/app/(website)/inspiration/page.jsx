@@ -39,7 +39,7 @@ export default function InspirationPage() {
     <div
       className="relative w-full overflow-hidden bg-background min-h-screen"
       style={{
-        backgroundImage: "url('/inspiration/Inspiration.png')",
+        backgroundImage: "url('/inspiration/Inspiration.webp')",
         backgroundSize: 'cover',
         backgroundPosition: 'center top',
         backgroundRepeat: 'no-repeat',

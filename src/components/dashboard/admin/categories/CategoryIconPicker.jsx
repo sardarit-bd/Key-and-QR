@@ -10,21 +10,20 @@ import {
   CATEGORY_ICON_REGISTRY,
   CATEGORY_ICON_GROUPS,
   resolveCategoryIcon,
+  registerCategoryIcon,
 } from './categoryIconRegistry';
 
 // ===========================================================================
-// MODULE-LEVEL STATIC DATA (computed once at import, never rebuilt)
+// MODULE-LEVEL STATIC CURATED DATA + LAZY FULL LUCIDE LOADER (Admin-only)
 // ===========================================================================
 
-const ALL_NAMES = Object.keys(CATEGORY_ICON_REGISTRY).sort((a, b) => a.localeCompare(b));
-
-function buildDefs(names) {
+function buildDefs(names, registry = CATEGORY_ICON_REGISTRY) {
   const defs = [];
   const seen = new Set();
   for (const name of names) {
     if (seen.has(name)) continue;
     seen.add(name);
-    const Icon = CATEGORY_ICON_REGISTRY[name];
+    const Icon = registry[name];
     if (Icon) defs.push({ name, Icon });
   }
   return defs;
@@ -48,18 +47,40 @@ const CURATED_DEFS = (() => {
 
 const CURATED_SET = new Set(CURATED_DEFS.flatMap((g) => g.icons.map((d) => d.name)));
 
-const LETTER_GROUP_DEFS = (() => {
-  const rest = ALL_NAMES.filter((n) => !CURATED_SET.has(n));
-  const byLetter = new Map();
-  for (const name of rest) {
-    const letter = name[0].toUpperCase();
-    if (!byLetter.has(letter)) byLetter.set(letter, []);
-    byLetter.get(letter).push(name);
+let fullLibraryCache = null;
+let fullLibraryPromise = null;
+
+async function loadFullLucideLibrary() {
+  if (fullLibraryCache) return fullLibraryCache;
+  if (!fullLibraryPromise) {
+    fullLibraryPromise = import('lucide-react').then((mod) => {
+      const registry = Object.fromEntries(
+        Object.entries(mod).filter(([name, value]) => (
+          name !== 'default' &&
+          !name.endsWith('Icon') &&
+          typeof value === 'object' &&
+          value !== null &&
+          'render' in value
+        ))
+      );
+      const allNames = Object.keys(registry).sort((a, b) => a.localeCompare(b));
+      const rest = allNames.filter((n) => !CURATED_SET.has(n));
+      const byLetter = new Map();
+      for (const name of rest) {
+        const letter = name[0].toUpperCase();
+        if (!byLetter.has(letter)) byLetter.set(letter, []);
+        byLetter.get(letter).push(name);
+      }
+      const letterGroups = Array.from(byLetter.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([letter, names]) => ({ label: `Letter ${letter}`, icons: buildDefs(names, registry) }));
+
+      fullLibraryCache = { registry, allNames, letterGroups };
+      return fullLibraryCache;
+    });
   }
-  return Array.from(byLetter.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([letter, names]) => ({ label: `Letter ${letter}`, icons: buildDefs(names) }));
-})();
+  return fullLibraryPromise;
+}
 
 // ===========================================================================
 // ICON BUTTON (memoized for instantaneous rendering)
@@ -203,9 +224,34 @@ export default function CategoryIconPicker({
   const debouncedSearch = useDebounce(search, 250);
   const [mode, setMode] = useState(parentIconType === 'custom' ? 'custom' : 'library');
   const [showAllAlphabetical, setShowAllAlphabetical] = useState(false);
+  const [fullLib, setFullLib] = useState(() => fullLibraryCache);
   const scrollContainerRef = useRef(null);
 
-  const selectedIcon = resolveCategoryIcon(value);
+  // Lazily load the full searchable Lucide catalog only when the admin searches,
+  // expands A–Z browsing, or views a previously saved non-curated icon name.
+  useEffect(() => {
+    const needsFullLib =
+      (open && mode === 'library' && (showAllAlphabetical || debouncedSearch.trim().length > 0)) ||
+      (value && parentIconType !== 'custom' && !CATEGORY_ICON_REGISTRY[value]);
+
+    if (!needsFullLib || fullLib) return;
+
+    let cancelled = false;
+    loadFullLucideLibrary().then((loaded) => {
+      if (!cancelled) {
+        if (value && loaded.registry[value]) {
+          registerCategoryIcon(value, loaded.registry[value]);
+        }
+        setFullLib(loaded);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, mode, showAllAlphabetical, debouncedSearch, value, parentIconType, fullLib]);
+
+  const selectedIcon =
+    (value && fullLib?.registry?.[value]) || resolveCategoryIcon(value);
   const SelectedIcon = selectedIcon;
 
   useEffect(() => {
@@ -213,18 +259,22 @@ export default function CategoryIconPicker({
   }, [parentIconType]);
 
   // Fast zero-lag computation:
-  // - When search is empty: show curated groups immediately (~60 icons = 2ms mount!).
-  // - If user clicks "Browse all icons", include letter groups.
-  // - When user searches: filter all 1,000+ icons after 250ms debounce and return exact matches.
+  // - When search is empty: show curated groups immediately (~61 icons = 2ms mount!).
+  // - If user clicks "Browse all icons", include lazily-loaded A–Z letter groups.
+  // - When user searches: filter all loaded icons after 250ms debounce and return exact matches.
   const displayGroups = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
+    const activeRegistry = fullLib?.registry || CATEGORY_ICON_REGISTRY;
+    const activeNames = fullLib?.allNames || Object.keys(CATEGORY_ICON_REGISTRY).sort((a, b) => a.localeCompare(b));
     if (!q) {
-      return showAllAlphabetical ? [...CURATED_DEFS, ...LETTER_GROUP_DEFS] : CURATED_DEFS;
+      return showAllAlphabetical && fullLib
+        ? [...CURATED_DEFS, ...fullLib.letterGroups]
+        : CURATED_DEFS;
     }
-    const matches = ALL_NAMES.filter((n) => n.toLowerCase().includes(q));
+    const matches = activeNames.filter((n) => n.toLowerCase().includes(q));
     if (matches.length === 0) return [];
-    return [{ label: `Search Results (${matches.length})`, icons: buildDefs(matches) }];
-  }, [debouncedSearch, showAllAlphabetical]);
+    return [{ label: `Search Results (${matches.length})`, icons: buildDefs(matches, activeRegistry) }];
+  }, [debouncedSearch, showAllAlphabetical, fullLib]);
 
   useEffect(() => {
     if (open) {
@@ -241,10 +291,13 @@ export default function CategoryIconPicker({
 
   const handleSelectIcon = useCallback(
     (iconName) => {
+      if (iconName && fullLib?.registry?.[iconName]) {
+        registerCategoryIcon(iconName, fullLib.registry[iconName]);
+      }
       onSelect(iconName);
       setOpen(false);
     },
-    [onSelect],
+    [onSelect, fullLib],
   );
 
   const handleCustomUpload = async (file) => {

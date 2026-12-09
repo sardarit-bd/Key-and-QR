@@ -421,9 +421,12 @@ async function getProductStockWithCache(productId) {
     return typeof stock === "number" ? stock : 0;
 }
 
-// Clean up stock cache periodically
+// Clean up stock cache periodically (singleton timer prevents duplicate intervals across HMR)
 if (typeof window !== "undefined") {
-    setInterval(() => {
+    if (globalThis.__myInspireTagCartStockTimer) {
+        clearInterval(globalThis.__myInspireTagCartStockTimer);
+    }
+    globalThis.__myInspireTagCartStockTimer = setInterval(() => {
         const now = Date.now();
         for (const [key, value] of stockCache) {
             if (now - value.timestamp > STOCK_CACHE_TTL) {

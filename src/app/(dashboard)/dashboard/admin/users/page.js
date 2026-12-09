@@ -1,7 +1,12 @@
 'use client';
 
+import { Suspense } from 'react';
 import AdminUsersPage from '@/components/dashboard/admin/users/AdminUsersPage';
 
-export default function UsersRoute() {
-  return <AdminUsersPage title="All Users" description="View and manage all platform users." />;
+export default function AdminUsersRoute() {
+  return (
+    <Suspense fallback={null}>
+      <AdminUsersPage />
+    </Suspense>
+  );
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Clock, CheckCircle, XCircle, Eye, Trash2 } from 'lucide-react';
 import Card from '@/components/dashboard/user/dashboard/Card';
@@ -53,9 +54,31 @@ function getExcerpt(text, max = 80) {
 }
 
 export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pending Quotes', description = 'Review, approve, or reject user-submitted quotes.' }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const urlStatus = searchParams.get('status') || defaultStatus || 'all';
+
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState(defaultStatus || 'all');
+  const [status, setStatus] = useState(urlStatus);
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setStatus(urlStatus);
+    setPage(1);
+  }, [urlStatus]);
+
+  const updateStatusParam = useCallback(
+    (nextStatus) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (nextStatus && nextStatus !== 'all') params.set('status', nextStatus);
+      else params.delete('status');
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
 
   const [viewQuote, setViewQuote] = useState(null);
   const [reviewQuote, setReviewQuote] = useState(null);
@@ -73,7 +96,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
   const meta = data?.meta || { page: 1, totalPage: 0, total: 0 };
 
   const handleSearchChange = useCallback((v) => { setSearch(v); setPage(1); }, []);
-  const handleStatusChange = useCallback((v) => { setStatus(v); setPage(1); }, []);
+  const handleStatusChange = useCallback((v) => { setStatus(v); setPage(1); updateStatusParam(v); }, [updateStatusParam]);
 
   const handleApprove = useCallback(async () => {
     if (!reviewQuote) return;
@@ -115,7 +138,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
     return (
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 space-y-4 animate-pulse">
         <div className="h-9 bg-card rounded-lg border border-border w-full" />
-        <div className="bg-card rounded-[22px] border border-border p-6 space-y-4">
+        <div className="bg-card rounded-xl border border-border p-6 space-y-4">
           <div className="h-4 bg-muted rounded w-24" />
           {[...Array(5)].map((_, i) => <div key={i} className="h-14 bg-muted rounded-lg" />)}
         </div>

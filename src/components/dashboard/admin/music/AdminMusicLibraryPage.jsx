@@ -925,285 +925,158 @@ export default function AdminMusicLibraryPage() {
         </div>
       )}
 
-      {/* Desktop Table */}
+      {/* Modern Audio Track List (Unified Desktop, Tablet & Mobile) */}
       {!isLoading && !isError && tracks.length > 0 && (
         <>
-          <div className="hidden lg:block rounded-2xl border border-border/60 bg-card overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-border/60 bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-foreground-tertiary">
-                    <th className="py-3.5 px-4">Track</th>
-                    <th className="py-3.5 px-4">Preview</th>
-                    <th className="py-3.5 px-4">Category</th>
-                    <th className="py-3.5 px-4">Size / Date</th>
-                    <th className="py-3.5 px-4">Usage</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50 text-xs">
-                  {tracks.map((track) => {
-                    const isEditing = editingId === track._id;
-                    const isConfirmingDelete = confirmDeleteId === track._id;
-                    const isUsed = (track.usageCount || 0) > 0;
-
-                    return (
-                      <tr key={track._id} className="hover:bg-muted/25 transition-colors">
-                        <td className="py-3.5 px-4 max-w-[220px]">
-                          {isEditing ? (
-                            <input
-                              type="text"
-                              value={editTitle}
-                              onChange={(e) => setEditTitle(e.target.value)}
-                              className="w-full h-8 px-2.5 rounded-lg border border-border bg-background text-xs text-foreground"
-                            />
-                          ) : (
-                            <div>
-                              <p className="font-semibold text-foreground truncate">{track.title}</p>
-                              <p className="text-[11px] text-foreground-tertiary truncate">
-                                {track.originalName} &middot; {formatDuration(track.durationSec)}
-                              </p>
-                            </div>
-                          )}
-                        </td>
-
-                        <td className="py-3.5 px-4">
-                          <MusicAudioPreview url={track.url} durationSec={track.durationSec} />
-                        </td>
-
-                        <td className="py-3.5 px-4">
-                          {isEditing ? (
-                            <input
-                              type="text"
-                              value={editCategory}
-                              onChange={(e) => setEditCategory(e.target.value)}
-                              placeholder="Category"
-                              className="w-32 h-8 px-2.5 rounded-lg border border-border bg-background text-xs text-foreground"
-                            />
-                          ) : (
-                            <span className="inline-flex px-2.5 py-0.5 rounded-full bg-muted text-foreground-secondary text-[11px] font-medium">
-                              {track.category || 'Uncategorized'}
-                            </span>
-                          )}
-                        </td>
-
-                        <td className="py-3.5 px-4 whitespace-nowrap text-foreground-secondary">
-                          <div>{formatBytes(track.fileSize)}</div>
-                          <div className="text-[11px] text-foreground-tertiary">{formatDate(track.createdAt)}</div>
-                        </td>
-
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => openUsageDetails(track._id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary hover:bg-primary/20 text-[11px] font-semibold cursor-pointer"
-                            title="View quotes using this track"
-                          >
-                            <Info size={12} />
-                            Used in {track.usageCount || 0} {track.usageCount === 1 ? 'quote' : 'quotes'}
-                          </button>
-                        </td>
-
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span
-                            className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize ${
-                              track.status === 'active'
-                                ? 'bg-emerald-500/15 text-emerald-500'
-                                : 'bg-amber-500/15 text-amber-500'
-                            }`}
-                          >
-                            {track.status}
-                          </span>
-                        </td>
-
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          {isEditing ? (
-                            <div className="inline-flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleSaveEdit(track._id)}
-                                disabled={updateMutation.isPending}
-                                className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 cursor-pointer"
-                                title="Save"
-                              >
-                                <Check size={14} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingId(null)}
-                                className="p-1.5 rounded-lg bg-muted text-foreground-secondary hover:text-foreground cursor-pointer"
-                                title="Cancel"
-                              >
-                                <X size={14} />
-                              </button>
-                            </div>
-                          ) : isConfirmingDelete ? (
-                            <div className="inline-flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => deleteMutation.mutate(track._id)}
-                                disabled={deleteMutation.isPending}
-                                className="px-2.5 py-1 rounded-lg bg-destructive text-destructive-foreground text-[11px] font-semibold cursor-pointer"
-                              >
-                                {deleteMutation.isPending ? 'Deleting...' : 'Confirm'}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="px-2 py-1 rounded-lg border border-border text-[11px] cursor-pointer"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="inline-flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => startEdit(track)}
-                                className="p-1.5 rounded-lg text-foreground-secondary hover:text-foreground hover:bg-muted cursor-pointer"
-                                title="Edit title & category"
-                              >
-                                <Pencil size={14} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  archiveMutation.mutate({
-                                    id: track._id,
-                                    archived: track.status !== 'archived',
-                                  })
-                                }
-                                disabled={archiveMutation.isPending}
-                                className="p-1.5 rounded-lg text-foreground-secondary hover:text-amber-500 hover:bg-amber-500/10 cursor-pointer"
-                                title={track.status === 'archived' ? 'Restore to active' : 'Archive track'}
-                              >
-                                {track.status === 'archived' ? <RotateCcw size={14} /> : <Archive size={14} />}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(track._id)}
-                                disabled={isUsed}
-                                className="p-1.5 rounded-lg text-foreground-secondary hover:text-destructive hover:bg-destructive/10 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
-                                title={
-                                  isUsed
-                                    ? 'In use by quotes — archive instead'
-                                    : 'Delete unused track'
-                                }
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Mobile Cards */}
-          <div className="lg:hidden space-y-3">
+          <div className="rounded-xl border border-border/60 bg-card overflow-hidden divide-y divide-border/50">
             {tracks.map((track) => {
               const isEditing = editingId === track._id;
               const isConfirmingDelete = confirmDeleteId === track._id;
               const isUsed = (track.usageCount || 0) > 0;
 
               return (
-                <div key={track._id} className="rounded-2xl border border-border/60 bg-card p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
+                <div
+                  key={track._id}
+                  className="px-4 sm:px-5 py-3.5 hover:bg-muted/25 transition-colors flex flex-col lg:flex-row lg:items-center gap-3.5 lg:gap-5"
+                >
+                  {/* Left: Track Icon + Title + Metadata */}
+                  <div className="flex items-center gap-3.5 min-w-0 lg:w-[34%] shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/15 text-primary flex items-center justify-center shrink-0">
+                      <Music size={18} />
+                    </div>
+
                     <div className="min-w-0 flex-1">
                       {isEditing ? (
-                        <div className="space-y-2">
+                        <div className="flex flex-col sm:flex-row gap-2">
                           <input
                             type="text"
                             value={editTitle}
                             onChange={(e) => setEditTitle(e.target.value)}
-                            className="w-full h-9 px-3 rounded-lg border border-border bg-background text-sm text-foreground"
+                            placeholder="Track title"
+                            className="flex-1 min-w-0 h-8 px-2.5 rounded-md border border-border bg-background text-xs text-foreground"
                           />
                           <input
                             type="text"
                             value={editCategory}
                             onChange={(e) => setEditCategory(e.target.value)}
                             placeholder="Category"
-                            className="w-full h-9 px-3 rounded-lg border border-border bg-background text-sm text-foreground"
+                            className="sm:w-32 h-8 px-2.5 rounded-md border border-border bg-background text-xs text-foreground"
                           />
                         </div>
                       ) : (
                         <>
-                          <p className="font-semibold text-sm text-foreground truncate">{track.title}</p>
-                          <p className="text-[11px] text-foreground-tertiary truncate">
-                            {track.category || 'Uncategorized'} &middot; {formatBytes(track.fileSize)} &middot; {formatDate(track.createdAt)}
+                          <div className="flex items-center gap-2 min-w-0">
+                            <p className="font-semibold text-sm text-foreground truncate">
+                              {track.title}
+                            </p>
+                            <span className="shrink-0 px-2 py-0.5 rounded-sm bg-muted text-foreground-secondary text-[11px] font-medium">
+                              {track.category || 'Uncategorized'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-foreground-tertiary truncate mt-0.5">
+                            {track.originalName} &middot; {formatBytes(track.fileSize)} &middot; {formatDate(track.createdAt)}
                           </p>
                         </>
                       )}
                     </div>
-                    <span
-                      className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize ${
-                        track.status === 'active'
-                          ? 'bg-emerald-500/15 text-emerald-500'
-                          : 'bg-amber-500/15 text-amber-500'
-                      }`}
-                    >
-                      {track.status}
-                    </span>
                   </div>
 
-                  <MusicAudioPreview url={track.url} durationSec={track.durationSec} />
+                  {/* Middle: Audio Playback Scrubber */}
+                  <div className="flex-1 min-w-0 lg:max-w-md">
+                    <MusicAudioPreview
+                      url={track.url}
+                      durationSec={track.durationSec}
+                      className="w-full"
+                    />
+                  </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-border/50">
-                    <button
-                      type="button"
-                      onClick={() => openUsageDetails(track._id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold cursor-pointer"
-                    >
-                      <Info size={12} />
-                      Used in {track.usageCount || 0} {track.usageCount === 1 ? 'quote' : 'quotes'}
-                    </button>
+                  {/* Right: Usage + Status + Actions */}
+                  <div className="flex items-center justify-between lg:justify-end gap-2.5 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-border/50 shrink-0">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openUsageDetails(track._id)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-primary/10 text-primary hover:bg-primary/20 text-[11px] font-semibold cursor-pointer transition-colors"
+                        title="View quotes using this track"
+                      >
+                        <Info size={12} />
+                        <span>
+                          {track.usageCount || 0} {track.usageCount === 1 ? 'quote' : 'quotes'}
+                        </span>
+                      </button>
+
+                      <span
+                        className={`inline-flex px-2 py-1 rounded-sm text-[11px] font-semibold capitalize ${
+                          track.status === 'active'
+                            ? 'bg-emerald-500/15 text-emerald-500'
+                            : 'bg-amber-500/15 text-amber-500'
+                        }`}
+                      >
+                        {track.status}
+                      </span>
+                    </div>
 
                     {isEditing ? (
-                      <div className="flex items-center gap-2">
-                        <Button size="sm" onClick={() => handleSaveEdit(track._id)} className="h-8 rounded-lg text-xs cursor-pointer">
-                          Save
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => setEditingId(null)} className="h-8 rounded-lg text-xs cursor-pointer">
-                          Cancel
-                        </Button>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveEdit(track._id)}
+                          disabled={updateMutation.isPending}
+                          className="p-1.5 rounded-md bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 cursor-pointer"
+                          title="Save"
+                        >
+                          <Check size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="p-1.5 rounded-md bg-muted text-foreground-secondary hover:text-foreground cursor-pointer"
+                          title="Cancel"
+                        >
+                          <X size={14} />
+                        </button>
                       </div>
                     ) : isConfirmingDelete ? (
-                      <div className="flex items-center gap-2">
-                        <Button
-                          size="sm"
-                          variant="destructive"
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
                           onClick={() => deleteMutation.mutate(track._id)}
                           disabled={deleteMutation.isPending}
-                          className="h-8 rounded-lg text-xs cursor-pointer"
+                          className="px-2.5 py-1 rounded-md bg-destructive text-destructive-foreground text-[11px] font-semibold cursor-pointer"
                         >
-                          Confirm Delete
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => setConfirmDeleteId(null)} className="h-8 rounded-lg text-xs cursor-pointer">
+                          {deleteMutation.isPending ? 'Deleting...' : 'Confirm'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="px-2 py-1 rounded-md border border-border text-[11px] cursor-pointer"
+                        >
                           Cancel
-                        </Button>
+                        </button>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-1">
+                      <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => startEdit(track)}
-                          className="p-2 rounded-lg text-foreground-secondary hover:bg-muted cursor-pointer"
-                          aria-label="Edit"
+                          className="p-1.5 rounded-md text-foreground-secondary hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
+                          title="Edit title & category"
+                          aria-label="Edit track"
                         >
                           <Pencil size={15} />
                         </button>
                         <button
                           type="button"
                           onClick={() =>
-                            archiveMutation.mutate({ id: track._id, archived: track.status !== 'archived' })
+                            archiveMutation.mutate({
+                              id: track._id,
+                              archived: track.status !== 'archived',
+                            })
                           }
-                          className="p-2 rounded-lg text-foreground-secondary hover:text-amber-500 cursor-pointer"
-                          aria-label={track.status === 'archived' ? 'Restore' : 'Archive'}
+                          disabled={archiveMutation.isPending}
+                          className="p-1.5 rounded-md text-foreground-secondary hover:text-amber-500 hover:bg-amber-500/10 cursor-pointer transition-colors"
+                          title={track.status === 'archived' ? 'Restore to active' : 'Archive track'}
+                          aria-label={track.status === 'archived' ? 'Restore track' : 'Archive track'}
                         >
                           {track.status === 'archived' ? <RotateCcw size={15} /> : <Archive size={15} />}
                         </button>
@@ -1211,8 +1084,13 @@ export default function AdminMusicLibraryPage() {
                           type="button"
                           onClick={() => setConfirmDeleteId(track._id)}
                           disabled={isUsed}
-                          className="p-2 rounded-lg text-foreground-secondary hover:text-destructive cursor-pointer disabled:opacity-35"
-                          aria-label="Delete"
+                          className="p-1.5 rounded-md text-foreground-secondary hover:text-destructive hover:bg-destructive/10 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                          title={
+                            isUsed
+                              ? 'In use by quotes — archive instead'
+                              : 'Delete unused track'
+                          }
+                          aria-label="Delete track"
                         >
                           <Trash2 size={15} />
                         </button>

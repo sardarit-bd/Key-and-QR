@@ -252,7 +252,7 @@ export default function AdminHeroPage() {
 
   const handleResetToDefaultImage = () => {
     setHeroImage({
-      url: '/hero/hero-bg.png',
+      url: '/hero/hero-bg.webp',
       publicId: '',
       alt: 'Luxury QR keychain memory charm',
     });
@@ -569,7 +569,7 @@ export default function AdminHeroPage() {
                 <div className="relative w-full sm:w-56 h-36 rounded-xl overflow-hidden border border-border bg-black/5 flex-shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={form.heroImage?.url || '/hero/hero-bg.png'}
+                    src={form.heroImage?.url || '/hero/hero-bg.webp'}
                     alt={form.heroImage?.alt || 'Hero background'}
                     className="w-full h-full object-cover object-center"
                   />
@@ -632,7 +632,7 @@ export default function AdminHeroPage() {
               {/* Background */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={form.heroImage?.url || '/hero/hero-bg.png'}
+                src={form.heroImage?.url || '/hero/hero-bg.webp'}
                 alt=""
                 className="absolute inset-0 w-full h-full object-cover object-[80%_center]"
               />

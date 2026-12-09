@@ -172,7 +172,7 @@ function SignUpPageContent() {
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
       {/* ************* High-Priority Optimized Background Image ************* */}
       <Image
-        src="/login/login-bg.png"
+        src="/login/login-bg.webp"
         alt="Authentication background"
         fill
         priority

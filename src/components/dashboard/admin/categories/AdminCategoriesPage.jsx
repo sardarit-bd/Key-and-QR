@@ -127,10 +127,10 @@ export default function AdminCategoriesPage() {
     return (
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 space-y-4 animate-pulse">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[...Array(4)].map((_, i) => <div key={i} className="bg-card rounded-[22px] border border-border h-20" />)}
+          {[...Array(4)].map((_, i) => <div key={i} className="bg-card rounded-xl border border-border h-20" />)}
         </div>
         <div className="h-9 bg-card rounded-lg border border-border w-full" />
-        <div className="bg-card rounded-[22px] border border-border p-6 space-y-4">
+        <div className="bg-card rounded-xl border border-border p-6 space-y-4">
           <div className="h-4 bg-muted rounded w-24" />
           {[...Array(5)].map((_, i) => <div key={i} className="h-12 bg-muted rounded-lg" />)}
         </div>

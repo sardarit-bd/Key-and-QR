@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Sidebar from "@/components/dashboard/user/layout/Sidebar";
-import MobileTopNavbar from "@/components/dashboard/user/layout/MobileTopNavbar";
+import DashboardTopHeader from "@/components/dashboard/shared/DashboardTopHeader";
 import BottomTabBar from "@/components/dashboard/user/layout/BottomTabBar";
 import { ThemeProvider } from "@/config/dashboard/engine/ThemeProvider";
 import { THEME_IDS } from "@/config/dashboard/themes";
@@ -75,24 +75,25 @@ export default function UserDashboardLayout({ children }) {
         <DashboardSkeleton />
       ) : (
         <div className="min-h-screen flex flex-col lg:flex-row bg-background text-foreground font-sans selection:bg-primary/30">
-          {/* 1. Mobile Top Navbar (sticky at top on mobile/tablet) */}
-          <MobileTopNavbar onMenuClick={() => setIsMobileMenuOpen(true)} />
-
-          {/* 2. Sidebar (Desktop Left + Mobile Right Drawer) */}
+          {/* 1. Sidebar (Desktop Left + Mobile Right Drawer) */}
           <Sidebar
             user={user}
             isMobileOpen={isMobileMenuOpen}
             onMobileClose={handleMobileClose}
           />
 
-          {/* 3. Main Content Container */}
-          <main className="flex-1 w-full lg:ml-72 transition-[margin] duration-300">
+          {/* 2. Main Content Container with Unified Top Header */}
+          <main className="flex-1 w-full min-w-0 lg:ml-72 transition-[margin] duration-300">
+            <DashboardTopHeader
+              role="user"
+              onMenuClick={() => setIsMobileMenuOpen(true)}
+            />
             <div className="pb-28 lg:pb-16">
               {children}
             </div>
           </main>
 
-          {/* 4. Mobile Bottom Tab Bar */}
+          {/* 3. Mobile Bottom Tab Bar */}
           <BottomTabBar />
         </div>
       )}

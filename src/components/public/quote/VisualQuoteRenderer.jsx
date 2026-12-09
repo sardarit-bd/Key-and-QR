@@ -1,9 +1,24 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { renderStaticDesign } from '@/components/dashboard/admin/editor/editorFabric';
 import { ensureEditorFontsLoaded } from '@/components/dashboard/admin/editor/editorFonts';
 import { Play, Pause, Music, Loader2 } from 'lucide-react';
+
+// Cached lazy loader for Fabric.js static canvas renderer.
+// Ensures fabric.js (~291 KB) is NEVER loaded on routes or quotes that do not
+// require live canvas rendering (e.g. pre-rendered images or text-only quotes).
+let renderStaticDesignPromise = null;
+function loadRenderStaticDesign() {
+  if (!renderStaticDesignPromise) {
+    renderStaticDesignPromise = import('@/components/dashboard/admin/editor/editorFabric')
+      .then((mod) => mod.renderStaticDesign)
+      .catch((err) => {
+        renderStaticDesignPromise = null;
+        throw err;
+      });
+  }
+  return renderStaticDesignPromise;
+}
 
 /**
  * Reusable Visual Quote Renderer Component
@@ -177,12 +192,17 @@ export default function VisualQuoteRenderer({
     const canvasEl = document.createElement('canvas');
     wrapper.appendChild(canvasEl);
 
-    renderStaticDesign(canvasEl, design)
+    loadRenderStaticDesign()
+      .then((renderStaticDesign) => {
+        if (!isMounted) return null;
+        return renderStaticDesign(canvasEl, design);
+      })
       .then((instance) => {
         if (!isMounted) {
           instance?.dispose();
           return;
         }
+        if (!instance) return;
         activeCanvasRef.current = instance;
         if (instance?.upperCanvasEl) instance.upperCanvasEl.style.touchAction = 'pan-y';
         if (instance?.lowerCanvasEl) instance.lowerCanvasEl.style.touchAction = 'pan-y';

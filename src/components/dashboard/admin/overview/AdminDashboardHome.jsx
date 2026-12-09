@@ -1,14 +1,24 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import AdminWelcomeHeader from './AdminWelcomeHeader';
 import AdminStatsGrid from './AdminStatsGrid';
-import AdminCharts from './AdminCharts';
 import AdminActionRequired from './AdminActionRequired';
 import AdminRecentOrders from './AdminRecentOrders';
 import AdminRecentUsers from './AdminRecentUsers';
 import AdminRecentActivity from './AdminRecentActivity';
 import AdminQuickActions from './AdminQuickActions';
 import AdminSystemStatus from './AdminSystemStatus';
+
+const AdminCharts = dynamic(() => import('./AdminCharts'), {
+  ssr: false,
+  loading: () => (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 md:gap-6">
+      <div className="h-[340px] rounded-2xl bg-muted/50 border border-border animate-pulse" />
+      <div className="h-[340px] rounded-2xl bg-muted/50 border border-border animate-pulse" />
+    </div>
+  ),
+});
 
 export default function AdminDashboardHome({ data, selectedRange, onRangeChange }) {
   const {

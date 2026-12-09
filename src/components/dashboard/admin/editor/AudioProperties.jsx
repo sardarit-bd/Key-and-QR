@@ -1,12 +1,14 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import useEditorStore from './editorStore';
 import adminMusicService from '@/services/dashboard-service/admin-music.service';
 import { stopAllAudio } from '@/lib/audioCoordinator';
-import MusicLibraryPickerModal from './MusicLibraryPickerModal';
 import toast from 'react-hot-toast';
 import { Music, Upload, Play, Pause, Loader2, Volume2, Library, Trash2 } from 'lucide-react';
+
+const MusicLibraryPickerModal = dynamic(() => import('./MusicLibraryPickerModal'), { ssr: false });
 
 function FieldLabel({ children }) {
   return (
@@ -312,13 +314,15 @@ export default function AudioProperties({ selectedEl }) {
         )}
       </div>
 
-      <MusicLibraryPickerModal
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        selectedMusicAssetId={musicAssetId}
-        designLabel={designLabel}
-        onSelect={handleSelectFromLibrary}
-      />
+      {pickerOpen && (
+        <MusicLibraryPickerModal
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          selectedMusicAssetId={musicAssetId}
+          designLabel={designLabel}
+          onSelect={handleSelectFromLibrary}
+        />
+      )}
 
       {/* Title */}
       <div>

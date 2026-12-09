@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
-import { ChevronDown } from 'lucide-react';
+import { useState, useEffect, useRef, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { ChevronDown } from "@/components/icons/dashboardIcons";
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { prefetchAdminRouteData } from '@/utils/adminPrefetch';
@@ -19,11 +19,12 @@ import { prefetchAdminRouteData } from '@/utils/adminPrefetch';
  *   its route is open. The parent never shows the active background just
  *   because a child is open (it only stays expanded).
  */
-export default function SidebarNavGroup({
+function SidebarNavGroupInner({
   item,
   pathname,
   isCollapsed,
 }) {
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const contentRef = useRef(null);
@@ -39,24 +40,37 @@ export default function SidebarNavGroup({
    * two submenu items can never be highlighted simultaneously.
    */
   const isChildActive = (child) => {
-    if (!pathname) return false;
-    return pathname === child.href;
+    if (!pathname || !child?.href) return false;
+    const [childPath, childQuery] = child.href.split('?');
+    if (pathname !== childPath) return false;
+
+    if (childQuery) {
+      const expected = new URLSearchParams(childQuery);
+      for (const [key, val] of expected.entries()) {
+        if (searchParams.get(key) !== val) return false;
+      }
+      return true;
+    }
+
+    // Base route (no query string): active only when no sibling query-shortcut matches
+    const hasMatchingQuerySibling = item.children?.some((sibling) => {
+      if (!sibling?.href || !sibling.href.includes('?')) return false;
+      const [sibPath, sibQuery] = sibling.href.split('?');
+      if (sibPath !== pathname) return false;
+      const expected = new URLSearchParams(sibQuery);
+      for (const [key, val] of expected.entries()) {
+        if (searchParams.get(key) !== val) return false;
+      }
+      return true;
+    });
+
+    return !hasMatchingQuerySibling;
   };
 
-  /**
-   * Boundary-aware matching for AUTO-EXPAND only.
-   *
-   * The parent expands when the current route lives under this module:
-   *  - the module's own page (`pathname === href`)
-   *  - OR a deeper route under it (`pathname.startsWith(href + "/")`)
-   *
-   * This never affects the active highlight — it only decides whether the
-   * submenu stays open (e.g. a quote detail page keeps "Quotes" open even
-   * though no sidebar child is highlighted).
-   */
   const isRouteWithinModule = (href) => {
     if (!href || !pathname) return false;
-    return pathname === href || pathname.startsWith(`${href}/`);
+    const basePath = href.split('?')[0];
+    return pathname === basePath || pathname.startsWith(`${basePath}/`);
   };
 
   const isAnyChildActive = item.children?.some(
@@ -109,7 +123,7 @@ export default function SidebarNavGroup({
         >
           <Icon
             size={20}
-            strokeWidth={1.5}
+            active={isParentActive || isAnyChildActive}
             className={isParentActive ? 'text-sidebar-primary' : 'text-sidebar-foreground group-hover:text-sidebar-primary'}
           />
         </button>
@@ -143,7 +157,7 @@ export default function SidebarNavGroup({
       >
         <Icon
           size={20}
-          strokeWidth={1.5}
+          active={isParentActive || isAnyChildActive}
           className={`flex-shrink-0 transition-colors ${
             isParentActive ? 'text-sidebar-primary' : 'text-sidebar-foreground group-hover:text-sidebar-primary'
           }`}
@@ -170,6 +184,7 @@ export default function SidebarNavGroup({
         <div ref={contentRef} className="flex flex-col gap-0.5 pl-10 pr-4 pb-1">
           {item.children?.map((child) => {
             const isChildActiveFlag = isChildActive(child);
+            const ChildIcon = child.icon;
             return (
               <Link
                 key={child.id}
@@ -177,7 +192,7 @@ export default function SidebarNavGroup({
                 onMouseEnter={() => prefetchAdminRouteData(queryClient, child.href)}
                 onFocus={() => prefetchAdminRouteData(queryClient, child.href)}
                 className={`
-                  flex items-center gap-3 px-3 py-2 mt-2 rounded-lg text-sm
+                  group flex items-center gap-3 px-3 py-2 mt-2 rounded-lg text-sm
                   transition-all duration-200
                   ${isChildActiveFlag
                     ? 'bg-sidebar-accent/70 text-sidebar-primary font-medium'
@@ -186,9 +201,21 @@ export default function SidebarNavGroup({
                 `}
                 aria-current={isChildActiveFlag ? 'page' : undefined}
               >
-                <span className={`w-1 h-1 rounded-full flex-shrink-0 ${
-                  isChildActiveFlag ? 'bg-sidebar-primary' : 'bg-sidebar-foreground/30'
-                }`} />
+                {ChildIcon ? (
+                  <ChildIcon
+                    size={16}
+                    active={isChildActiveFlag}
+                    className={`flex-shrink-0 transition-colors ${
+                      isChildActiveFlag
+                        ? 'text-sidebar-primary'
+                        : 'text-sidebar-foreground/60 group-hover:text-sidebar-primary'
+                    }`}
+                  />
+                ) : (
+                  <span className={`w-1 h-1 rounded-full flex-shrink-0 ${
+                    isChildActiveFlag ? 'bg-sidebar-primary' : 'bg-sidebar-foreground/30'
+                  }`} />
+                )}
                 <span className="truncate">{child.title}</span>
               </Link>
             );
@@ -196,5 +223,13 @@ export default function SidebarNavGroup({
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SidebarNavGroup(props) {
+  return (
+    <Suspense fallback={null}>
+      <SidebarNavGroupInner {...props} />
+    </Suspense>
   );
 }

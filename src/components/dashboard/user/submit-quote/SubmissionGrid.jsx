@@ -22,7 +22,7 @@ export default function SubmissionGrid({
         {[...Array(6)].map((_, i) => (
           <div
             key={i}
-            className="h-64 overflow-hidden rounded-[22px] border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80"
+            className="h-64 overflow-hidden rounded-xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80"
           />
         ))}
       </div>

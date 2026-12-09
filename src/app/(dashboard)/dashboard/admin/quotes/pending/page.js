@@ -1,7 +1,12 @@
 'use client';
 
+import { Suspense } from 'react';
 import AdminPendingQuotesPage from '@/components/dashboard/admin/quotes/AdminPendingQuotesPage';
 
 export default function PendingQuotesRoute() {
-  return <AdminPendingQuotesPage />;
+  return (
+    <Suspense fallback={null}>
+      <AdminPendingQuotesPage defaultStatus="pending" />
+    </Suspense>
+  );
 }

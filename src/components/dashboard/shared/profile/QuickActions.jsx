@@ -52,7 +52,7 @@ export default function QuickActions({ actions = DEFAULT_ACTIONS }) {
         <Link
           key={action.id}
           href={action.href}
-          className={`group flex items-center justify-between gap-3 rounded-[18px] border p-4 transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.99] ${TONES[action.tone] || TONES.default}`}
+          className={`group flex items-center justify-between gap-3 rounded-lg border p-4 transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.99] ${TONES[action.tone] || TONES.default}`}
           style={{ animationDelay: `${i * 40}ms` }}
         >
           <div className="min-w-0">

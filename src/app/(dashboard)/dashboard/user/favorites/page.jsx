@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFavorites, useRemoveFavoriteMutation, useFavoriteStats } from '@/hooks/favorite-service/useFavorites';
@@ -8,11 +9,12 @@ import FavoritesHeader from '@/components/dashboard/user/favorites/FavoritesHead
 import FavoritesStats from '@/components/dashboard/user/favorites/FavoritesStats';
 import FavoritesFilters from '@/components/dashboard/user/favorites/FavoritesFilters';
 import FavoriteCard from '@/components/dashboard/user/favorites/FavoriteCard';
-import FavoriteDetailModal from '@/components/dashboard/user/favorites/FavoriteDetailModal';
 import { FavoritesEmptyState, FavoritesFilteredEmpty } from '@/components/dashboard/user/favorites/FavoritesEmptyStates';
 import { useQuoteCategories } from '@/hooks/category/useQuoteCategories';
 import useShareQuote from '@/hooks/useShareQuote';
-import ShareQuoteModal from '@/components/public/quote/ShareQuoteModal';
+
+const FavoriteDetailModal = dynamic(() => import('@/components/dashboard/user/favorites/FavoriteDetailModal'), { ssr: false });
+const ShareQuoteModal = dynamic(() => import('@/components/public/quote/ShareQuoteModal'), { ssr: false });
 
 const FAVORITES_PER_PAGE = 12;
 
@@ -169,14 +171,18 @@ export default function FavoritesPage() {
         </div>
       </div>
 
-      <FavoriteDetailModal favorite={detailItem} onClose={() => setDetailItem(null)} onRemove={handleRemove} onShare={shareQuote} />
+      {detailItem && (
+        <FavoriteDetailModal favorite={detailItem} onClose={() => setDetailItem(null)} onRemove={handleRemove} onShare={shareQuote} />
+      )}
 
       {/* Unified Share Quote Modal */}
-      <ShareQuoteModal
-        isOpen={isShareOpen}
-        onClose={closeShare}
-        quoteData={shareData}
-      />
+      {isShareOpen && (
+        <ShareQuoteModal
+          isOpen={isShareOpen}
+          onClose={closeShare}
+          quoteData={shareData}
+        />
+      )}
     </motion.div>
   );
 }

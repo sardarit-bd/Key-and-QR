@@ -37,7 +37,7 @@ export default function HeroSection({
     const primaryHref = hero?.primaryCta?.href || ctaLink || "/shop";
     const secondaryLabel = hero?.secondaryCta?.label ?? "How It Works";
     const secondaryHref = hero?.secondaryCta?.href || secondaryCtaLink || "/how-it-works";
-    const heroImageUrl = hero?.heroImage?.url || "/hero/hero-bg.png";
+    const heroImageUrl = hero?.heroImage?.url || "/hero/hero-bg.webp";
     const heroImageAlt = hero?.heroImage?.alt || "Luxury QR keychain memory charm - Elegant shell design with pearl finish";
 
     const features = (Array.isArray(hero?.features) && hero.features.length > 0

@@ -8,19 +8,19 @@ import { ArrowRight } from "lucide-react";
 const steps = [
  {
  id: "1",
- image: "/how-it-works/shell.png",
+ image: "/how-it-works/shell.webp",
  title: "Choose Your Shell",
  description: "Pick the shell that feels most like you.",
  },
  {
  id: "2",
- image: "/how-it-works/message2.png",
+ image: "/how-it-works/message2.webp",
  title: "Make It Meaningful",
  description: "Add a personal message or enjoy daily inspiration.",
  },
  {
  id: "3",
- image: "/how-it-works/scan.png",
+ image: "/how-it-works/scan.webp",
  title: "Scan & Discover",
  description:
  "Reveal inspiration, save favorites, and reflect anytime you need it.",
