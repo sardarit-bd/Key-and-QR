@@ -8,7 +8,7 @@ export default function SubmitQuoteSkeleton() {
   return (
     <div className="space-y-6 animate-pulse" aria-hidden="true">
       {/* Textarea card skeleton */}
-      <div className="relative overflow-hidden rounded-[22px] border border-white/6 bg-card/60 p-5 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.4)] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55">
+      <div className="relative overflow-hidden rounded-xl border border-white/6 bg-card/60 p-5 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.4)] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="h-7 w-7 rounded-full bg-accent/15 border border-accent/20" />
@@ -26,7 +26,7 @@ export default function SubmitQuoteSkeleton() {
       </div>
 
       {/* Author input skeleton */}
-      <div className="h-14 rounded-[18px] border border-white/6 bg-card/60 px-4 flex items-center gap-3 light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55">
+      <div className="h-14 rounded-lg border border-white/6 bg-card/60 px-4 flex items-center gap-3 light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55">
         <div className="h-4 w-4 rounded-full bg-white/10 light:bg-black/10 shrink-0" />
         <div className="h-3.5 w-48 rounded-full bg-white/5 light:bg-black/5" />
       </div>

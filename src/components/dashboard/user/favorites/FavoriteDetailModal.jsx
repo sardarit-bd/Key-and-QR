@@ -145,7 +145,7 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
           /* CONDITION 1: FULL-COVER ARTWORK LAYOUT (VISUAL / IMAGE)    */
           /* ========================================================= */
           <motion.div
-            className="my-auto relative w-full max-w-3xl rounded-[24px] overflow-hidden border border-white/15 bg-black/95 shadow-2xl flex flex-col items-center justify-center shrink-0"
+            className="my-auto relative w-full max-w-3xl rounded-xl overflow-hidden border border-white/15 bg-black/95 shadow-2xl flex flex-col items-center justify-center shrink-0"
             initial={{ scale: 0.92, opacity: 0, y: 16 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0 }}
@@ -245,7 +245,7 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
           /* CONDITION 2: CLEAN TYPOGRAPHY LAYOUT (TEXT-ONLY QUOTE)     */
           /* ========================================================= */
           <motion.div
-            className="my-auto relative max-w-xl w-full flex flex-col overflow-hidden rounded-[24px] border border-accent/20 bg-card shadow-2xl p-6 sm:p-10 text-center light:border-[#E8DFCE]/80 shrink-0"
+            className="my-auto relative max-w-xl w-full flex flex-col overflow-hidden rounded-xl border border-accent/20 bg-card shadow-2xl p-6 sm:p-10 text-center light:border-[#E8DFCE]/80 shrink-0"
             initial={{ scale: 0.9, opacity: 0, y: 16 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0 }}

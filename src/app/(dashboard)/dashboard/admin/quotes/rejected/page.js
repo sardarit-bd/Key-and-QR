@@ -1,7 +1,5 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import AdminPendingQuotesPage from '@/components/dashboard/admin/quotes/AdminPendingQuotesPage';
-
-export default function RejectedQuotesRoute() {
-  return <AdminPendingQuotesPage defaultStatus="rejected" title="Rejected Quotes" description="User-submitted quotes that were not approved." />;
+export default function RejectedQuotesRedirect() {
+  redirect('/dashboard/admin/quotes/pending?status=rejected');
 }

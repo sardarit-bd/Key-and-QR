@@ -1,7 +1,5 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import AdminUsersPage from '@/components/dashboard/admin/users/AdminUsersPage';
-
-export default function ModeratorsRoute() {
-  return <AdminUsersPage title="Moderators" description="View all moderator users." defaultRole="moderator" />;
+export default function ModeratorUsersRoleRedirect() {
+  redirect('/dashboard/admin/users?role=moderator');
 }

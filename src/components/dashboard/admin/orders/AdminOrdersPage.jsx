@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useDebounce } from '@/hooks/search-with-debounce/useDebounce';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
@@ -34,12 +35,38 @@ export default function AdminOrdersPage({
   defaultTagAssignment = 'all',
   defaultFulfillment = 'all',
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const urlFulfillment = searchParams.get('fulfillment') || defaultFulfillment;
+  const urlTagAssignment = searchParams.get('tagAssignment') || defaultTagAssignment;
+
   const [search, setSearch] = useState('');
-  const [fulfillmentStatus, setFulfillmentStatus] = useState(defaultFulfillment);
-  const [tagAssignmentStatus, setTagAssignmentStatus] = useState(defaultTagAssignment);
+  const [fulfillmentStatus, setFulfillmentStatus] = useState(urlFulfillment);
+  const [tagAssignmentStatus, setTagAssignmentStatus] = useState(urlTagAssignment);
   const [paymentStatus, setPaymentStatus] = useState('all');
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setFulfillmentStatus(urlFulfillment);
+    setTagAssignmentStatus(urlTagAssignment);
+    setPage(1);
+  }, [urlFulfillment, urlTagAssignment]);
+
+  const updateUrlParams = useCallback(
+    (nextFulfillment, nextTagAssignment) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (nextFulfillment && nextFulfillment !== 'all') params.set('fulfillment', nextFulfillment);
+      else params.delete('fulfillment');
+      if (nextTagAssignment && nextTagAssignment !== 'all') params.set('tagAssignment', nextTagAssignment);
+      else params.delete('tagAssignment');
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
 
   const [viewOrder, setViewOrder] = useState(null);
   const [statusOrder, setStatusOrder] = useState(null);
@@ -71,8 +98,8 @@ export default function AdminOrdersPage({
   const isProcessing = updateFulfillmentStatus.isPending || cancelOrder.isPending || deleteOrder.isPending;
 
   const handleSearchChange = useCallback((v) => { setSearch(v); setPage(1); }, []);
-  const handleFulfillmentChange = useCallback((v) => { setFulfillmentStatus(v); setPage(1); }, []);
-  const handleTagAssignmentChange = useCallback((v) => { setTagAssignmentStatus(v); setPage(1); }, []);
+  const handleFulfillmentChange = useCallback((v) => { setFulfillmentStatus(v); setPage(1); updateUrlParams(v, tagAssignmentStatus); }, [tagAssignmentStatus, updateUrlParams]);
+  const handleTagAssignmentChange = useCallback((v) => { setTagAssignmentStatus(v); setPage(1); updateUrlParams(fulfillmentStatus, v); }, [fulfillmentStatus, updateUrlParams]);
   const handlePaymentChange = useCallback((v) => { setPaymentStatus(v); setPage(1); }, []);
   const handleSortChange = useCallback((v) => { setSort(v); setPage(1); }, []);
 
@@ -161,10 +188,10 @@ export default function AdminOrdersPage({
     return (
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 space-y-4 sm:space-y-5 md:space-y-6 animate-pulse">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-3">
-          {[...Array(9)].map((_, i) => <div key={i} className="bg-card rounded-[22px] border border-border h-20" />)}
+          {[...Array(9)].map((_, i) => <div key={i} className="bg-card rounded-xl border border-border h-20" />)}
         </div>
         <div className="h-9 bg-card rounded-lg border border-border w-full" />
-        <div className="bg-card rounded-[22px] border border-border p-6 space-y-4">
+        <div className="bg-card rounded-xl border border-border p-6 space-y-4">
           <div className="h-4 bg-muted rounded w-24" />
           {[...Array(5)].map((_, i) => <div key={i} className="h-12 bg-muted rounded-lg" />)}
         </div>

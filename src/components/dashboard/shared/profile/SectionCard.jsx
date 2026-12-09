@@ -21,7 +21,7 @@ export default function SectionCard({
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut', delay }}
-      className={`relative overflow-hidden rounded-[22px] border border-white/6 bg-card p-5 sm:p-6 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55 light:shadow-[0_20px_50px_-20px_rgba(100,72,24,0.28),0_10px_30px_-18px_rgba(100,72,24,0.16)] ${className}`}
+      className={`relative overflow-hidden rounded-xl border border-white/6 bg-card p-5 sm:p-6 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55 light:shadow-[0_20px_50px_-20px_rgba(100,72,24,0.28),0_10px_30px_-18px_rgba(100,72,24,0.16)] ${className}`}
     >
       {/* Ambient glows */}
       <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-accent/[0.05] blur-3xl" />

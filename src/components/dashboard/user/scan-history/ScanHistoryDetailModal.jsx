@@ -165,7 +165,7 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="relative w-full max-w-lg overflow-hidden rounded-[22px] border border-white/6 bg-card shadow-[0_32px_80px_-24px_rgb(0_0_0/0.6)] max-h-[90vh] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/95 light:shadow-[0_32px_80px_-28px_rgba(100,72,24,0.4)]"
+          className="relative w-full max-w-lg overflow-hidden rounded-xl border border-white/6 bg-card shadow-[0_32px_80px_-24px_rgb(0_0_0/0.6)] max-h-[90vh] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/95 light:shadow-[0_32px_80px_-28px_rgba(100,72,24,0.4)]"
           onClick={(e) => e.stopPropagation()}
           tabIndex={-1}
           role="dialog"
