@@ -495,7 +495,8 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
   const isAlreadyOwned = Boolean(quoteData?.isAlreadyOwned ?? data?.isAlreadyOwned);
   const isGift = Boolean(data?.isGift || data?.gift || data?.giftOrderId || data?.giftStatus || data?.gift?.giftStatus || giftDedication);
-  const isGiftClaimable = !isAlreadyOwned && (data?.isClaimable || data?.gift?.isClaimable) && !isClaimed;
+  const isGiftBuyer = Boolean(data?.gift?.isBuyer);
+  const isGiftClaimable = !isAlreadyOwned && !isGiftBuyer && (data?.isClaimable || data?.gift?.isClaimable) && !isClaimed;
   const giftOrderId = data?.giftOrderId || data?.gift?.orderId || giftDedication?.orderId;
 
   const handleClaimGift = async () => {
@@ -622,7 +623,8 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
     }
 
     const target = type === "register" ? "/signup" : "/login";
-    router.push(`${target}?redirect=${encodeURIComponent(`/t/${tagCode || ""}`)}`);
+    const tagParam = tagCode ? `&tagCode=${encodeURIComponent(tagCode)}` : "";
+    router.push(`${target}?redirect=${encodeURIComponent(`/t/${tagCode || ""}`)}${tagParam}`);
   };
 
   const handleFavoriteClick = async () => {
@@ -1060,13 +1062,33 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
             </div>
           )}
 
+          {/* Buyer Viewing Own Unclaimed Gift Tag Notice */}
+          {isGift && isGiftBuyer && !isAlreadyOwned && !isClaimed && data?.gift?.giftStatus !== "claimed" && (
+            <div className="w-full mb-2.5 rounded-xl border border-amber-400/30 bg-neutral-950/75 backdrop-blur-xl px-3.5 py-2 shadow-xl flex items-center justify-center gap-2 animate-in fade-in duration-300">
+              <Gift className="h-4 w-4 text-amber-300 shrink-0" />
+              <p className="text-xs font-medium text-amber-100">
+                Gift Tag · Awaiting recipient claim
+              </p>
+            </div>
+          )}
+
           {/* Gift Claimed Status */}
           {isGift && !isAlreadyOwned && (isClaimed || data?.gift?.giftStatus === "claimed") && !isGiftClaimable && (
-            <div className="w-full mb-2.5 rounded-xl border border-emerald-400/30 bg-emerald-950/80 backdrop-blur-xl px-3.5 py-1.5 shadow-xl flex items-center justify-center gap-2 animate-in fade-in duration-300">
-              <Check className="h-4 w-4 text-emerald-400 shrink-0" />
-              <p className="text-xs font-medium text-emerald-200">
-                {isClaimed ? "This MyInspireTag is registered to your account!" : "Gift Claimed · MyInspireTag"}
-              </p>
+            <div className="w-full mb-2.5 rounded-xl border border-emerald-400/30 bg-emerald-950/80 backdrop-blur-xl px-3.5 py-1.5 shadow-xl flex items-center justify-between gap-2 animate-in fade-in duration-300">
+              <div className="flex items-center gap-2 min-w-0">
+                <Check className="h-4 w-4 text-emerald-400 shrink-0" />
+                <p className="text-xs font-medium text-emerald-200 truncate">
+                  {isClaimed ? "This MyInspireTag is registered to your account!" : "Gift Claimed · MyInspireTag"}
+                </p>
+              </div>
+              {isClaimed && (
+                <button
+                  onClick={() => router.push("/dashboard/user")}
+                  className="shrink-0 rounded-lg bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-400/40 text-emerald-100 px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
+                >
+                  Dashboard →
+                </button>
+              )}
             </div>
           )}
 

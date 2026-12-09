@@ -3,7 +3,7 @@
 import { Suspense } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Sparkles, BookOpen, User, LayoutDashboard, Users, ShoppingBag, Settings } from 'lucide-react';
+import { Home, Sparkles, BookOpen, User, LayoutDashboard, Users, ShoppingBag, Settings } from "@/components/icons/dashboardIcons";
 import { useAuthStore } from '@/store/authStore';
 
 const USER_TABS = [
@@ -75,7 +75,7 @@ function TabBarInner() {
                 : 'text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200'
             }`}
           >
-            <Icon size={20} strokeWidth={active ? 2.5 : 2} stroke="currentColor" className="shrink-0" />
+            <Icon size={20} active={active} className="shrink-0" />
             <span className={`text-[11px] mt-1 tracking-tight ${active ? 'font-bold' : 'font-medium'}`}>
               {tab.label}
             </span>

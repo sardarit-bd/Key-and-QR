@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from "@/components/icons/dashboardIcons";
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { prefetchAdminRouteData } from '@/utils/adminPrefetch';
@@ -109,7 +109,7 @@ export default function SidebarNavGroup({
         >
           <Icon
             size={20}
-            strokeWidth={1.5}
+            active={isParentActive || isAnyChildActive}
             className={isParentActive ? 'text-sidebar-primary' : 'text-sidebar-foreground group-hover:text-sidebar-primary'}
           />
         </button>
@@ -143,7 +143,7 @@ export default function SidebarNavGroup({
       >
         <Icon
           size={20}
-          strokeWidth={1.5}
+          active={isParentActive || isAnyChildActive}
           className={`flex-shrink-0 transition-colors ${
             isParentActive ? 'text-sidebar-primary' : 'text-sidebar-foreground group-hover:text-sidebar-primary'
           }`}
@@ -170,6 +170,7 @@ export default function SidebarNavGroup({
         <div ref={contentRef} className="flex flex-col gap-0.5 pl-10 pr-4 pb-1">
           {item.children?.map((child) => {
             const isChildActiveFlag = isChildActive(child);
+            const ChildIcon = child.icon;
             return (
               <Link
                 key={child.id}
@@ -186,9 +187,19 @@ export default function SidebarNavGroup({
                 `}
                 aria-current={isChildActiveFlag ? 'page' : undefined}
               >
-                <span className={`w-1 h-1 rounded-full flex-shrink-0 ${
-                  isChildActiveFlag ? 'bg-sidebar-primary' : 'bg-sidebar-foreground/30'
-                }`} />
+                {ChildIcon ? (
+                  <ChildIcon
+                    size={16}
+                    active={isChildActiveFlag}
+                    className={`flex-shrink-0 transition-colors ${
+                      isChildActiveFlag ? 'text-sidebar-primary' : 'text-sidebar-foreground/60'
+                    }`}
+                  />
+                ) : (
+                  <span className={`w-1 h-1 rounded-full flex-shrink-0 ${
+                    isChildActiveFlag ? 'bg-sidebar-primary' : 'bg-sidebar-foreground/30'
+                  }`} />
+                )}
                 <span className="truncate">{child.title}</span>
               </Link>
             );

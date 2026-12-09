@@ -23,7 +23,13 @@ import {
   ImageIcon,
   Megaphone,
   Music,
-} from "lucide-react";
+  Widget,
+  Clock,
+  CheckCircle,
+  XCircle,
+  Link2,
+  FileText,
+} from "@/components/icons/dashboardIcons";
 
 /**
  * Subscription Plans
@@ -82,7 +88,7 @@ export const SIDEBAR_CONFIG = {
     {
       id: "scan-history",
       title: "Latest Quotes",
-      icon: QrCode,
+      icon: Quote,
       href: "/dashboard/user/scan-history",
       visibility: MENU_VISIBILITY.ALL,
     },
@@ -187,7 +193,7 @@ export const SIDEBAR_CONFIG = {
     {
       id: "admin-products",
       title: "Products",
-      icon: Package,
+      icon: ShoppingBag,
       visibility: MENU_VISIBILITY.ADMIN,
       children: [
         {
@@ -207,24 +213,27 @@ export const SIDEBAR_CONFIG = {
     {
       id: "admin-orders",
       title: "Orders",
-      icon: ShoppingBag,
+      icon: Package,
       visibility: MENU_VISIBILITY.ADMIN,
       children: [
         {
           id: "admin-orders-all",
           title: "All Orders",
+          icon: Package,
           href: "/dashboard/admin/orders",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-orders-pending-qr",
           title: "Pending Orders",
+          icon: Clock,
           href: "/dashboard/admin/orders/pending-qr",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-orders-completed",
           title: "Completed Orders",
+          icon: CheckCircle,
           href: "/dashboard/admin/orders/completed",
           visibility: MENU_VISIBILITY.ADMIN,
         },
@@ -233,24 +242,27 @@ export const SIDEBAR_CONFIG = {
     {
       id: "admin-tags",
       title: "QR Tags",
-      icon: Tag,
+      icon: QrCode,
       visibility: MENU_VISIBILITY.ADMIN,
       children: [
         {
           id: "admin-tags-all",
           title: "All Tags",
+          icon: Tag,
           href: "/dashboard/admin/tags",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-tags-assign",
           title: "QR Tag Assign",
+          icon: Link2,
           href: "/dashboard/admin/assignment",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-tags-assigned",
           title: "QR Tag Assigned",
+          icon: CheckCircle,
           href: "/dashboard/admin/tags/assigned",
           visibility: MENU_VISIBILITY.ADMIN,
         },
@@ -265,30 +277,35 @@ export const SIDEBAR_CONFIG = {
         {
           id: "admin-quotes-all",
           title: "All Quotes",
+          icon: FileText,
           href: "/dashboard/admin/quotes",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-visual-quotes",
           title: "Create Quotes",
+          icon: PenLine,
           href: "/dashboard/admin/quotes/create-visual",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-quotes-pending",
           title: "Pending Quotes",
+          icon: Clock,
           href: "/dashboard/admin/quotes/pending",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-quotes-approved",
           title: "Approved Quotes",
+          icon: CheckCircle,
           href: "/dashboard/admin/quotes/approved",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-quotes-rejected",
           title: "Rejected Quotes",
+          icon: XCircle,
           href: "/dashboard/admin/quotes/rejected",
           visibility: MENU_VISIBILITY.ADMIN,
         },
@@ -311,7 +328,7 @@ export const SIDEBAR_CONFIG = {
     {
       id: "admin-categories",
       title: "Categories",
-      icon: Layers,
+      icon: Widget,
       href: "/dashboard/admin/categories",
       visibility: MENU_VISIBILITY.ADMIN,
     },

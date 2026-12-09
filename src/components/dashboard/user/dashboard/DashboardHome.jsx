@@ -4,7 +4,7 @@ import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Tag, ShoppingBag, ArrowRight, Sparkles, Info } from 'lucide-react';
+import { Tag, ShoppingBag, ArrowRight, Sparkles, Info, Gift, CheckCircle2, ExternalLink } from "lucide-react";
 import GreetingSection from './GreetingSection';
 import WelcomeCard from './WelcomeCard';
 import LatestInspirationCard from './LatestInspirationCard';
@@ -37,6 +37,7 @@ export default function DashboardHome({
   streak,
   statistics,
   categories,
+  ownedTags = [],
   user,
   subscription,
   dailyUsage,
@@ -388,8 +389,89 @@ export default function DashboardHome({
         />
       )}
 
-      {/* No Physical Tag Assigned Onboarding Banner */}
-      {!statistics?.hasAssignedTags && (
+      {/* Physical Tag Ownership Summary OR Empty Onboarding Banner */}
+      {statistics?.hasAssignedTags || (Array.isArray(ownedTags) && ownedTags.length > 0) ? (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="w-full bg-white dark:bg-[#0c121e]/80 border border-neutral-100 dark:border-neutral-800/80 shadow-sm rounded-2xl sm:rounded-3xl p-4 sm:p-6 transition-colors space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <Tag className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100 leading-snug">
+                    {(statistics?.assignedTagsCount || ownedTags.length) === 1
+                      ? "Your MyInspireTag"
+                      : "Your MyInspireTags"}
+                  </h3>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wide uppercase px-2.5 py-0.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
+                    <CheckCircle2 className="w-3 h-3" />
+                    {statistics?.assignedTagsCount || ownedTags.length} Active
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-0.5">
+                  Tap or scan any of your connected physical tags to reveal daily inspiration.
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/dashboard/user/my-qr"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 px-4 py-2 text-xs sm:text-[13px] font-semibold text-neutral-800 dark:text-neutral-200 transition-colors shrink-0 w-full sm:w-auto"
+            >
+              <span>Manage Tags</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {Array.isArray(ownedTags) && ownedTags.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+              {ownedTags.slice(0, 6).map((tag) => (
+                <Link
+                  key={tag.id || tag.tagCode}
+                  href={`/t/${encodeURIComponent(tag.tagCode)}`}
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-neutral-150 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 hover:border-amber-300/70 dark:hover:border-amber-700/60 px-3.5 py-2.5 transition-all"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-xs sm:text-[13px] font-semibold text-neutral-900 dark:text-neutral-100 truncate">
+                        {tag.tagCode}
+                      </span>
+                      {tag.isClaimedGift && (
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 shrink-0">
+                          <Gift className="w-2.5 h-2.5" />
+                          Gift
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 capitalize">
+                      {tag.status || "active"}
+                      {tag.defaultCategory ? ` · ${tag.defaultCategory}` : ""}
+                    </p>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 text-neutral-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 shrink-0 transition-colors" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {ownedTags.length > 6 && (
+            <div className="pt-1 text-right">
+              <Link
+                href="/dashboard/user/my-qr"
+                className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline"
+              >
+                View all {ownedTags.length} connected tags →
+              </Link>
+            </div>
+          )}
+        </motion.div>
+      ) : (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -415,6 +497,15 @@ export default function DashboardHome({
                   <p className="hidden sm:block text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed mt-1 max-w-2xl">
                     You can browse quotes and save favorites right here! To experience daily tap-to-reveal on a physical NFC/QR medallion, order your MyInspireTag.
                   </p>
+                  {statistics?.pendingGiftOrdersCount > 0 && (
+                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1.5 flex items-center gap-1.5">
+                      <Gift className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        You have {statistics.pendingGiftOrdersCount} gift{" "}
+                        {statistics.pendingGiftOrdersCount === 1 ? "order" : "orders"} awaiting recipient claim. Gift tags appear in the recipient&apos;s account once claimed.
+                      </span>
+                    </p>
+                  )}
                 </div>
               </div>
               <span className="sm:hidden shrink-0 text-[10.5px] font-semibold tracking-wide uppercase px-2.5 py-0.5 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/50 dark:border-amber-800/30">

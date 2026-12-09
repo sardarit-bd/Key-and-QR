@@ -127,6 +127,7 @@ export function mapStatistics(statistics, extra) {
     tags: assignedTagsCount,
     assignedTagsCount,
     hasAssignedTags: typeof source.hasAssignedTags === 'boolean' ? source.hasAssignedTags : assignedTagsCount > 0,
+    pendingGiftOrdersCount: source.pendingGiftOrdersCount ?? 0,
   };
 }
 
@@ -265,6 +266,7 @@ export function buildDashboardProps(data) {
       tags: home?.statistics?.tags,
     }),
     categories: mapCategories(home?.categories),
+    ownedTags: Array.isArray(home?.ownedTags) ? home.ownedTags : [],
     user: home?.user || null,
     subscription: {
       plan: home?.subscription?.plan || home?.dailyUsage?.plan || (home?.user?.isPremium || home?.user?.subscriptionTier === 'subscriber' ? 'subscriber' : 'free'),
