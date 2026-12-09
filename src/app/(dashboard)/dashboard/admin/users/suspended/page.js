@@ -1,7 +1,5 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import AdminUsersPage from '@/components/dashboard/admin/users/AdminUsersPage';
-
-export default function SuspendedUsersRoute() {
-  return <AdminUsersPage title="Suspended Users" description="View all suspended users." defaultStatus="suspended" />;
+export default function SuspendedUsersRedirect() {
+  redirect('/dashboard/admin/users?status=suspended');
 }

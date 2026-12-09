@@ -29,10 +29,12 @@ import {
 import Link from 'next/link';
 import { useAdminQuotes, useAdminQuoteActions } from '@/hooks/dashboard/useAdminQuotes';
 import { useQuoteAssignments } from '@/hooks/dashboard/useAdminQuoteAssignment';
+import dynamic from 'next/dynamic';
 import ConfirmDialog from '../shared/ConfirmDialog';
 import AdminSearchInput from '@/components/dashboard/admin/common/AdminSearchInput';
 import AssignQuoteModal from './AssignQuoteModal';
-import QuoteDetailsModal from './QuoteDetailsModal';
+
+const QuoteDetailsModal = dynamic(() => import('./QuoteDetailsModal'), { ssr: false });
 import Pagination from '@/components/ui/Pagination';
 import {
   Select,

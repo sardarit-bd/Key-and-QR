@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Sidebar from '@/components/dashboard/user/layout/Sidebar';
-import MobileTopNavbar from '@/components/dashboard/user/layout/MobileTopNavbar';
+import DashboardTopHeader from '@/components/dashboard/shared/DashboardTopHeader';
 import { ThemeProvider } from '@/config/dashboard/engine/ThemeProvider';
 import { THEME_IDS } from '@/config/dashboard/themes';
 import { useAuthStore } from '@/store/authStore';
@@ -78,9 +78,6 @@ export default function AdminDashboardLayout({ children }) {
         <AdminDashboardSkeleton collapsed={!hydrated ? false : sidebarCollapsed} />
       ) : (
         <div className="min-h-screen flex flex-col lg:flex-row bg-background text-foreground font-sans selection:bg-primary/30">
-          {/* Mobile Top Navbar */}
-          <MobileTopNavbar onMenuClick={() => setIsMobileMenuOpen(true)} />
-
           {/* Sidebar (Permanent Left on Desktop, Right-Sliding Drawer on Mobile) */}
           <Sidebar
             user={user}
@@ -90,7 +87,11 @@ export default function AdminDashboardLayout({ children }) {
             onMobileClose={handleMobileClose}
           />
 
-          <main className={`flex-1 w-full ${marginLeftClass} transition-[margin] duration-300`}>
+          <main className={`flex-1 w-full min-w-0 ${marginLeftClass} transition-[margin] duration-300`}>
+            <DashboardTopHeader
+              role="admin"
+              onMenuClick={() => setIsMobileMenuOpen(true)}
+            />
             <div className="min-h-screen">
               {children}
             </div>

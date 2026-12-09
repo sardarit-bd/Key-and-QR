@@ -170,7 +170,7 @@ export default function AdminProductsPage() {
     return (
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 space-y-4 sm:space-y-5 md:space-y-6 animate-pulse">
         <div className="h-9 bg-card rounded-lg border border-border w-full" />
-        <div className="bg-card rounded-[22px] border border-border p-6 space-y-4">
+        <div className="bg-card rounded-xl border border-border p-6 space-y-4">
           <div className="h-4 bg-muted rounded w-24" />
           {[...Array(5)].map((_, i) => <div key={i} className="h-14 bg-muted rounded-lg" />)}
         </div>

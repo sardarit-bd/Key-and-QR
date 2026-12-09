@@ -1,7 +1,5 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import AdminOrdersPage from '@/components/dashboard/admin/orders/AdminOrdersPage';
-
-export default function PendingQRRoute() {
-  return <AdminOrdersPage defaultTagAssignment="pending_assignment" title="Pending QR Assignment" description="Paid orders waiting for QR tag assignment." />;
+export default function PendingQROrdersRedirect() {
+  redirect('/dashboard/admin/orders?tagAssignment=pending_assignment');
 }

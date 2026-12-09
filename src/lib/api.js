@@ -213,14 +213,19 @@ api.interceptors.response.use(
             return Promise.reject(error);
         }
 
-        // Refresh call failed
+        // Refresh call failed — token is already invalid/revoked; skip redundant /auth/logout call
         if (isRefreshCall) {
-            forceLogout();
+            forceLogout({ skipServerRevoke: true });
             return Promise.reject(error);
         }
 
         // Non-401 errors: pass through
         if (status !== 401) {
+            return Promise.reject(error);
+        }
+
+        // If a logout/redirect is already underway, do NOT issue another refresh attempt
+        if (isLoggingOut) {
             return Promise.reject(error);
         }
 
@@ -237,7 +242,8 @@ api.interceptors.response.use(
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
             return api(originalRequest);
         } catch (refreshError) {
-            forceLogout();
+            const refreshStatus = refreshError?.response?.status;
+            forceLogout({ skipServerRevoke: refreshStatus === 401 || refreshStatus === 403 });
             return Promise.reject(refreshError);
         }
     }
@@ -249,16 +255,16 @@ api.interceptors.response.use(
 
 let isLoggingOut = false;
 
-export const forceLogout = () => {
+export const forceLogout = ({ skipServerRevoke = false } = {}) => {
     // Mutex: prevent multiple concurrent 401 interceptors from triggering duplicate redirects
     if (isLoggingOut) return;
     isLoggingOut = true;
 
     stopTokenRefreshTimer();
 
-    // Revoke refresh token on server (fire-and-forget, best-effort)
+    // Revoke refresh token on server (fire-and-forget, best-effort) unless already rejected/revoked
     const refreshToken = getRefreshToken();
-    if (refreshToken) {
+    if (refreshToken && !skipServerRevoke) {
         refreshClient.post(
             "/auth/logout",
             {},
@@ -328,8 +334,16 @@ export const startTokenRefreshTimer = () => {
                 }
             }
         } catch (error) {
-            // Silent — the response interceptor handles real failures
-            if (error.message?.includes('jwt expired') || error.message?.includes('malformed')) {
+            const errStatus = error?.response?.status;
+            const errMsg = error?.response?.data?.message || error?.message || "";
+            const isPermanentAuthFailure =
+                errStatus === 401 ||
+                errStatus === 403 ||
+                /revoked|invalid refresh token|no refresh token/i.test(errMsg);
+
+            // Stop retrying immediately if the refresh token has been revoked or rejected
+            if (isPermanentAuthFailure) {
+                forceLogout({ skipServerRevoke: true });
                 return;
             }
         }

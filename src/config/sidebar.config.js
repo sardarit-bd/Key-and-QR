@@ -14,6 +14,7 @@ import {
   ShoppingBag,
   PenLine,
   Package,
+  User,
   UserCircle,
   BarChart3,
   MessageSquare,
@@ -23,7 +24,13 @@ import {
   ImageIcon,
   Megaphone,
   Music,
-} from "lucide-react";
+  Widget,
+  Clock,
+  CheckCircle,
+  XCircle,
+  Link2,
+  FileText,
+} from "@/components/icons/dashboardIcons";
 
 /**
  * Subscription Plans
@@ -82,7 +89,7 @@ export const SIDEBAR_CONFIG = {
     {
       id: "scan-history",
       title: "Latest Quotes",
-      icon: QrCode,
+      icon: Quote,
       href: "/dashboard/user/scan-history",
       visibility: MENU_VISIBILITY.ALL,
     },
@@ -102,12 +109,14 @@ export const SIDEBAR_CONFIG = {
         {
           id: "submit-quote-submit",
           title: "Submit",
+          icon: PenLine,
           href: "/dashboard/user/submit-quote",
           visibility: MENU_VISIBILITY.ALL,
         },
         {
           id: "submission-history",
           title: "Submission History",
+          icon: Clock,
           href: "/dashboard/user/submit-quote/history",
           visibility: MENU_VISIBILITY.ALL,
         },
@@ -150,55 +159,26 @@ export const SIDEBAR_CONFIG = {
       id: "admin-users",
       title: "Users",
       icon: Users,
+      href: "/dashboard/admin/users",
       visibility: MENU_VISIBILITY.ADMIN,
-      children: [
-        {
-          id: "admin-users-all",
-          title: "All Users",
-          href: "/dashboard/admin/users",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-        {
-          id: "admin-users-active",
-          title: "Active Users",
-          href: "/dashboard/admin/users/active",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-        {
-          id: "admin-users-suspended",
-          title: "Suspended Users",
-          href: "/dashboard/admin/users/suspended",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-        {
-          id: "admin-users-admins",
-          title: "Administrators",
-          href: "/dashboard/admin/users/admins",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-        {
-          id: "admin-users-moderators",
-          title: "Moderators",
-          href: "/dashboard/admin/users/moderators",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-      ],
     },
     {
       id: "admin-products",
       title: "Products",
-      icon: Package,
+      icon: ShoppingBag,
       visibility: MENU_VISIBILITY.ADMIN,
       children: [
         {
           id: "admin-products-all",
           title: "All Products",
+          icon: ShoppingBag,
           href: "/dashboard/admin/products",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-product-categories",
           title: "Product Categories",
+          icon: Layers,
           href: "/dashboard/admin/product-categories",
           visibility: MENU_VISIBILITY.ADMIN,
         },
@@ -207,50 +187,34 @@ export const SIDEBAR_CONFIG = {
     {
       id: "admin-orders",
       title: "Orders",
-      icon: ShoppingBag,
+      icon: Package,
+      href: "/dashboard/admin/orders",
       visibility: MENU_VISIBILITY.ADMIN,
-      children: [
-        {
-          id: "admin-orders-all",
-          title: "All Orders",
-          href: "/dashboard/admin/orders",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-        {
-          id: "admin-orders-pending-qr",
-          title: "Pending Orders",
-          href: "/dashboard/admin/orders/pending-qr",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-        {
-          id: "admin-orders-completed",
-          title: "Completed Orders",
-          href: "/dashboard/admin/orders/completed",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-      ],
     },
     {
       id: "admin-tags",
       title: "QR Tags",
-      icon: Tag,
+      icon: QrCode,
       visibility: MENU_VISIBILITY.ADMIN,
       children: [
         {
           id: "admin-tags-all",
           title: "All Tags",
+          icon: Tag,
           href: "/dashboard/admin/tags",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-tags-assign",
           title: "QR Tag Assign",
+          icon: Link2,
           href: "/dashboard/admin/assignment",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-tags-assigned",
           title: "QR Tag Assigned",
+          icon: CheckCircle,
           href: "/dashboard/admin/tags/assigned",
           visibility: MENU_VISIBILITY.ADMIN,
         },
@@ -265,31 +229,22 @@ export const SIDEBAR_CONFIG = {
         {
           id: "admin-quotes-all",
           title: "All Quotes",
+          icon: FileText,
           href: "/dashboard/admin/quotes",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-visual-quotes",
           title: "Create Quotes",
+          icon: PenLine,
           href: "/dashboard/admin/quotes/create-visual",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-quotes-pending",
-          title: "Pending Quotes",
+          title: "Quote Submissions",
+          icon: Clock,
           href: "/dashboard/admin/quotes/pending",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-        {
-          id: "admin-quotes-approved",
-          title: "Approved Quotes",
-          href: "/dashboard/admin/quotes/approved",
-          visibility: MENU_VISIBILITY.ADMIN,
-        },
-        {
-          id: "admin-quotes-rejected",
-          title: "Rejected Quotes",
-          href: "/dashboard/admin/quotes/rejected",
           visibility: MENU_VISIBILITY.ADMIN,
         },
       ],
@@ -311,7 +266,7 @@ export const SIDEBAR_CONFIG = {
     {
       id: "admin-categories",
       title: "Categories",
-      icon: Layers,
+      icon: Widget,
       href: "/dashboard/admin/categories",
       visibility: MENU_VISIBILITY.ADMIN,
     },
@@ -331,12 +286,14 @@ export const SIDEBAR_CONFIG = {
         {
           id: "admin-content-homepage-hero",
           title: "Homepage Hero",
+          icon: Home,
           href: "/dashboard/admin/content/homepage-hero",
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
           id: "admin-content-shop-hero",
           title: "Shop Hero",
+          icon: ShoppingBag,
           href: "/dashboard/admin/content/shop-hero",
           visibility: MENU_VISIBILITY.ADMIN,
         },
@@ -424,6 +381,7 @@ export const ICON_MAP = {
   ShoppingBag,
   PenLine,
   Package,
+  User,
   UserCircle,
   BarChart3,
   MessageSquare,

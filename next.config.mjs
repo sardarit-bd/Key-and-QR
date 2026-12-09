@@ -96,13 +96,25 @@ const nextConfig = {
       {
         protocol: "http",
         hostname: "localhost",
-        port: "5000",
+        port: "5001",
         pathname: "/**",
       },
     ],
   },
 
-  reactCompiler: true,
+  experimental: {
+    optimizePackageImports: [
+      "lucide-react",
+      "framer-motion",
+      "recharts",
+      "date-fns",
+      "radix-ui",
+    ],
+  },
+
+  // Run React Compiler in production builds only to avoid spawning
+  // persistent Babel worker pools during local `next dev`.
+  reactCompiler: process.env.NODE_ENV === "production",
 };
 
 export default nextConfig;

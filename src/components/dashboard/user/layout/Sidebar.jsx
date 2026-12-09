@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { X } from 'lucide-react';
+import { X } from "@/components/icons/dashboardIcons";
 import { useAuthStore } from '@/store/authStore';
 import SidebarFooter from './SidebarFooter';
 import SidebarUpgradeCard from './SidebarUpgradeCard';
