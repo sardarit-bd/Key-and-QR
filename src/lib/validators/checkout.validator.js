@@ -90,7 +90,7 @@ export const isValidGiftMessage = (message, required = false) => {
 };
 
 // Complete checkout form validation
-export const validateCheckoutForm = (formData) => {
+export const validateCheckoutForm = (formData, checkoutItems = []) => {
     const errors = {};
 
     // Email is collected directly by Stripe Hosted Checkout when not already known
@@ -120,7 +120,39 @@ export const validateCheckoutForm = (formData) => {
     const postalValidation = isValidPostalCode(formData.postalCode);
     if (!postalValidation.valid) errors.postalCode = postalValidation.error;
 
-    if (formData.purchaseType === 'gift') {
+    const giftItems = Array.isArray(checkoutItems)
+        ? checkoutItems.filter((item) => item?.purchaseType === 'gift')
+        : [];
+
+    if (giftItems.length > 0) {
+        for (const item of giftItems) {
+            const qty = Math.max(1, Number(item.qty || item.quantity || 1));
+            if (item.giftOption === 'different' && qty > 1) {
+                const msgs = Array.isArray(item.giftMessages) ? item.giftMessages : [];
+                if (msgs.length < qty) {
+                    errors.giftMessage = 'Gift message is required for every gift unit';
+                    break;
+                }
+                for (let i = 0; i < qty; i++) {
+                    const unitValidation = isValidGiftMessage(msgs[i]?.message, true);
+                    if (!unitValidation.valid) {
+                        errors.giftMessage = unitValidation.error;
+                        break;
+                    }
+                }
+                if (errors.giftMessage) break;
+            } else {
+                const sharedValidation = isValidGiftMessage(
+                    item.giftMessage || formData.giftMessage,
+                    true
+                );
+                if (!sharedValidation.valid) {
+                    errors.giftMessage = sharedValidation.error;
+                    break;
+                }
+            }
+        }
+    } else if (formData.purchaseType === 'gift') {
         const giftValidation = isValidGiftMessage(formData.giftMessage, true);
         if (!giftValidation.valid) errors.giftMessage = giftValidation.error;
     }

@@ -330,17 +330,7 @@ export default function AdminQuotesPage() {
 
   return (
     <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6 font-sans">
-      {/* 1. Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-            All Quotes – Manage, Assign & Track Instantly
-          </h1>
-          <p className="text-xs sm:text-sm text-foreground-secondary mt-1">
-            Everything in one place. See, assign, and manage without leaving the page.
-          </p>
-        </div>
-
+      <div className="flex items-center justify-end">
         <Link
           href="/dashboard/admin/quotes/create-visual"
           className="inline-flex items-center justify-center gap-2 px-4.5 py-2.5 rounded-lg bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium text-sm shadow-sm transition-all duration-200 active:scale-95 shrink-0 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"

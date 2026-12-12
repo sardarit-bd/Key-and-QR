@@ -216,29 +216,16 @@ export default function AdminOrdersPage({
 
   return (
     <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
-              <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-secondary border border-border">
-                <ShoppingBag size={20} className="text-muted-foreground" />
-              </span>
-              {title}
-            </h1>
-            <p className="text-sm text-foreground-secondary mt-2 ml-[52px]">
-              {description}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-            className="px-4.5 py-2.5 bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium rounded-lg shadow-sm transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer select-none text-sm shrink-0 ml-[52px] sm:ml-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
-          >
-            <Plus size={16} />
-            Create Order
-          </button>
-        </div>
-      </motion.div>
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          onClick={() => setCreateOpen(true)}
+          className="px-4.5 py-2.5 bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium rounded-lg shadow-sm transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer select-none text-sm shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+        >
+          <Plus size={16} />
+          Create Order
+        </button>
+      </div>
 
       <OrdersStatsCards stats={statsData || {}} />
 

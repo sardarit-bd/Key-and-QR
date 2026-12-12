@@ -180,18 +180,6 @@ export default function AdminUsersPage({
 
   return (
     <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
-          <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-secondary border border-border">
-            <Users size={20} className="text-muted-foreground" />
-          </span>
-          {title}
-        </h1>
-        <p className="text-sm text-foreground-secondary mt-2 ml-[52px]">
-          {description}
-        </p>
-      </motion.div>
-
       <UsersStatsCards stats={statsData || {}} />
 
       <UsersFilters

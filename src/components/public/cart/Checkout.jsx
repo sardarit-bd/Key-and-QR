@@ -73,6 +73,9 @@ export default function Checkout() {
     const [fieldErrors, setFieldErrors] = useState({});
     const [checkoutError, setCheckoutError] = useState(null);
     const [currentStep, setCurrentStep] = useState(1); // 1: Shipping, 2: Payment, 3: Final Review
+    const [expandedGiftItems, setExpandedGiftItems] = useState({});
+    const progressRestoredRef = useRef(false);
+    const PROGRESS_STORAGE_KEY = "qkey_checkout_progress";
     const idempotencyStateRef = useRef({ fingerprint: null, key: null });
 
     const getCheckoutIdempotencyKey = (payloadWithoutKey) => {
@@ -178,6 +181,73 @@ export default function Checkout() {
             }
         }
     }, [formData]);
+
+    // Structural cart signature (excludes gift message/recipient/sender text so gift-only edits preserve step progress)
+    const cartStructuralSignature = useMemo(() => {
+        if (!Array.isArray(cart) || cart.length === 0) return "";
+        return cart
+            .map((i) => `${i.id}:${i.qty || 1}:${i.price}:${i.purchaseType || "self"}`)
+            .sort()
+            .join("|");
+    }, [cart]);
+
+    // Restore & revalidate persisted checkout step once cart hydrates
+    useEffect(() => {
+        if (!isHydrated || typeof window === "undefined") return;
+        if (!cartStructuralSignature) {
+            try {
+                sessionStorage.removeItem(PROGRESS_STORAGE_KEY);
+            } catch {}
+            return;
+        }
+        if (progressRestoredRef.current) return;
+        progressRestoredRef.current = true;
+
+        try {
+            const raw = sessionStorage.getItem(PROGRESS_STORAGE_KEY);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            if (!saved || typeof saved.step !== "number" || saved.step <= 1) return;
+
+            const hasValidShipping = Boolean(
+                formData.email?.trim() &&
+                formData.fullName?.trim() &&
+                formData.address?.trim() &&
+                formData.city?.trim() &&
+                formData.state?.trim() &&
+                formData.postalCode?.trim()
+            );
+
+            if (!hasValidShipping) {
+                setCurrentStep(1);
+                return;
+            }
+
+            // If cart structure (items/qty/prices) changed, step back to Step 2 (Payment/totals revalidation)
+            if (saved.cartSignature !== cartStructuralSignature) {
+                setCurrentStep(Math.min(saved.step, 2));
+                return;
+            }
+
+            // Gift-only edit (or unchanged cart): restore previous valid step (e.g. Step 3 Final Review)
+            setCurrentStep(Math.min(Math.max(1, saved.step), 3));
+        } catch {
+            // Ignore malformed storage
+        }
+    }, [isHydrated, cartStructuralSignature, formData]);
+
+    // Persist current checkout step + structural cart signature
+    useEffect(() => {
+        if (!isHydrated || typeof window === "undefined" || !cartStructuralSignature) return;
+        try {
+            sessionStorage.setItem(
+                PROGRESS_STORAGE_KEY,
+                JSON.stringify({ step: currentStep, cartSignature: cartStructuralSignature })
+            );
+        } catch {
+            // Ignore storage issues
+        }
+    }, [isHydrated, currentStep, cartStructuralSignature]);
 
     // Set user data to form if not already filled
     useEffect(() => {
@@ -355,8 +425,8 @@ export default function Checkout() {
             return;
         }
 
-        // Use extracted validation
-        const validation = validateCheckoutForm(formData);
+        // Use extracted validation (passes authoritative checkoutItems for multi-gift validation)
+        const validation = validateCheckoutForm(formData, checkoutItems);
         if (!validation.valid) {
             setFieldErrors(validation.errors);
             const firstError = Object.values(validation.errors)[0];
@@ -390,6 +460,7 @@ export default function Checkout() {
                 if (typeof window !== "undefined") {
                     try {
                         sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+                        sessionStorage.removeItem(PROGRESS_STORAGE_KEY);
                     } catch (e) {}
                 }
                 // Do NOT clear cart here - will be cleared on success page
@@ -838,13 +909,15 @@ export default function Checkout() {
                                         </button>
                                     </div>
 
-                                    {/* Read-only Gift Summary (Rendered directly from authoritative cart state) */}
+                                    {/* Read-only Gift Summary (Rendered directly from authoritative cart state, scalable for 10-20+ units) */}
                                     {hasGiftItems && (
                                         <div className="rounded-xl border border-[#C6922D]/35 bg-[#FDF8EE] p-4 space-y-3">
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A6782B]">
                                                     <Gift size={13} className="text-[#C6922D]" />
-                                                    Gift Message Summary
+                                                    Gift Message Summary ·{" "}
+                                                    {checkoutGiftItems.reduce((sum, g) => sum + (g.qty || 1), 0)} Gift{" "}
+                                                    {checkoutGiftItems.reduce((sum, g) => sum + (g.qty || 1), 0) === 1 ? "Unit" : "Units"}
                                                 </span>
                                                 <Link
                                                     href={checkoutGiftItems[0]?.id ? `/cart?editGift=${checkoutGiftItems[0].id}` : "/cart"}
@@ -863,10 +936,18 @@ export default function Checkout() {
                                                         giftItem.giftMessages.some((m) => m?.message?.trim());
                                                     const sharedMsg = giftItem.giftMessage?.trim() || formData.giftMessage?.trim() || "";
                                                     const sender = giftItem.giftSenderName?.trim() || formData.giftSenderName?.trim() || "";
+                                                    const itemKey = giftItem.id || String(itemIdx);
+                                                    const isExpanded = Boolean(expandedGiftItems[itemKey]);
+                                                    const allEntries = hasDifferentMsgs ? giftItem.giftMessages.slice(0, qty) : [];
+                                                    const PREVIEW_LIMIT = 3;
+                                                    const visibleEntries =
+                                                        allEntries.length > PREVIEW_LIMIT && !isExpanded
+                                                            ? allEntries.slice(0, PREVIEW_LIMIT)
+                                                            : allEntries;
 
                                                     return (
                                                         <div
-                                                            key={giftItem.id || itemIdx}
+                                                            key={itemKey}
                                                             className="space-y-1.5 pt-2 first:pt-0 border-t first:border-t-0 border-[#E5DCC8]"
                                                         >
                                                             {checkoutGiftItems.length > 1 && (
@@ -885,7 +966,7 @@ export default function Checkout() {
 
                                                             {hasDifferentMsgs ? (
                                                                 <div className="space-y-2">
-                                                                    {giftItem.giftMessages.slice(0, qty).map((entry, idx) => (
+                                                                    {visibleEntries.map((entry, idx) => (
                                                                         <div
                                                                             key={idx}
                                                                             className="rounded-lg border border-[#EDE4D0] bg-white/70 px-3 py-2 space-y-0.5"
@@ -905,6 +986,22 @@ export default function Checkout() {
                                                                             )}
                                                                         </div>
                                                                     ))}
+                                                                    {allEntries.length > PREVIEW_LIMIT && (
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                setExpandedGiftItems((prev) => ({
+                                                                                    ...prev,
+                                                                                    [itemKey]: !prev[itemKey],
+                                                                                }))
+                                                                            }
+                                                                            className="text-xs font-semibold text-[#A6782B] hover:underline cursor-pointer"
+                                                                        >
+                                                                            {isExpanded
+                                                                                ? "Show fewer Gift Messages"
+                                                                                : `View all ${allEntries.length} Gift Messages`}
+                                                                        </button>
+                                                                    )}
                                                                 </div>
                                                             ) : sharedMsg ? (
                                                                 <div className="space-y-1">

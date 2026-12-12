@@ -358,41 +358,25 @@ export default function AdminGiftMessagesPage() {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 space-y-5 overflow-x-hidden"
     >
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
-              <Gift className="h-5 w-5" />
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate">
-              Gift Messages
-            </h1>
-          </div>
-          <p className="mt-1.5 text-xs sm:text-sm text-foreground-secondary max-w-2xl">
-            Paid-only gift message approval &amp; physical QR tag assignment (Website, Etsy, TikTok). Separate from regular quotes.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchGiftMessages}
-            className="h-9 px-3.5 rounded-xl gap-1.5 border-border bg-card text-xs font-medium cursor-pointer flex-1 sm:flex-none"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => setShowExternalModal(true)}
-            className="h-9 px-4 rounded-xl gap-1.5 bg-amber-500 hover:bg-amber-600 text-black text-xs font-semibold cursor-pointer flex-1 sm:flex-none whitespace-nowrap"
-          >
-            <Plus className="h-4 w-4" />
-            Add Etsy / TikTok Gift
-          </Button>
-        </div>
+      {/* Actions Bar */}
+      <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={fetchGiftMessages}
+          className="h-9 px-3.5 rounded-xl gap-1.5 border-border bg-card text-xs font-medium cursor-pointer flex-1 sm:flex-none"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
+        <Button
+          size="sm"
+          onClick={() => setShowExternalModal(true)}
+          className="h-9 px-4 rounded-xl gap-1.5 bg-amber-500 hover:bg-amber-600 text-black text-xs font-semibold cursor-pointer flex-1 sm:flex-none whitespace-nowrap"
+        >
+          <Plus className="h-4 w-4" />
+          Add Etsy / TikTok Gift
+        </Button>
       </div>
 
       {/* Paid-Only Policy Banner */}

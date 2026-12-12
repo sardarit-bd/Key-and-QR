@@ -420,22 +420,8 @@ export default function AdminAnnouncementBannerPage() {
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5"
+        className="flex items-center justify-end gap-4"
       >
-        <div>
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-muted-foreground border border-border">
-              <Megaphone size={18} />
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              Top Announcement Banner
-            </h1>
-          </div>
-          <p className="text-xs sm:text-sm text-foreground-secondary mt-1">
-            Manage multiple rotating promotional messages, icons, rotation speed, and styling.
-          </p>
-        </div>
-
         <div className="flex items-center gap-3">
           <button
             type="button"

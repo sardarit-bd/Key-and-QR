@@ -163,18 +163,6 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 space-y-4 sm:space-y-5 md:space-y-6">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
-          <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <Clock size={20} className="text-amber-400" />
-          </span>
-          {title}
-        </h1>
-        <p className="text-sm text-foreground-secondary mt-2 ml-[52px]">
-          {description}
-        </p>
-      </motion.div>
-
       <div className="flex flex-col sm:flex-row gap-3">
         <AdminSearchInput
           value={search}
