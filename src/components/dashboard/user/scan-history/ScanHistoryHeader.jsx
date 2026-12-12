@@ -9,30 +9,7 @@ import { Scan, Sparkles, ArrowRight } from 'lucide-react';
  */
 export default function ScanHistoryHeader() {
   return (
-    <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-      {/* Soft ambient glow behind the title block */}
-      <div className="pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-emerald-500/[0.07] blur-3xl" />
-
-      <div className="relative">
-        <div className="flex items-center gap-3.5">
-          {/* Glowing scan icon — Overview icon-tile DNA */}
-          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center sm:h-14 sm:w-14">
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5" />
-            <div className="absolute inset-0 rounded-2xl border border-emerald-500/25 shadow-[0_0_24px_-4px_rgba(52,211,153,0.25)] ring-1 ring-emerald-500/20" />
-            <Scan className="relative h-6 w-6 text-emerald-400" strokeWidth={1.8} />
-          </div>
-
-          <div>
-            <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-foreground sm:text-3xl md:text-[34px]">
-              Latest Quotes
-            </h1>
-            <p className="mt-1 text-sm text-foreground-tertiary">
-              Your 2 most recently revealed quotes — revisit, save, or share anytime
-            </p>
-          </div>
-        </div>
-      </div>
-
+    <div className="flex items-center justify-end">
       {/* Premium glass button */}
       <Link href="/dashboard/user" className="inline-block">
         <button

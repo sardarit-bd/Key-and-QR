@@ -11,6 +11,29 @@ import {
   getCategoryLabel,
 } from '@/components/public/quote/category';
 import VisualQuoteRenderer from '@/components/public/quote/VisualQuoteRenderer';
+import VisualQuoteAudioPlayer from '@/components/public/quote/VisualQuoteAudioPlayer';
+import { stopAllAudio } from '@/lib/audioCoordinator';
+
+function resolveModalAudioTrack(quote) {
+  if (!quote || typeof quote !== 'object') return null;
+  const ed = quote.editorData || quote.quote?.editorData;
+  const rawAudio =
+    ed?.desktop?.elements?.find((e) => e.type === 'audio' && e.audioData?.source)?.audioData ||
+    ed?.mobile?.elements?.find((e) => e.type === 'audio' && e.audioData?.source)?.audioData ||
+    ed?.desktop?.audio ||
+    ed?.mobile?.audio ||
+    quote.music ||
+    quote.audio ||
+    quote.audioUrl ||
+    quote.musicUrl ||
+    null;
+
+  if (!rawAudio) return null;
+  if (typeof rawAudio === 'string') return { source: rawAudio, loop: true };
+  if (rawAudio?.source) return rawAudio;
+  if (rawAudio?.url) return { ...rawAudio, source: rawAudio.url };
+  return null;
+}
 
 function resolveQuoteArtwork(quote) {
   if (!quote || typeof quote !== 'object') return null;
@@ -80,6 +103,12 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
   );
 
   const hasVisualArtwork = Boolean(artworkUrl || hasCanvasElements);
+  const audioTrack = resolveModalAudioTrack(quote);
+
+  const handleClose = () => {
+    stopAllAudio();
+    if (onClose) onClose();
+  };
 
   // Safe date formatting
   let formattedDate = '';
@@ -138,7 +167,7 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        onClick={onClose}
+        onClick={handleClose}
       >
         {hasVisualArtwork ? (
           /* ========================================================= */
@@ -166,14 +195,19 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
                 </span>
               </div>
 
-              {/* Close Button Top-Right */}
-              <button
-                onClick={onClose}
-                aria-label="Close"
-                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white/90 backdrop-blur-md transition-all hover:bg-white/20 hover:text-white hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-              >
-                <X size={18} />
-              </button>
+              {/* Audio Player + Close Button Top-Right */}
+              <div className="pointer-events-auto flex items-center gap-2">
+                {audioTrack?.source && (
+                  <VisualQuoteAudioPlayer track={audioTrack} compact />
+                )}
+                <button
+                  onClick={handleClose}
+                  aria-label="Close"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white/90 backdrop-blur-md transition-all hover:bg-white/20 hover:text-white hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
 
             {/* Immersive Centerstage Visual Artwork */}

@@ -14,7 +14,29 @@ import {
   getCategoryLabel,
 } from '@/components/public/quote/category';
 import VisualQuoteRenderer from '@/components/public/quote/VisualQuoteRenderer';
+import VisualQuoteAudioPlayer from '@/components/public/quote/VisualQuoteAudioPlayer';
 import FloatingQuoteControls from '@/components/public/quote/FloatingQuoteControls';
+
+function resolveQuoteAudioTrack(quote) {
+  if (!quote || typeof quote !== 'object') return null;
+  const ed = quote.editorData || quote.quote?.editorData;
+  const rawAudio =
+    ed?.desktop?.elements?.find((e) => e.type === 'audio' && e.audioData?.source)?.audioData ||
+    ed?.mobile?.elements?.find((e) => e.type === 'audio' && e.audioData?.source)?.audioData ||
+    ed?.desktop?.audio ||
+    ed?.mobile?.audio ||
+    quote.music ||
+    quote.audio ||
+    quote.audioUrl ||
+    quote.musicUrl ||
+    null;
+
+  if (!rawAudio) return null;
+  if (typeof rawAudio === 'string') return { source: rawAudio, loop: true };
+  if (rawAudio?.source) return rawAudio;
+  if (rawAudio?.url) return { ...rawAudio, source: rawAudio.url };
+  return null;
+}
 
 function resolveQuoteArtwork(quote) {
   if (!quote || typeof quote !== 'object') return null;
@@ -86,6 +108,7 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
   );
 
   const hasVisualArtwork = Boolean(artworkUrl || hasCanvasElements);
+  const audioTrack = resolveQuoteAudioTrack(quote);
   let formattedDate = '';
   if (favorite?.createdAt) {
     try {
@@ -172,6 +195,11 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
         </div>
 
         <div className="flex items-center gap-1 shrink-0 self-end sm:self-center">
+          {audioTrack?.source && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <VisualQuoteAudioPlayer track={audioTrack} compact />
+            </div>
+          )}
           <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share" className="h-8 w-8 cursor-pointer text-foreground-tertiary hover:text-foreground hover:bg-muted/50"><Share2 className="h-4 w-4" /></Button>
           {onViewDetail && <Button variant="ghost" size="icon" onClick={() => onViewDetail(favorite)} aria-label="View" className="h-8 w-8 cursor-pointer text-foreground-tertiary hover:text-foreground hover:bg-muted/50"><Eye className="h-4 w-4" /></Button>}
           <Button variant="ghost" size="icon" onClick={handleRemove} disabled={isRemoving} aria-label="Remove" className="h-8 w-8 cursor-pointer text-foreground-tertiary hover:text-rose-500 hover:bg-rose-500/10">
@@ -216,9 +244,16 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/95 backdrop-blur-md light:border-[#E8DFCE]/80 light:bg-white/70 light:text-[#4A3C2D]">
               {authorName}
             </span>
-            <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize backdrop-blur-md shadow-sm ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`}>
-              {categoryLabel}
-            </span>
+            <div className="flex items-center gap-1.5">
+              {audioTrack?.source && (
+                <div className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+                  <VisualQuoteAudioPlayer track={audioTrack} compact />
+                </div>
+              )}
+              <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize backdrop-blur-md shadow-sm ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`}>
+                {categoryLabel}
+              </span>
+            </div>
           </div>
 
           <FloatingQuoteControls
@@ -249,9 +284,16 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/95 backdrop-blur-md light:border-[#E8DFCE]/80 light:bg-white/70 light:text-[#4A3C2D]">
               {authorName}
             </span>
-            <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize backdrop-blur-md ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText} ${chip.glow}`}>
-              {categoryLabel}
-            </span>
+            <div className="flex items-center gap-1.5">
+              {audioTrack?.source && (
+                <div className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+                  <VisualQuoteAudioPlayer track={audioTrack} compact />
+                </div>
+              )}
+              <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize backdrop-blur-md ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText} ${chip.glow}`}>
+                {categoryLabel}
+              </span>
+            </div>
           </div>
 
           <div className="pointer-events-none relative z-10 flex flex-1 items-center justify-center px-6 py-4 text-center">
