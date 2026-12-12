@@ -291,9 +291,12 @@ export default function Checkout() {
             ? (cartItems.find((item) => item.giftSenderName)?.giftSenderName?.trim() || formData.giftSenderName?.trim() || null)
             : null;
 
-        // Convert to backend expected format
+        // Convert to backend expected format (preserve per-item purchaseType in mixed carts)
+        const hasAnyExplicitGiftItem = cartItems.some((i) => i.purchaseType === "gift");
         const items = cartItems.map(item => {
-            const isItemGift = isGiftOrder ? (item.purchaseType === "gift" || formData.purchaseType === "gift") : false;
+            const isItemGift = hasAnyExplicitGiftItem
+                ? item.purchaseType === "gift"
+                : (isGiftOrder && (item.purchaseType === "gift" || formData.purchaseType === "gift"));
             const itemGiftOption = isItemGift ? (item.giftOption || "same") : "same";
             const itemMessages = isItemGift && itemGiftOption === "different" && Array.isArray(item.giftMessages)
                 ? item.giftMessages

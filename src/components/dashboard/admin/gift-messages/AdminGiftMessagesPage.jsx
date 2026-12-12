@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { adminQuotesService } from '@/services/dashboard-service/admin-quotes.service';
+import BulkAssignTagsModal from './BulkAssignTagsModal';
 import api from '@/lib/api';
 
 const STATUS_OPTIONS = [
@@ -39,6 +40,7 @@ const STATUS_OPTIONS = [
   { value: 'pending', label: 'Pending Approval' },
   { value: 'approved', label: 'Approved' },
   { value: 'rejected', label: 'Rejected' },
+  { value: 'cancelled', label: 'Cancelled' },
 ];
 
 const SOURCE_OPTIONS = [
@@ -53,6 +55,7 @@ const STATUS_BADGE = {
   pending: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
   approved: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
   rejected: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
+  cancelled: 'bg-neutral-500/10 text-neutral-500 dark:text-neutral-400 border-neutral-500/20',
 };
 
 const SOURCE_BADGE = {
@@ -80,6 +83,80 @@ export default function AdminGiftMessagesPage() {
   const [assignItem, setAssignItem] = useState(null);
   const [tagCodeInput, setTagCodeInput] = useState('');
   const [assignLoading, setAssignLoading] = useState(false);
+
+  // Controlled Bulk Approve & Bulk Assign state
+  const [selectedPendingIds, setSelectedPendingIds] = useState([]);
+  const [selectedApprovedIds, setSelectedApprovedIds] = useState([]);
+  const [bulkApproving, setBulkApproving] = useState(false);
+  const [showBulkAssignModal, setShowBulkAssignModal] = useState(false);
+
+  // Rejected Gift Revision modal
+  const [reviseItem, setReviseItem] = useState(null);
+  const [reviseText, setReviseText] = useState('');
+  const [reviseNote, setReviseNote] = useState('');
+  const [reviseSubmitting, setReviseSubmitting] = useState(false);
+
+  const togglePendingSelect = (id) =>
+    setSelectedPendingIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+
+  const toggleApprovedSelect = (id) =>
+    setSelectedApprovedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+
+  const handleBulkApprove = async () => {
+    if (selectedPendingIds.length === 0) return;
+    setBulkApproving(true);
+    try {
+      const res = await adminQuotesService.bulkApproveGifts({ giftIds: selectedPendingIds });
+      const data = res?.data || {};
+      const ok = data.succeeded?.length || 0;
+      const fail = data.failed?.length || 0;
+      if (ok > 0) toast.success(`Approved ${ok} gift message(s)`);
+      if (fail > 0) toast.error(`${fail} gift(s) failed approval`);
+      setSelectedPendingIds([]);
+      fetchGiftMessages();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Bulk approval failed');
+    } finally {
+      setBulkApproving(false);
+    }
+  };
+
+  const handleReviseSubmit = async () => {
+    if (!reviseItem || !reviseText.trim()) return;
+    setReviseSubmitting(true);
+    try {
+      await adminQuotesService.reviseRejectedGift(reviseItem._id, {
+        text: reviseText.trim(),
+        note: reviseNote.trim(),
+      });
+      toast.success('Gift message revised and returned to pending review');
+      setReviseItem(null);
+      setReviseText('');
+      setReviseNote('');
+      fetchGiftMessages();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to revise gift message');
+    } finally {
+      setReviseSubmitting(false);
+    }
+  };
+
+  const handleCancelRejected = async (item) => {
+    try {
+      await adminQuotesService.cancelRejectedGift(item._id, {
+        cancellationReason: 'Cancelled by admin after rejection',
+        refundStatus: 'pending_manual',
+      });
+      toast.success('Rejected gift marked as cancelled (manual refund pending)');
+      fetchGiftMessages();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to cancel gift');
+    }
+  };
 
   // Create Etsy / TikTok Paid Gift Order modal
   const [showExternalModal, setShowExternalModal] = useState(false);
@@ -333,11 +410,44 @@ export default function AdminGiftMessagesPage() {
             </p>
           </div>
         ) : (
+          <>
+            {(selectedPendingIds.length > 0 || selectedApprovedIds.length > 0) && (
+              <div className="px-4 sm:px-5 py-3 bg-muted/40 border-b border-border flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-foreground">
+                  {selectedPendingIds.length > 0 && `${selectedPendingIds.length} pending selected`}
+                  {selectedPendingIds.length > 0 && selectedApprovedIds.length > 0 && ' · '}
+                  {selectedApprovedIds.length > 0 && `${selectedApprovedIds.length} approved selected`}
+                </span>
+                <div className="flex items-center gap-2">
+                  {selectedPendingIds.length > 0 && (
+                    <Button
+                      size="sm"
+                      disabled={bulkApproving}
+                      onClick={handleBulkApprove}
+                      className="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      {bulkApproving ? 'Approving...' : `Approve Selected (${selectedPendingIds.length})`}
+                    </Button>
+                  )}
+                  {selectedApprovedIds.length > 0 && (
+                    <Button
+                      size="sm"
+                      onClick={() => setShowBulkAssignModal(true)}
+                      className="h-8 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Bulk Assign Tags ({selectedApprovedIds.length})
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
           <div className="divide-y divide-border/60">
             {items.map((item) => {
               const order = item.order || {};
               const source = (order.orderSource || 'website').toLowerCase();
+              const isAssigned = item.assignmentStatus === 'assigned' || Boolean(item.assignedTag);
               const assignedTagCodes = [
+                ...(item.assignedTag?.tagCode ? [item.assignedTag.tagCode] : []),
                 ...(order.assignedTags || []).map((t) => t?.tag?.tagCode).filter(Boolean),
                 ...(order.assignedTag?.tagCode ? [order.assignedTag.tagCode] : []),
               ];
@@ -348,6 +458,24 @@ export default function AdminGiftMessagesPage() {
                   key={item._id}
                   className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 hover:bg-muted/20 transition-colors"
                 >
+                  {/* Selection checkbox for bulk approve / bulk assign */}
+                  {(item.status === 'pending' || (item.status === 'approved' && !isAssigned)) && (
+                    <input
+                      type="checkbox"
+                      aria-label="Select gift"
+                      checked={
+                        item.status === 'pending'
+                          ? selectedPendingIds.includes(item._id)
+                          : selectedApprovedIds.includes(item._id)
+                      }
+                      onChange={() =>
+                        item.status === 'pending'
+                          ? togglePendingSelect(item._id)
+                          : toggleApprovedSelect(item._id)
+                      }
+                      className="mt-1 h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer shrink-0"
+                    />
+                  )}
                   {/* Left: Status & Metadata + Message Information */}
                   <div className="min-w-0 flex-1 space-y-3">
                     {/* Status & Metadata Badges */}
@@ -393,7 +521,7 @@ export default function AdminGiftMessagesPage() {
                   </div>
 
                   {/* Right: Actions */}
-                  {(item.status === 'pending' || item.status === 'approved') && (
+                  {(item.status === 'pending' || item.status === 'approved' || item.status === 'rejected') && (
                     <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-border/50 lg:min-w-[168px] lg:justify-end">
                       {item.status === 'pending' && (
                         <Button
@@ -408,7 +536,7 @@ export default function AdminGiftMessagesPage() {
                           Review
                         </Button>
                       )}
-                      {item.status === 'approved' && (
+                      {item.status === 'approved' && !isAssigned && (
                         <Button
                           size="sm"
                           variant="outline"
@@ -422,12 +550,37 @@ export default function AdminGiftMessagesPage() {
                           Assign to QR Tag
                         </Button>
                       )}
+                      {item.status === 'rejected' && (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setReviseItem(item);
+                              setReviseText(item.text || '');
+                              setReviseNote('');
+                            }}
+                            className="h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer"
+                          >
+                            Revise
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleCancelRejected(item)}
+                            className="h-9 px-3 rounded-xl border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold cursor-pointer"
+                          >
+                            Cancel Gift
+                          </Button>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
               );
             })}
           </div>
+          </>
         )}
       </Card>
 
@@ -670,6 +823,58 @@ export default function AdminGiftMessagesPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Revise Rejected Gift Modal */}
+      <Dialog open={Boolean(reviseItem)} onOpenChange={(open) => !open && setReviseItem(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Revise Rejected Gift Message</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <p className="text-xs text-foreground-secondary">
+              Editing this message preserves the prior rejection history and returns the gift to pending review for fresh approval.
+            </p>
+            <Textarea
+              value={reviseText}
+              onChange={(e) => setReviseText(e.target.value)}
+              maxLength={500}
+              rows={4}
+              placeholder="Updated gift message..."
+            />
+            <Textarea
+              value={reviseNote}
+              onChange={(e) => setReviseNote(e.target.value)}
+              maxLength={500}
+              rows={2}
+              placeholder="Optional revision note (e.g. confirmed with buyer)..."
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReviseItem(null)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={reviseSubmitting || !reviseText.trim()}
+              onClick={handleReviseSubmit}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+            >
+              {reviseSubmitting ? 'Saving...' : 'Save & Return to Pending'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Controlled Bulk QR Tag Assignment Modal */}
+      {showBulkAssignModal && (
+        <BulkAssignTagsModal
+          gifts={items.filter((i) => selectedApprovedIds.includes(i._id))}
+          onClose={() => setShowBulkAssignModal(false)}
+          onCompleted={() => {
+            setSelectedApprovedIds([]);
+            fetchGiftMessages();
+          }}
+        />
+      )}
     </motion.div>
   );
 }
