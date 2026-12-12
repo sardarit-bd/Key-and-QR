@@ -31,34 +31,89 @@ export default function Cart() {
     const [isLoading, setIsLoading] = useState(false);
     const [removingId, setRemovingId] = useState(null);
     const [editingGiftId, setEditingGiftId] = useState(null);
+    const [draftGiftOption, setDraftGiftOption] = useState("same");
     const [draftGiftMessage, setDraftGiftMessage] = useState("");
     const [draftGiftSender, setDraftGiftSender] = useState("");
+    const [draftGiftMessages, setDraftGiftMessages] = useState([]);
 
     const startEditingGift = (item) => {
+        const qty = item.qty || 1;
+        const opt = qty > 1 && item.giftOption === "different" ? "different" : "same";
+        const existingMsgs = Array.isArray(item.giftMessages) ? item.giftMessages : [];
+        const normalizedMsgs = Array.from({ length: qty }, (_, idx) => {
+            const prev = existingMsgs[idx];
+            return {
+                tagIndex: idx + 1,
+                recipientName: prev?.recipientName || "",
+                message: prev?.message || (idx === 0 ? item.giftMessage || "" : ""),
+            };
+        });
         setEditingGiftId(item.id);
-        setDraftGiftMessage(item.giftMessage || "");
+        setDraftGiftOption(opt);
+        setDraftGiftMessage(item.giftMessage || existingMsgs[0]?.message || "");
         setDraftGiftSender(item.giftSenderName || "");
+        setDraftGiftMessages(normalizedMsgs);
     };
 
-    const saveEditingGift = (id) => {
-        if (!draftGiftMessage.trim()) {
-            toast.error("Gift message is required for gift items.");
-            return;
+    const saveEditingGift = (item) => {
+        const qty = item.qty || 1;
+        const useDifferent = qty > 1 && draftGiftOption === "different";
+        if (useDifferent) {
+            const entries = draftGiftMessages.slice(0, qty).map((m, idx) => ({
+                tagIndex: idx + 1,
+                recipientName: m?.recipientName?.trim() || null,
+                message: m?.message?.trim() || "",
+            }));
+            if (entries.length < qty || entries.some((m) => !m.message)) {
+                toast.error("Please enter a gift message for every gift unit.");
+                return;
+            }
+            updateItemGift(item.id, {
+                giftOption: "different",
+                giftMessage: null,
+                giftSenderName: draftGiftSender.trim() || null,
+                giftMessages: entries,
+            });
+        } else {
+            if (!draftGiftMessage.trim()) {
+                toast.error("Gift message is required for gift items.");
+                return;
+            }
+            updateItemGift(item.id, {
+                giftOption: "same",
+                giftMessage: draftGiftMessage.trim(),
+                giftSenderName: draftGiftSender.trim() || null,
+                giftMessages: [],
+            });
         }
-        updateItemGift(id, {
-            giftMessage: draftGiftMessage.trim(),
-            giftSenderName: draftGiftSender.trim() || null,
-        });
         setEditingGiftId(null);
         toast.success("Gift message updated!");
     };
+
+    // Auto-expand gift editor when navigated via Checkout's "Edit in Cart" link (?editGift=<itemId>)
+    useEffect(() => {
+        if (!mounted || !isHydrated || cart.length === 0 || typeof window === "undefined") return;
+        const params = new URLSearchParams(window.location.search);
+        const editGiftParam = params.get("editGift");
+        if (!editGiftParam) return;
+        const target =
+            cart.find((i) => String(i.id) === String(editGiftParam) && i.purchaseType === "gift") ||
+            cart.find((i) => i.purchaseType === "gift");
+        if (target && editingGiftId !== target.id) {
+            startEditingGift(target);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [mounted, isHydrated, cart.length]);
 
     const handleProceedToCheckout = () => {
         if (isValidating || isLoading) return;
         const missingGiftItem = cart.find((item) => {
             if (item.purchaseType !== "gift") return false;
-            if (item.giftOption === "different" && Array.isArray(item.giftMessages) && item.giftMessages.length > 0) {
-                return item.giftMessages.some((m) => !m?.message?.trim());
+            const qty = item.qty || 1;
+            if (item.giftOption === "different" && qty > 1) {
+                const msgs = Array.isArray(item.giftMessages) ? item.giftMessages : [];
+                if (msgs.length < qty) return true;
+                return msgs.slice(0, qty).some((m) => !m?.message?.trim());
             }
             return !item.giftMessage?.trim();
         });
@@ -272,19 +327,86 @@ export default function Cart() {
                                                             {/* Gift Summary / Inline Editor */}
                                                             {editingGiftId === item.id ? (
                                                                 <div className="rounded-xl border border-[#C6922D]/50 bg-[#FDFBF6] p-3 space-y-2.5">
-                                                                    <div>
-                                                                        <label className="block text-[11px] font-semibold text-[#5C5346] mb-1">
-                                                                            Gift Message <span className="text-red-500">*</span>
-                                                                        </label>
-                                                                        <textarea
-                                                                            value={draftGiftMessage}
-                                                                            onChange={(e) => setDraftGiftMessage(e.target.value)}
-                                                                            rows={3}
-                                                                            maxLength={500}
-                                                                            placeholder="Write your personal gift message..."
-                                                                            className="w-full resize-none rounded-lg border border-[#DCD3C1] bg-white p-2 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
-                                                                        />
-                                                                    </div>
+                                                                    {(item.qty || 1) > 1 && (
+                                                                        <div className="flex items-center gap-2">
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => setDraftGiftOption("same")}
+                                                                                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold cursor-pointer border ${
+                                                                                    draftGiftOption === "same"
+                                                                                        ? "bg-[#2E2A24] text-white border-[#2E2A24]"
+                                                                                        : "bg-white text-[#5C5346] border-[#DCD3C1]"
+                                                                                }`}
+                                                                            >
+                                                                                Same message for all
+                                                                            </button>
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => setDraftGiftOption("different")}
+                                                                                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold cursor-pointer border ${
+                                                                                    draftGiftOption === "different"
+                                                                                        ? "bg-[#2E2A24] text-white border-[#2E2A24]"
+                                                                                        : "bg-white text-[#5C5346] border-[#DCD3C1]"
+                                                                                }`}
+                                                                            >
+                                                                                Different message per tag
+                                                                            </button>
+                                                                        </div>
+                                                                    )}
+
+                                                                    {(item.qty || 1) > 1 && draftGiftOption === "different" ? (
+                                                                        <div className="space-y-2">
+                                                                            {Array.from({ length: item.qty || 1 }, (_, idx) => {
+                                                                                const entry = draftGiftMessages[idx] || { tagIndex: idx + 1, recipientName: "", message: "" };
+                                                                                return (
+                                                                                    <div key={idx} className="rounded-lg border border-[#E5DCC8] bg-white p-2.5 space-y-1.5">
+                                                                                        <p className="text-[11px] font-semibold text-[#5C5346]">
+                                                                                            Gift #{idx + 1} <span className="text-red-500">*</span>
+                                                                                        </p>
+                                                                                        <input
+                                                                                            type="text"
+                                                                                            value={entry.recipientName || ""}
+                                                                                            onChange={(e) => {
+                                                                                                const copy = [...draftGiftMessages];
+                                                                                                copy[idx] = { ...entry, recipientName: e.target.value };
+                                                                                                setDraftGiftMessages(copy);
+                                                                                            }}
+                                                                                            maxLength={100}
+                                                                                            placeholder="Recipient name (optional)"
+                                                                                            className="w-full rounded-md border border-[#DCD3C1] bg-[#FDFBF6] px-2 py-1 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
+                                                                                        />
+                                                                                        <textarea
+                                                                                            value={entry.message || ""}
+                                                                                            onChange={(e) => {
+                                                                                                const copy = [...draftGiftMessages];
+                                                                                                copy[idx] = { ...entry, message: e.target.value };
+                                                                                                setDraftGiftMessages(copy);
+                                                                                            }}
+                                                                                            rows={2}
+                                                                                            maxLength={500}
+                                                                                            placeholder={`Write gift message #${idx + 1}...`}
+                                                                                            className="w-full resize-none rounded-md border border-[#DCD3C1] bg-white p-2 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
+                                                                                        />
+                                                                                    </div>
+                                                                                );
+                                                                            })}
+                                                                        </div>
+                                                                    ) : (
+                                                                        <div>
+                                                                            <label className="block text-[11px] font-semibold text-[#5C5346] mb-1">
+                                                                                Gift Message <span className="text-red-500">*</span>
+                                                                            </label>
+                                                                            <textarea
+                                                                                value={draftGiftMessage}
+                                                                                onChange={(e) => setDraftGiftMessage(e.target.value)}
+                                                                                rows={3}
+                                                                                maxLength={500}
+                                                                                placeholder="Write your personal gift message..."
+                                                                                className="w-full resize-none rounded-lg border border-[#DCD3C1] bg-white p-2 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
+                                                                            />
+                                                                        </div>
+                                                                    )}
+
                                                                     <div>
                                                                         <label className="block text-[11px] font-semibold text-[#5C5346] mb-1">
                                                                             From <span className="font-normal text-[#8A7A5C]">(Optional)</span>
@@ -301,7 +423,7 @@ export default function Cart() {
                                                                     <div className="flex items-center gap-2">
                                                                         <button
                                                                             type="button"
-                                                                            onClick={() => saveEditingGift(item.id)}
+                                                                            onClick={() => saveEditingGift(item)}
                                                                             className="inline-flex items-center gap-1 rounded-lg bg-[#2E2A24] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1F1C18] cursor-pointer"
                                                                         >
                                                                             <Check size={12} />
@@ -318,12 +440,37 @@ export default function Cart() {
                                                                     </div>
                                                                 </div>
                                                             ) : (
-                                                                <div className="rounded-xl border border-[#EDE4D0] bg-[#FDF8EE]/80 px-3 py-2 text-xs text-[#5C5346]">
-                                                                    {item.giftMessage ? (
+                                                                <div className="rounded-xl border border-[#EDE4D0] bg-[#FDF8EE]/80 px-3 py-2 text-xs text-[#5C5346] space-y-1.5">
+                                                                    {item.giftOption === "different" && Array.isArray(item.giftMessages) && item.giftMessages.some((m) => m?.message?.trim()) ? (
+                                                                        <>
+                                                                            {item.giftMessages.slice(0, item.qty || 1).map((m, idx) => (
+                                                                                <div key={idx} className="text-xs">
+                                                                                    <span className="font-semibold text-[#5C5346]">
+                                                                                        Gift #{idx + 1}{m?.recipientName ? ` (${m.recipientName})` : ""}:{" "}
+                                                                                    </span>
+                                                                                    {m?.message?.trim() ? (
+                                                                                        <span className="italic text-[#2E2A24]">&ldquo;{m.message}&rdquo;</span>
+                                                                                    ) : (
+                                                                                        <span className="text-[#C25B5B] font-medium">Message required</span>
+                                                                                    )}
+                                                                                </div>
+                                                                            ))}
+                                                                            {item.giftSenderName && (
+                                                                                <p className="pt-0.5 text-[11px] font-medium text-[#8A6D3B]">
+                                                                                    From: {item.giftSenderName}
+                                                                                </p>
+                                                                            )}
+                                                                        </>
+                                                                    ) : item.giftMessage ? (
                                                                         <>
                                                                             <p className="italic text-[#2E2A24] line-clamp-2">
                                                                                 &ldquo;{item.giftMessage}&rdquo;
                                                                             </p>
+                                                                            {(item.qty || 1) > 1 && (
+                                                                                <p className="text-[11px] text-[#8A7A5C]">
+                                                                                    Shared across {item.qty} gift tags
+                                                                                </p>
+                                                                            )}
                                                                             {item.giftSenderName && (
                                                                                 <p className="mt-0.5 text-[11px] font-medium text-[#8A6D3B]">
                                                                                     From: {item.giftSenderName}

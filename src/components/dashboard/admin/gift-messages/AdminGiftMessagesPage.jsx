@@ -67,6 +67,7 @@ const SOURCE_BADGE = {
 
 export default function AdminGiftMessagesPage() {
   const [items, setItems] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPage: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -165,6 +166,7 @@ export default function AdminGiftMessagesPage() {
     orderSource: 'etsy',
     productId: '',
     quantity: 1,
+    giftOption: 'same',
     fullName: '',
     email: '',
     address: '',
@@ -173,22 +175,29 @@ export default function AdminGiftMessagesPage() {
     postalCode: '',
     giftMessage: '',
     giftSenderName: '',
+    giftMessages: [],
   });
   const [extSubmitting, setExtSubmitting] = useState(false);
 
   const fetchGiftMessages = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await adminQuotesService.getPendingQuotes({
+      const res = await adminQuotesService.getGroupedGifts({
         search,
         status,
-        type: 'gift',
         orderSource,
         page,
         limit: 10,
       });
-      setItems(res?.data || []);
-      setMeta(res?.meta || { page: 1, totalPage: 0, total: 0 });
+      const fetchedGroups = res?.data?.groups || [];
+      const pagination = res?.data?.pagination || {};
+      setGroups(fetchedGroups);
+      setItems(fetchedGroups.flatMap((g) => g.gifts || []));
+      setMeta({
+        page: pagination.page || page,
+        totalPage: pagination.totalPages || 1,
+        total: pagination.totalGifts || 0,
+      });
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to load paid gift messages');
     } finally {
@@ -267,24 +276,64 @@ export default function AdminGiftMessagesPage() {
     }
   };
 
+  const handleExtQuantityChange = (rawVal) => {
+    const qty = Math.min(20, Math.max(1, Number(rawVal) || 1));
+    setExtForm((prev) => {
+      const nextMsgs = Array.from({ length: qty }, (_, idx) => {
+        const existing = prev.giftMessages[idx];
+        return existing || { tagIndex: idx + 1, recipientName: '', message: '' };
+      });
+      return {
+        ...prev,
+        quantity: qty,
+        giftOption: qty === 1 ? 'same' : prev.giftOption,
+        giftMessages: nextMsgs,
+      };
+    });
+  };
+
   const handleCreateExternalGift = async (e) => {
     e.preventDefault();
-    if (!extForm.productId || !extForm.fullName.trim() || !extForm.email.trim() || !extForm.giftMessage.trim()) {
-      toast.error('Product, customer name, email, and gift message are required.');
+    const qty = Math.max(1, Number(extForm.quantity) || 1);
+    const isDifferent = qty > 1 && extForm.giftOption === 'different';
+
+    if (!extForm.productId || !extForm.fullName.trim() || !extForm.email.trim()) {
+      toast.error('Product, customer name, and email are required.');
       return;
     }
+    if (isDifferent) {
+      const missing = extForm.giftMessages.slice(0, qty).some((m) => !m?.message?.trim());
+      if (missing) {
+        toast.error('Please enter a gift message for each recipient unit.');
+        return;
+      }
+    } else if (!extForm.giftMessage.trim()) {
+      toast.error('Gift message is required.');
+      return;
+    }
+
     setExtSubmitting(true);
     try {
       await adminQuotesService.createExternalGiftOrder({
         ...extForm,
         purchaseType: 'gift',
         country: 'US',
-        quantity: Number(extForm.quantity) || 1,
+        quantity: qty,
+        giftOption: isDifferent ? 'different' : 'same',
+        giftMessages: isDifferent
+          ? extForm.giftMessages.slice(0, qty).map((m, idx) => ({
+              tagIndex: idx + 1,
+              recipientName: m.recipientName?.trim() || null,
+              message: m.message.trim(),
+            }))
+          : [],
       });
       toast.success(`${extForm.orderSource.toUpperCase()} paid gift order added to approval queue!`);
       setShowExternalModal(false);
       setExtForm((prev) => ({
         ...prev,
+        quantity: 1,
+        giftOption: 'same',
         fullName: '',
         email: '',
         address: '',
@@ -293,6 +342,7 @@ export default function AdminGiftMessagesPage() {
         postalCode: '',
         giftMessage: '',
         giftSenderName: '',
+        giftMessages: [],
       }));
       fetchGiftMessages();
     } catch (err) {
@@ -441,15 +491,47 @@ export default function AdminGiftMessagesPage() {
                 </div>
               </div>
             )}
-          <div className="divide-y divide-border/60">
-            {items.map((item) => {
-              const order = item.order || {};
+          <div className="divide-y divide-border/80">
+            {groups.map((group) => {
+              const groupOrder = group.order || {};
+              const groupSource = (groupOrder.orderSource || 'website').toLowerCase();
+              const summary = groupOrder.giftSummary || {};
+              const totalGifts = summary.total || group.gifts?.length || 0;
+              const approvedGifts = summary.approved || 0;
+              const assignedGifts = summary.assigned || 0;
+
+              return (
+                <div key={groupOrder._id || group.gifts?.[0]?._id} className="bg-background">
+                  {/* Order-level group header */}
+                  <div className="px-4 sm:px-5 py-2.5 bg-muted/30 border-b border-border/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono font-semibold text-foreground">
+                        Order #{groupOrder.orderNumber || String(groupOrder._id || '').slice(-8).toUpperCase()}
+                      </span>
+                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${SOURCE_BADGE[groupSource] || SOURCE_BADGE.website}`}>
+                        {groupSource}
+                      </span>
+                      {groupOrder.shippingAddress?.fullName && (
+                        <span className="text-foreground-secondary">
+                          {groupOrder.shippingAddress.fullName}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] font-medium text-foreground-secondary">
+                      <span>Approved {approvedGifts}/{totalGifts}</span>
+                      <span>·</span>
+                      <span>Assigned {assignedGifts}/{totalGifts}</span>
+                    </div>
+                  </div>
+
+                  {/* Individual Gift Units in this Order */}
+                  <div className="divide-y divide-border/50">
+            {(group.gifts || []).map((item) => {
+              const order = item.order || groupOrder || {};
               const source = (order.orderSource || 'website').toLowerCase();
               const isAssigned = item.assignmentStatus === 'assigned' || Boolean(item.assignedTag);
               const assignedTagCodes = [
                 ...(item.assignedTag?.tagCode ? [item.assignedTag.tagCode] : []),
-                ...(order.assignedTags || []).map((t) => t?.tag?.tagCode).filter(Boolean),
-                ...(order.assignedTag?.tagCode ? [order.assignedTag.tagCode] : []),
               ];
               const uniqueTagCodes = Array.from(new Set(assignedTagCodes));
 
@@ -576,6 +658,10 @@ export default function AdminGiftMessagesPage() {
                       )}
                     </div>
                   )}
+                </div>
+              );
+            })}
+                  </div>
                 </div>
               );
             })}
@@ -784,17 +870,86 @@ export default function AdminGiftMessagesPage() {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium mb-1">Gift Message *</label>
-              <Textarea
-                required
-                rows={3}
-                maxLength={500}
-                value={extForm.giftMessage}
-                onChange={(e) => setExtForm((p) => ({ ...p, giftMessage: e.target.value }))}
-                placeholder="Enter the customer's Etsy / TikTok gift message..."
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium mb-1">Quantity *</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  required
+                  value={extForm.quantity}
+                  onChange={(e) => handleExtQuantityChange(e.target.value)}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                />
+              </div>
+              {Number(extForm.quantity) > 1 && (
+                <div>
+                  <label className="block text-xs font-medium mb-1">Gift Messages Mode</label>
+                  <select
+                    value={extForm.giftOption}
+                    onChange={(e) => setExtForm((p) => ({ ...p, giftOption: e.target.value }))}
+                    className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                  >
+                    <option value="same">Same message for all units</option>
+                    <option value="different">Different message per unit</option>
+                  </select>
+                </div>
+              )}
             </div>
+
+            {Number(extForm.quantity) > 1 && extForm.giftOption === 'different' ? (
+              <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
+                {Array.from({ length: Number(extForm.quantity) || 1 }, (_, idx) => {
+                  const entry = extForm.giftMessages[idx] || { tagIndex: idx + 1, recipientName: '', message: '' };
+                  return (
+                    <div key={idx} className="rounded-lg border border-border p-2.5 space-y-2">
+                      <p className="text-xs font-semibold text-foreground">Gift Unit #{idx + 1}</p>
+                      <input
+                        type="text"
+                        maxLength={100}
+                        placeholder="Recipient Name (optional)"
+                        value={entry.recipientName || ''}
+                        onChange={(e) =>
+                          setExtForm((prev) => {
+                            const copy = [...prev.giftMessages];
+                            copy[idx] = { ...entry, recipientName: e.target.value };
+                            return { ...prev, giftMessages: copy };
+                          })
+                        }
+                        className="w-full rounded-lg border border-border bg-background px-2.5 py-1 text-xs"
+                      />
+                      <Textarea
+                        required
+                        rows={2}
+                        maxLength={500}
+                        value={entry.message || ''}
+                        onChange={(e) =>
+                          setExtForm((prev) => {
+                            const copy = [...prev.giftMessages];
+                            copy[idx] = { ...entry, message: e.target.value };
+                            return { ...prev, giftMessages: copy };
+                          })
+                        }
+                        placeholder={`Gift message for unit #${idx + 1}...`}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-medium mb-1">Gift Message *</label>
+                <Textarea
+                  required
+                  rows={3}
+                  maxLength={500}
+                  value={extForm.giftMessage}
+                  onChange={(e) => setExtForm((p) => ({ ...p, giftMessage: e.target.value }))}
+                  placeholder="Enter the customer's Etsy / TikTok gift message..."
+                />
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-medium mb-1">From (Optional)</label>

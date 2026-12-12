@@ -838,29 +838,100 @@ export default function Checkout() {
                                         </button>
                                     </div>
 
-                                    {/* Read-only Gift Summary (Entered once on Product/Cart — no duplicate input here) */}
+                                    {/* Read-only Gift Summary (Rendered directly from authoritative cart state) */}
                                     {hasGiftItems && (
-                                        <div className="rounded-xl border border-[#C6922D]/35 bg-[#FDF8EE] p-4 space-y-2">
+                                        <div className="rounded-xl border border-[#C6922D]/35 bg-[#FDF8EE] p-4 space-y-3">
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A6782B]">
                                                     <Gift size={13} className="text-[#C6922D]" />
                                                     Gift Message Summary
                                                 </span>
                                                 <Link
-                                                    href="/cart"
+                                                    href={checkoutGiftItems[0]?.id ? `/cart?editGift=${checkoutGiftItems[0].id}` : "/cart"}
                                                     className="text-xs font-semibold text-[#A6782B] hover:underline"
                                                 >
                                                     Edit in Cart
                                                 </Link>
                                             </div>
-                                            <p className="italic text-xs sm:text-sm text-[#2E2A24] leading-relaxed whitespace-pre-wrap">
-                                                &ldquo;{checkoutGiftItems[0]?.giftMessage || formData.giftMessage}&rdquo;
-                                            </p>
-                                            {(checkoutGiftItems[0]?.giftSenderName || formData.giftSenderName) && (
-                                                <p className="text-xs font-medium text-[#8A6D3B]">
-                                                    From: {checkoutGiftItems[0]?.giftSenderName || formData.giftSenderName}
-                                                </p>
-                                            )}
+
+                                            <div className="space-y-3">
+                                                {checkoutGiftItems.map((giftItem, itemIdx) => {
+                                                    const qty = giftItem.qty || 1;
+                                                    const hasDifferentMsgs =
+                                                        giftItem.giftOption === "different" &&
+                                                        Array.isArray(giftItem.giftMessages) &&
+                                                        giftItem.giftMessages.some((m) => m?.message?.trim());
+                                                    const sharedMsg = giftItem.giftMessage?.trim() || formData.giftMessage?.trim() || "";
+                                                    const sender = giftItem.giftSenderName?.trim() || formData.giftSenderName?.trim() || "";
+
+                                                    return (
+                                                        <div
+                                                            key={giftItem.id || itemIdx}
+                                                            className="space-y-1.5 pt-2 first:pt-0 border-t first:border-t-0 border-[#E5DCC8]"
+                                                        >
+                                                            {checkoutGiftItems.length > 1 && (
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <p className="text-xs font-semibold text-[#2E2A24]">
+                                                                        {giftItem.name} (×{qty})
+                                                                    </p>
+                                                                    <Link
+                                                                        href={`/cart?editGift=${giftItem.id}`}
+                                                                        className="text-[11px] font-semibold text-[#A6782B] hover:underline"
+                                                                    >
+                                                                        Edit
+                                                                    </Link>
+                                                                </div>
+                                                            )}
+
+                                                            {hasDifferentMsgs ? (
+                                                                <div className="space-y-2">
+                                                                    {giftItem.giftMessages.slice(0, qty).map((entry, idx) => (
+                                                                        <div
+                                                                            key={idx}
+                                                                            className="rounded-lg border border-[#EDE4D0] bg-white/70 px-3 py-2 space-y-0.5"
+                                                                        >
+                                                                            <p className="text-[11px] font-semibold text-[#8A6D3B]">
+                                                                                Gift #{entry?.tagIndex || idx + 1}
+                                                                                {entry?.recipientName ? ` · For ${entry.recipientName}` : ""}
+                                                                            </p>
+                                                                            {entry?.message?.trim() ? (
+                                                                                <p className="italic text-xs sm:text-sm text-[#2E2A24] leading-relaxed whitespace-pre-wrap">
+                                                                                    &ldquo;{entry.message.trim()}&rdquo;
+                                                                                </p>
+                                                                            ) : (
+                                                                                <p className="text-xs font-medium text-[#C25B5B]">
+                                                                                    Message missing — click Edit in Cart
+                                                                                </p>
+                                                                            )}
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            ) : sharedMsg ? (
+                                                                <div className="space-y-1">
+                                                                    <p className="italic text-xs sm:text-sm text-[#2E2A24] leading-relaxed whitespace-pre-wrap">
+                                                                        &ldquo;{sharedMsg}&rdquo;
+                                                                    </p>
+                                                                    {qty > 1 && (
+                                                                        <p className="text-[11px] font-medium text-[#8A7A5C]">
+                                                                            Applies to all {qty} gift units
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            ) : (
+                                                                <p className="text-xs font-medium text-[#C25B5B]">
+                                                                    Gift message missing — click Edit in Cart to add one.
+                                                                </p>
+                                                            )}
+
+                                                            {sender && (
+                                                                <p className="text-xs font-medium text-[#8A6D3B]">
+                                                                    From: {sender}
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
                                         </div>
                                     )}
                                 </div>
