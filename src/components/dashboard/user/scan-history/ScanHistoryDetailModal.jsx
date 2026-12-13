@@ -17,6 +17,12 @@ import useShareQuote from '@/hooks/useShareQuote';
 import ShareQuoteModal from '@/components/public/quote/ShareQuoteModal';
 import VisualQuoteAudioPlayer from '@/components/public/quote/VisualQuoteAudioPlayer';
 import { stopAllAudio } from '@/lib/audioCoordinator';
+import {
+  resolveQuoteArtwork,
+  resolveQuoteDisplayAuthor,
+  resolveQuoteAudioTrack,
+  detectImageOrientation,
+} from '@/lib/utils/quoteArtwork.utils';
 
 // Light, cheap entrance — no spring physics, no layout thrash.
 const BACKDROP_VARIANTS = {
@@ -95,33 +101,32 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
   const chip = getCategoryChipTheme(category);
   const chipClass = `${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`.trim();
   const quoteText = quote?.text || (data?.category === 'personal' ? 'Personal Message' : 'Inspiration Quote');
-  const quoteAuthor = quote?.author || (data?.category === 'personal' ? 'Personal Tag' : 'MyInspireTag');
-  const backgroundImage =
-    quote?.renderedImages?.desktop?.url ||
-    quote?.renderedImages?.mobile?.url ||
-    quote?.image?.url ||
-    (typeof quote?.image === 'string' ? quote.image : null) ||
-    resolveBackgroundImage(category);
+  const displayAuthor = resolveQuoteDisplayAuthor(quote, categoryLabel);
+  const {
+    mobileSrc,
+    desktopSrc,
+    hasRenderedArtwork,
+    knownOrientation,
+  } = resolveQuoteArtwork(quote);
+  const backgroundImage = desktopSrc || resolveBackgroundImage(category);
+
+  const [detectedOrientation, setDetectedOrientation] = useState(null);
+
+  useEffect(() => {
+    setDetectedOrientation(null);
+  }, [desktopSrc, mobileSrc]);
+
+  const isPortraitArtwork =
+    hasRenderedArtwork && (knownOrientation || detectedOrientation) === 'portrait';
+
+  const handleImageLoad = (e) => {
+    const img = e.currentTarget;
+    const orientation = detectImageOrientation(img?.naturalWidth, img?.naturalHeight);
+    if (orientation) setDetectedOrientation(orientation);
+  };
 
   // Extract optional audio track from historical quote payload
-  const audioTrack = useMemo(() => {
-    const rawAudio =
-      quote?.audioTrack ||
-      quote?.backgroundMusic ||
-      quote?.editorData?.desktop?.elements?.find((e) => e.type === 'audio' && e.audioData?.source)?.audioData ||
-      quote?.editorData?.mobile?.elements?.find((e) => e.type === 'audio' && e.audioData?.source)?.audioData ||
-      quote?.editorData?.desktop?.audio ||
-      quote?.editorData?.mobile?.audio ||
-      quote?.audio ||
-      quote?.audioUrl ||
-      null;
-
-    if (!rawAudio) return null;
-    if (typeof rawAudio === 'string') return { source: rawAudio, loop: true };
-    if (rawAudio?.source) return rawAudio;
-    if (rawAudio?.url) return { ...rawAudio, source: rawAudio.url };
-    return null;
-  }, [quote]);
+  const audioTrack = useMemo(() => resolveQuoteAudioTrack(quote), [quote]);
 
   const revealTimestamp = data?.receivedAt || data?.revealedAt || data?.createdAt;
   const formattedDate = revealTimestamp
@@ -137,14 +142,14 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
     shareQuote({
       quoteId: quote?._id,
       text: quoteText,
-      author: quoteAuthor,
+      author: displayAuthor || undefined,
       category,
       imageUrl: backgroundImage,
     });
   };
 
   const handleCopy = () => {
-    const text = `"${quoteText}" — ${quoteAuthor}`;
+    const text = displayAuthor ? `"${quoteText}" — ${displayAuthor}` : `"${quoteText}"`;
     navigator.clipboard?.writeText(text);
     toast.success('Quote copied!');
   };
@@ -165,7 +170,9 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="relative w-full max-w-lg overflow-hidden rounded-xl border border-white/6 bg-card shadow-[0_32px_80px_-24px_rgb(0_0_0/0.6)] max-h-[90vh] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/95 light:shadow-[0_32px_80px_-28px_rgba(100,72,24,0.4)]"
+          className={`relative w-full ${
+            isPortraitArtwork ? 'max-w-[380px] sm:max-w-[400px]' : 'max-w-lg sm:max-w-2xl'
+          } overflow-hidden rounded-xl border border-white/6 bg-card shadow-[0_32px_80px_-24px_rgb(0_0_0/0.6)] max-h-[90vh] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/95 light:shadow-[0_32px_80px_-28px_rgba(100,72,24,0.4)]`}
           onClick={(e) => e.stopPropagation()}
           tabIndex={-1}
           role="dialog"
@@ -196,50 +203,74 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
 
           <div className="relative z-10 max-h-[90vh] overflow-y-auto">
             {/* Hero image */}
-            <div
-              className="relative h-56 w-full bg-cover bg-center"
-              style={
-                backgroundImage
-                  ? { backgroundImage: `url(${backgroundImage})` }
-                  : { background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%)' }
-              }
-            >
-              {/* Dark-mode cinematic overlay */}
-              <div className="absolute inset-0 hidden bg-gradient-to-b from-black/35 via-black/15 to-card dark:block" />
-              <div
-                className="pointer-events-none absolute inset-0 hidden dark:block"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 90% 70% at 50% 100%, rgba(0,0,0,0.4) 0%, transparent 70%)',
-                }}
-              />
-              {/* Light-mode warm ivory blend into the card body */}
-              <div className="pointer-events-none absolute inset-0 light:bg-gradient-to-b light:from-[#FDFBF6]/30 light:via-[#F8F2E7]/20 light:to-[#FBF7EF]" />
-
-              {/* Category chip */}
-              <div className="absolute left-5 top-5">
-                <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold capitalize backdrop-blur-md ${chipClass}`}>
-                  {categoryLabel}
-                </span>
+            {hasRenderedArtwork ? (
+              <div className="relative w-full flex items-center justify-center">
+                <picture className="block w-full">
+                  {mobileSrc && <source media="(max-width: 639px)" srcSet={mobileSrc} />}
+                  <img
+                    src={desktopSrc || mobileSrc}
+                    alt={quoteText}
+                    onLoad={handleImageLoad}
+                    className="w-full h-auto max-h-[65vh] object-contain mx-auto block"
+                  />
+                </picture>
+                {/* Category chip */}
+                <div className="absolute left-5 top-5">
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold capitalize backdrop-blur-md ${chipClass}`}>
+                    {categoryLabel}
+                  </span>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div
+                className="relative h-56 w-full bg-cover bg-center"
+                style={
+                  backgroundImage
+                    ? { backgroundImage: `url(${backgroundImage})` }
+                    : { background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%)' }
+                }
+              >
+                {/* Dark-mode cinematic overlay */}
+                <div className="absolute inset-0 hidden bg-gradient-to-b from-black/35 via-black/15 to-card dark:block" />
+                <div
+                  className="pointer-events-none absolute inset-0 hidden dark:block"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 90% 70% at 50% 100%, rgba(0,0,0,0.4) 0%, transparent 70%)',
+                  }}
+                />
+                {/* Light-mode warm ivory blend into the card body */}
+                <div className="pointer-events-none absolute inset-0 light:bg-gradient-to-b light:from-[#FDFBF6]/30 light:via-[#F8F2E7]/20 light:to-[#FBF7EF]" />
+
+                {/* Category chip */}
+                <div className="absolute left-5 top-5">
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold capitalize backdrop-blur-md ${chipClass}`}>
+                    {categoryLabel}
+                  </span>
+                </div>
+              </div>
+            )}
 
             {/* Body */}
             <div className="px-6 pb-6 sm:px-8 sm:pb-8">
-              {/* Quote */}
-              <div className="relative -mt-6 text-center">
-                <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/15 shadow-[0_0_20px_-4px_rgba(52,211,153,0.3)] backdrop-blur-sm">
-                  <QuoteIcon className="h-5 w-5 text-emerald-400" />
-                </div>
-                <p className="text-xl leading-[1.55] font-medium text-foreground sm:text-[22px]">
-                  &ldquo;{quoteText}&rdquo;
-                </p>
+              {/* Quote text — only for legacy/background-only quotes without embedded rendered artwork */}
+              {!hasRenderedArtwork && (
+                <div className="relative -mt-6 text-center">
+                  <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/15 shadow-[0_0_20px_-4px_rgba(52,211,153,0.3)] backdrop-blur-sm">
+                    <QuoteIcon className="h-5 w-5 text-emerald-400" />
+                  </div>
+                  <p className="text-xl leading-[1.55] font-medium text-foreground sm:text-[22px]">
+                    &ldquo;{quoteText}&rdquo;
+                  </p>
 
-                {/* Author */}
-                <p className="mt-3 text-sm font-medium text-accent">
-                  — {quoteAuthor} —
-                </p>
-              </div>
+                  {/* Author */}
+                  {displayAuthor && (
+                    <p className="mt-3 text-sm font-medium text-accent">
+                      — {displayAuthor} —
+                    </p>
+                  )}
+                </div>
+              )}
 
               {/* Detail rows */}
               <div className="mt-6 space-y-2.5 rounded-2xl border border-white/6 bg-background-secondary/40 p-4 text-sm text-foreground-tertiary light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/60">

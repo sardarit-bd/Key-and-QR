@@ -10,6 +10,7 @@ import {
   ScanHistorySkeleton,
 } from '@/components/dashboard/user/scan-history';
 import useScanHistory from '@/hooks/scan-history/useScanHistory';
+import DashboardPageContainer from '@/components/dashboard/shared/DashboardPageContainer';
 
 /**
  * Latest Quotes Page (Customer Dashboard)
@@ -37,12 +38,12 @@ export default function ScanHistoryPage() {
   if (loading && latestQuotes.length === 0) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+        <DashboardPageContainer size="compact">
           <ScanHistoryHeader />
           <div className="mt-6">
             <ScanHistorySkeleton />
           </div>
-        </div>
+        </DashboardPageContainer>
       </div>
     );
   }
@@ -51,12 +52,12 @@ export default function ScanHistoryPage() {
   if (error) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+        <DashboardPageContainer size="compact">
           <ScanHistoryHeader />
           <div className="mt-6">
             <ScanHistoryErrorState error={error} onRetry={fetchHistory} />
           </div>
-        </div>
+        </DashboardPageContainer>
       </div>
     );
   }
@@ -65,12 +66,12 @@ export default function ScanHistoryPage() {
   if (!loading && latestQuotes.length === 0) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+        <DashboardPageContainer size="compact">
           <ScanHistoryHeader />
           <div className="mt-6">
             <ScanHistoryEmptyState />
           </div>
-        </div>
+        </DashboardPageContainer>
       </div>
     );
   }
@@ -82,22 +83,22 @@ export default function ScanHistoryPage() {
       transition={{ duration: 0.3 }}
       className="min-h-screen bg-background"
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-24">
+      <DashboardPageContainer size="compact" className="pb-24">
         {/* Header */}
         <ScanHistoryHeader />
 
         {/* Latest 2 Revealed Quotes */}
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {latestQuotes.map((item) => (
+        <div className="mt-8 grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+          {latestQuotes.map((item, idx) => (
             <ScanHistoryCard
-              key={item._id}
+              key={item._id || item.receivedQuoteId || item.quote?._id || `quote-${idx}`}
               item={item}
               onViewDetail={viewDetail}
               view="grid"
             />
           ))}
         </div>
-      </div>
+      </DashboardPageContainer>
 
       {/* Quote Detail Modal (View, Save, Share) */}
       <ScanHistoryDetailModal

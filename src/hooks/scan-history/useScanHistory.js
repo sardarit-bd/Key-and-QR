@@ -32,6 +32,7 @@ const normalizeLatestQuoteItem = (item) => {
 export const useScanHistory = () => {
   const router = useRouter();
   const { user, isInitialized } = useAuthStore();
+  const userId = user?._id || user?.id || null;
 
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,17 +42,17 @@ export const useScanHistory = () => {
 
   // Check authentication
   useEffect(() => {
-    if (isInitialized && !user) {
+    if (isInitialized && !userId) {
       router.push('/login?redirect=/dashboard/user/scan-history');
     }
-  }, [isInitialized, user, router]);
+  }, [isInitialized, userId, router]);
 
   /**
    * Fetch the 2 most recently revealed quotes (from received-quotes history,
    * falling back to scan history if no received-quotes exist yet).
    */
   const fetchHistory = useCallback(async () => {
-    if (!user) return;
+    if (!userId) return;
 
     setLoading(true);
     setError(null);
@@ -97,7 +98,7 @@ export const useScanHistory = () => {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   const viewDetail = useCallback((item) => {
     setSelectedItem(item);
@@ -110,10 +111,10 @@ export const useScanHistory = () => {
   }, []);
 
   useEffect(() => {
-    if (user && isInitialized) {
+    if (userId && isInitialized) {
       fetchHistory();
     }
-  }, [user, isInitialized, fetchHistory]);
+  }, [userId, isInitialized, fetchHistory]);
 
   return {
     history,

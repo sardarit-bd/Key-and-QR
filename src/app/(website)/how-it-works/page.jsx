@@ -61,6 +61,7 @@ export default function HowItWorksPage() {
  src="/how-it-works/divider.png"
  alt="divider"
  fill
+ sizes="(max-width: 1280px) 280px, 380px"
  className="object-contain"
  />
  </div>
@@ -74,6 +75,7 @@ export default function HowItWorksPage() {
  src="/how-it-works/divider.png"
  alt="divider"
  fill
+ sizes="(max-width: 1280px) 280px, 380px"
  className="object-contain"
  />
  </div>
@@ -95,6 +97,7 @@ export default function HowItWorksPage() {
  src={step.image}
  alt={step.title}
  fill
+ sizes="(max-width: 1280px) 320px, 380px"
  className="object-contain"
  />
  </div>
@@ -129,6 +132,7 @@ export default function HowItWorksPage() {
  src={step.image}
  alt={step.title}
  fill
+ sizes="220px"
  className="object-contain"
  />
  </div>
@@ -162,6 +166,7 @@ export default function HowItWorksPage() {
  src={step.image}
  alt={step.title}
  fill
+ sizes="240px"
  className="object-contain"
  />
  </div>

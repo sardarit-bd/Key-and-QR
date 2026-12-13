@@ -16,71 +16,18 @@ import {
 import VisualQuoteRenderer from '@/components/public/quote/VisualQuoteRenderer';
 import VisualQuoteAudioPlayer from '@/components/public/quote/VisualQuoteAudioPlayer';
 import FloatingQuoteControls from '@/components/public/quote/FloatingQuoteControls';
-
-function resolveQuoteAudioTrack(quote) {
-  if (!quote || typeof quote !== 'object') return null;
-  const ed = quote.editorData || quote.quote?.editorData;
-  const rawAudio =
-    ed?.desktop?.elements?.find((e) => e.type === 'audio' && e.audioData?.source)?.audioData ||
-    ed?.mobile?.elements?.find((e) => e.type === 'audio' && e.audioData?.source)?.audioData ||
-    ed?.desktop?.audio ||
-    ed?.mobile?.audio ||
-    quote.music ||
-    quote.audio ||
-    quote.audioUrl ||
-    quote.musicUrl ||
-    null;
-
-  if (!rawAudio) return null;
-  if (typeof rawAudio === 'string') return { source: rawAudio, loop: true };
-  if (rawAudio?.source) return rawAudio;
-  if (rawAudio?.url) return { ...rawAudio, source: rawAudio.url };
-  return null;
-}
-
-function resolveQuoteArtwork(quote) {
-  if (!quote || typeof quote !== 'object') return null;
-  return (
-    quote.renderedImages?.desktop?.url ||
-    quote.renderedImages?.mobile?.url ||
-    quote.quote?.renderedImages?.desktop?.url ||
-    quote.quote?.renderedImages?.mobile?.url ||
-    (typeof quote.imageUrl === 'string' && quote.imageUrl ? quote.imageUrl : null) ||
-    quote.image?.url ||
-    (typeof quote.image === 'string' && (quote.image.startsWith('http') || quote.image.startsWith('/')) ? quote.image : null) ||
-    null
-  );
-}
-
-function resolveAuthorName(quote, categoryLabel) {
-  const rawAuthor = typeof quote?.author === 'string' ? quote.author.trim() : '';
-  if (!rawAuthor) return 'MyInspireTag';
-  const lower = rawAuthor.toLowerCase();
-  if (
-    lower === 'unknown' ||
-    lower === 'undefined' ||
-    lower === 'null' ||
-    (quote?.category && lower === quote.category.toLowerCase()) ||
-    (categoryLabel && lower === categoryLabel.toLowerCase())
-  ) {
-    return 'MyInspireTag';
-  }
-  return rawAuthor;
-}
-
-function getDisplayTitle(quote, categoryLabel) {
-  if (quote?.title?.trim()) return quote.title.trim();
-  if (quote?.text?.trim()) return quote.text.trim();
-  if (quote?.description?.trim()) return quote.description.trim();
-  const cat = (categoryLabel || '').trim();
-  if (!cat) return 'Visual Quote';
-  if (/inspiration/i.test(cat)) return 'Inspirational Quote';
-  return `${cat} Quote`;
-}
+import {
+  resolveQuoteArtwork,
+  resolveQuoteDisplayAuthor,
+  resolveQuoteAudioTrack,
+  detectImageOrientation,
+  getDisplayTitle,
+} from '@/lib/utils/quoteArtwork.utils';
 
 export default function FavoriteCard({ favorite, view = 'grid', onRemove, onViewDetail, onShare }) {
   const [isRemoving, setIsRemoving] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [detectedOrientation, setDetectedOrientation] = useState(null);
   const quote = favorite?.quote;
 
   if (!quote || typeof quote !== 'object') return null;
@@ -89,15 +36,23 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
   const categoryLabel = getCategoryLabel(category);
   const chip = getCategoryChipTheme(category);
 
-  // Clean author fallback (never duplicates category label)
-  const authorName = resolveAuthorName(quote, categoryLabel);
+  // Clean author (hidden when missing or 'Unknown')
+  const authorName = resolveQuoteDisplayAuthor(quote, categoryLabel);
 
   // Clean text and title fallbacks without string concatenation duplication
   const quoteText = quote.text?.trim() || '';
   const fallbackTitle = getDisplayTitle(quote, categoryLabel);
 
-  const rawArtworkUrl = resolveQuoteArtwork(quote);
-  const artworkUrl = imageError ? null : rawArtworkUrl;
+  const { mobileSrc, desktopSrc, knownOrientation } = resolveQuoteArtwork(quote);
+  const artworkUrl = imageError ? null : (desktopSrc || mobileSrc);
+  const isPortraitArtwork =
+    Boolean(artworkUrl) && (knownOrientation || detectedOrientation) === 'portrait';
+
+  const handleImageLoad = (e) => {
+    const img = e.currentTarget;
+    const orientation = detectImageOrientation(img?.naturalWidth, img?.naturalHeight);
+    if (orientation) setDetectedOrientation(orientation);
+  };
 
   const editorData = quote.editorData || quote.quote?.editorData;
   const hasCanvasElements = Boolean(
@@ -126,7 +81,7 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
       onShare({
         quoteId: quote._id,
         text: quoteText || quote.description?.trim() || fallbackTitle,
-        author: authorName,
+        author: authorName || undefined,
         category: quote.category,
         imageUrl: artworkUrl,
       });
@@ -134,11 +89,12 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
   };
 
   const handleCopy = () => {
-    const textToCopy = quoteText
-      ? `"${quoteText}" — ${authorName}`
+    const baseText = quoteText
+      ? `"${quoteText}"`
       : quote.description?.trim()
-      ? `${quote.description.trim()} — ${authorName}`
-      : `"${fallbackTitle}" — ${authorName}`;
+      ? quote.description.trim()
+      : `"${fallbackTitle}"`;
+    const textToCopy = authorName ? `${baseText} — ${authorName}` : baseText;
     navigator.clipboard?.writeText(textToCopy);
     toast.success('Quote copied!');
   };
@@ -188,7 +144,7 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
             {quoteText ? `“${quoteText}”` : quote.description?.trim() || fallbackTitle}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-foreground-tertiary">{authorName}</span>
+            {authorName && <span className="text-xs text-foreground-tertiary">{authorName}</span>}
             <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`}>{categoryLabel}</span>
             {formattedDate && <span className="flex items-center gap-1 text-[10px] text-foreground-tertiary"><Calendar className="h-3 w-3" />{formattedDate}</span>}
           </div>
@@ -216,18 +172,29 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
       animate={{ opacity: 1, scale: 1 }}
       whileHover={{ scale: 1.015, y: -4 }}
       transition={{ duration: 0.25, ease: 'easeOut' }}
-      className={`group relative overflow-hidden ${FAVORITE_CARD_SURFACE} ${FAVORITE_HOVER} transition-all duration-300 w-full aspect-[375/667] sm:aspect-[16/9] sm:min-h-[240px] flex flex-col justify-between`}
+      className={`group relative overflow-hidden ${FAVORITE_CARD_SURFACE} ${FAVORITE_HOVER} transition-all duration-300 ${
+        hasVisualArtwork && artworkUrl
+          ? isPortraitArtwork
+            ? 'mx-auto w-full max-w-[340px] flex flex-col'
+            : 'w-full flex flex-col'
+          : 'w-full aspect-[375/667] sm:aspect-[16/9] sm:min-h-[240px] flex flex-col justify-between'
+      }`}
     >
       {hasVisualArtwork ? (
         <>
-          <div className="absolute inset-0 z-0 bg-black/60 overflow-hidden flex items-center justify-center">
+          <div className={artworkUrl ? 'relative w-full overflow-hidden' : 'absolute inset-0 z-0 overflow-hidden flex items-center justify-center'}>
             {artworkUrl ? (
-              <img
-                src={artworkUrl}
-                alt={quoteText || fallbackTitle}
-                onError={() => setImageError(true)}
-                className="w-full h-full object-cover sm:object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-              />
+              <picture className="block w-full">
+                {mobileSrc && <source media="(max-width: 639px)" srcSet={mobileSrc} />}
+                <img
+                  src={desktopSrc || mobileSrc}
+                  alt={quoteText || fallbackTitle}
+                  loading="lazy"
+                  onLoad={handleImageLoad}
+                  onError={() => setImageError(true)}
+                  className="block w-full h-auto transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                />
+              </picture>
             ) : hasCanvasElements ? (
               <div className="w-full h-full flex items-center justify-center overflow-hidden pointer-events-none">
                 <VisualQuoteRenderer
@@ -238,21 +205,23 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
                 />
               </div>
             ) : null}
-          </div>
 
-          <div className="pointer-events-none relative z-10 p-3 flex items-start justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/95 backdrop-blur-md light:border-[#E8DFCE]/80 light:bg-white/70 light:text-[#4A3C2D]">
-              {authorName}
-            </span>
-            <div className="flex items-center gap-1.5">
-              {audioTrack?.source && (
-                <div className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
-                  <VisualQuoteAudioPlayer track={audioTrack} compact />
-                </div>
-              )}
-              <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize backdrop-blur-md shadow-sm ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`}>
-                {categoryLabel}
-              </span>
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 p-3 flex items-start justify-between gap-2">
+              {authorName ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/95 backdrop-blur-md light:border-[#E8DFCE]/80 light:bg-white/70 light:text-[#4A3C2D]">
+                  {authorName}
+                </span>
+              ) : <span />}
+              <div className="flex items-center gap-1.5">
+                {audioTrack?.source && (
+                  <div className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+                    <VisualQuoteAudioPlayer track={audioTrack} compact />
+                  </div>
+                )}
+                <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize backdrop-blur-md shadow-sm ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`}>
+                  {categoryLabel}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -281,9 +250,11 @@ export default function FavoriteCard({ favorite, view = 'grid', onRemove, onView
           <div className="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
 
           <div className="pointer-events-none relative z-10 p-3 flex items-start justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/95 backdrop-blur-md light:border-[#E8DFCE]/80 light:bg-white/70 light:text-[#4A3C2D]">
-              {authorName}
-            </span>
+            {authorName ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/95 backdrop-blur-md light:border-[#E8DFCE]/80 light:bg-white/70 light:text-[#4A3C2D]">
+                {authorName}
+              </span>
+            ) : <span />}
             <div className="flex items-center gap-1.5">
               {audioTrack?.source && (
                 <div className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
