@@ -139,28 +139,129 @@ export function formatShareText(quote) {
   return `"${text}"`;
 }
 
+function resolveImageExtension(mimeType = "", imageUrl = "") {
+  const mime = (mimeType || "").toLowerCase();
+  if (mime.includes("png")) return "png";
+  if (mime.includes("jpeg") || mime.includes("jpg")) return "jpg";
+  if (mime.includes("webp")) return "webp";
+
+  const cleanUrl = (imageUrl || "").split("?")[0].toLowerCase();
+  if (cleanUrl.endsWith(".png")) return "png";
+  if (cleanUrl.endsWith(".jpg") || cleanUrl.endsWith(".jpeg")) return "jpg";
+  if (cleanUrl.endsWith(".webp")) return "webp";
+  return "webp";
+}
+
 /**
- * Downloads a quote artwork image to the user's device.
+ * Builds a clean, meaningful filename for a quote artwork download/share
+ * preserving its original image format (no watermark, no re-encoding).
  */
-export async function downloadQuoteArtwork(imageUrl, filename = "myinspiretag-inspiration.webp") {
+export function buildQuoteImageFilename(quoteData = null, mimeType = "", imageUrl = "") {
+  const ext = resolveImageExtension(mimeType, imageUrl);
+  const rawSlugSource =
+    (typeof quoteData?.text === "string" && quoteData.text.trim()) ||
+    (typeof quoteData?.quote === "string" && quoteData.quote.trim()) ||
+    (typeof quoteData?.category === "string" && quoteData.category.trim()) ||
+    quoteData?.quoteId ||
+    quoteData?._id ||
+    quoteData?.id ||
+    "inspiration";
+
+  const slug = String(rawSlugSource)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+
+  return `quote-${slug || "inspiration"}.${ext}`;
+}
+
+/**
+ * Fetches the original quote artwork as a Blob and File (no watermark, no compression).
+ */
+export async function fetchQuoteArtworkFile(imageUrl, quoteData = null) {
+  if (!imageUrl) {
+    throw new Error("No artwork URL available");
+  }
+
+  const response = await fetch(imageUrl, { mode: "cors" });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image (${response.status})`);
+  }
+
+  const blob = await response.blob();
+  const mimeType = blob.type || "image/webp";
+  const filename = buildQuoteImageFilename(quoteData, mimeType, imageUrl);
+  const file =
+    typeof File !== "undefined"
+      ? new File([blob], filename, { type: mimeType })
+      : null;
+
+  return { blob, file, filename, mimeType };
+}
+
+/**
+ * Shares the actual quote artwork image file via the Web Share API
+ * when `navigator.canShare({ files })` and `navigator.share()` are supported.
+ * Never claims success unless native sharing actually completes.
+ */
+export async function shareQuoteImageFile(imageUrl, quoteData = null) {
+  if (
+    typeof navigator === "undefined" ||
+    typeof navigator.share !== "function" ||
+    typeof navigator.canShare !== "function"
+  ) {
+    return { shared: false, unsupported: true };
+  }
+
+  const { file } = await fetchQuoteArtworkFile(imageUrl, quoteData);
+  if (!file || !navigator.canShare({ files: [file] })) {
+    return { shared: false, unsupported: true };
+  }
+
+  try {
+    await navigator.share({
+      files: [file],
+      title: "Daily Inspiration",
+    });
+    return { shared: true };
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      return { shared: false, cancelled: true };
+    }
+    throw err;
+  }
+}
+
+/**
+ * Downloads the original quote artwork image to the user's device
+ * preserving its original visual quality, aspect ratio, and format (no watermark).
+ */
+export async function downloadQuoteArtwork(imageUrl, filenameOrQuoteData = null) {
   if (!imageUrl) {
     throw new Error("No artwork URL available to download");
   }
 
-  const response = await fetch(imageUrl);
-  if (!response.ok) {
-    throw new Error("Failed to fetch image data");
-  }
+  const explicitFilename =
+    typeof filenameOrQuoteData === "string" && filenameOrQuoteData.trim()
+      ? filenameOrQuoteData.trim()
+      : null;
+  const quoteData =
+    filenameOrQuoteData && typeof filenameOrQuoteData === "object"
+      ? filenameOrQuoteData
+      : null;
 
-  const blob = await response.blob();
+  const { blob, filename } = await fetchQuoteArtworkFile(imageUrl, quoteData);
+  const finalFilename = explicitFilename || filename;
   const blobUrl = URL.createObjectURL(blob);
 
   const link = document.createElement("a");
   link.href = blobUrl;
-  link.download = filename;
+  link.download = finalFilename;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
 
   setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  return { filename: finalFilename };
 }
