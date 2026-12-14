@@ -54,6 +54,17 @@ export default function DashboardHome({
   // Track whether the ?action=inspire trigger has already fired for this URL
   // to prevent double-fire during StrictMode double-invocations.
   const actionFiredRef = useRef(false);
+  const revealTimerRef = useRef(null);
+  const closeOverlayTimerRef = useRef(null);
+  const dailyUsageRef = useRef(dailyUsage);
+  dailyUsageRef.current = dailyUsage;
+
+  useEffect(() => {
+    return () => {
+      if (revealTimerRef.current) clearTimeout(revealTimerRef.current);
+      if (closeOverlayTimerRef.current) clearTimeout(closeOverlayTimerRef.current);
+    };
+  }, []);
 
   const [revealState, setRevealState] = useState(null);
   const [isOverlayOpen, setIsOverlayOpen] = useState(false);
@@ -109,7 +120,7 @@ export default function DashboardHome({
             receivedAt: parsed.timestamp ? new Date(parsed.timestamp).toISOString() : new Date().toISOString(),
             favorite: false,
             favoriteId: null,
-            dailyUsage: dailyUsage || null,
+            dailyUsage: dailyUsageRef.current || null,
             isPreviewOnly: true,
             isGift: Boolean(parsed.isGift || parsed.isPersonalGift || parsed.giftDedication),
             isPersonalGift: Boolean(parsed.isPersonalGift),
@@ -123,7 +134,7 @@ export default function DashboardHome({
     } catch (err) {
       console.error("Failed to restore pending scanned quote in dashboard:", err);
     }
-  }, [dailyUsage]);
+  }, []);
 
   // Sync if latestInspiration is updated from server
   useEffect(() => {
@@ -255,7 +266,8 @@ export default function DashboardHome({
         };
         setActiveInspiration(formattedInspiration);
         const remainingDelay = Math.max(0, 1900 - (Date.now() - animStart));
-        setTimeout(() => {
+        if (revealTimerRef.current) clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = setTimeout(() => {
           setShowRevealTransition(false);
           setRevealState({ quote: flattened });
           setIsOverlayOpen(true);
@@ -343,7 +355,8 @@ export default function DashboardHome({
 
   const handleCloseOverlay = () => {
     setIsOverlayOpen(false);
-    setTimeout(() => setRevealState(null), 200);
+    if (closeOverlayTimerRef.current) clearTimeout(closeOverlayTimerRef.current);
+    closeOverlayTimerRef.current = setTimeout(() => setRevealState(null), 200);
   };
 
   const handleShare = () => {
@@ -439,9 +452,9 @@ export default function DashboardHome({
 
           {Array.isArray(ownedTags) && ownedTags.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
-              {ownedTags.slice(0, 6).map((tag) => (
+              {ownedTags.slice(0, 6).map((tag, idx) => (
                 <Link
-                  key={tag.id || tag.tagCode}
+                  key={tag.id || tag._id || tag.tagCode || `tag-${idx}`}
                   href={`/t/${encodeURIComponent(tag.tagCode)}`}
                   className="group flex items-center justify-between gap-3 rounded-xl border border-neutral-150 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 hover:border-amber-300/70 dark:hover:border-amber-700/60 px-3.5 py-2.5 transition-all"
                 >
@@ -625,9 +638,9 @@ export default function DashboardHome({
                   >
                     Surprise Me
                   </button>
-                  {categories.map((cat) => (
+                  {categories.map((cat, idx) => (
                     <button
-                      key={cat._id || cat.slug}
+                      key={cat._id || cat.id || cat.slug || `cat-${idx}`}
                       type="button"
                       onClick={() => setPendingRevealCategory(cat)}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${

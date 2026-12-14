@@ -259,18 +259,6 @@ export default function AdminAssignedTagsPage() {
 
   return (
     <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
-          <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <CheckCircle size={20} className="text-emerald-400" />
-          </span>
-          QR Tag Assigned
-        </h1>
-        <p className="text-sm text-foreground-secondary mt-2 ml-[52px]">
-          View and manage QR tags that have been assigned to users and orders.
-        </p>
-      </motion.div>
-
       <div className="flex flex-col sm:flex-row gap-3">
         <AdminSearchInput
           value={search}

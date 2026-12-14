@@ -474,27 +474,12 @@ export default function AdminMusicLibraryPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
-              <Music size={18} />
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              Music Library
-            </h1>
-          </div>
-          <p className="text-xs sm:text-sm text-foreground-secondary mt-1">
-            Upload, organize, preview, and reuse centralized audio tracks across Visual Quotes.
-          </p>
-        </div>
-
+      <div className="flex items-center justify-end">
         <Button
           variant="outline"
           size="sm"
           onClick={() => refetch()}
-          className="self-start sm:self-auto rounded-xl border-border bg-card text-xs font-medium cursor-pointer"
+          className="rounded-xl border-border bg-card text-xs font-medium cursor-pointer"
         >
           <RefreshCw size={13} className="mr-1.5" />
           Refresh

@@ -7,12 +7,15 @@
 // constants live here anymore.
 // ============================================================
 
-export const FAVORITE_CARD_SURFACE =
-  'rounded-2xl bg-card border border-white/6 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)] ' +
-  'light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55 light:shadow-[0_20px_50px_-20px_rgba(100,72,24,0.28),0_10px_30px_-18px_rgba(100,72,24,0.16)]';
+import {
+  DASHBOARD_CARD_SURFACE,
+  DASHBOARD_CARD_SHADOW,
+  DASHBOARD_CARD_HOVER,
+} from '@/components/dashboard/shared/DashboardCard';
 
-export const FAVORITE_HOVER =
-  'hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-[0_24px_48px_-16px_rgb(0_0_0/0.55)]';
+export const FAVORITE_CARD_SURFACE = `${DASHBOARD_CARD_SURFACE} ${DASHBOARD_CARD_SHADOW}`;
+
+export const FAVORITE_HOVER = DASHBOARD_CARD_HOVER;
 
 export const ACTION_ICON_CLASS =
   'h-8 w-8 cursor-pointer rounded-full bg-white/10 text-white/90 backdrop-blur-md transition-all duration-300 ' +

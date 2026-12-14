@@ -142,6 +142,7 @@ export default function Header() {
                 src="/logo/logo.png"
                 alt="Brand Logo"
                 fill
+                sizes="150px"
                 className="object-contain object-left"
                 priority
               />

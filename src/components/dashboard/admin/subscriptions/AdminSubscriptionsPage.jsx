@@ -202,21 +202,7 @@ export default function AdminSubscriptionsPage() {
 
   return (
     <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/25 bg-accent/10 shadow-[0_0_16px_-4px_rgba(253,182,92,0.2)]">
-                <Crown size={18} className="text-accent" />
-              </span>
-              <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-tight text-foreground">
-                Subscriptions
-              </h1>
-            </div>
-            <p className="mt-1 text-sm text-foreground-tertiary">
-              {priceDisplay} &middot; {stats?.total ?? 0} total subscriptions
-            </p>
-          </div>
+        <div className="flex items-center justify-end">
           <button
             type="button"
             onClick={handleSyncWithStripe}

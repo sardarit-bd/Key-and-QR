@@ -87,19 +87,6 @@ export default function AdminAssignmentPage() {
 
   return (
     <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6 pb-24">
-      {/* Header */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-3">
-          <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-neutral-100 dark:bg-neutral-900/80 border border-neutral-200 dark:border-neutral-800 shadow-xs">
-            <Link2 size={20} className="text-[#E5C378]" />
-          </span>
-          QR Tag Assignment
-        </h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-2 ml-[52px]">
-          Select an unassigned tag, choose an order, and assign the tag.
-        </p>
-      </motion.div>
-
       {/* Two-column layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 md:gap-6">
         {/* Left: Unassigned Tags */}

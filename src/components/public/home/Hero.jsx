@@ -102,6 +102,7 @@ export default function HeroSection({
                         src={heroImageUrl}
                         alt={heroImageAlt}
                         fill
+                        sizes="100vw"
                         className="object-cover object-[75%_center] md:object-[80%_center] lg:object-[85%_center] xl:object-[90%_center]"
                         priority
                         quality={95}

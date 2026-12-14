@@ -95,7 +95,7 @@ export const useCartStore = create(
                 return { success: true };
             },
 
-            // Update quantity - Pure state update
+            // Update quantity - Pure state update (preserves & resizes giftMessages[] for different-message gifts)
             updateQuantity: (id, quantity) => {
                 const { cart } = get();
                 if (quantity <= 0) {
@@ -104,9 +104,29 @@ export const useCartStore = create(
                 }
 
                 set({
-                    cart: cart.map((item) =>
-                        item.id === id ? { ...item, qty: quantity } : item
-                    ),
+                    cart: cart.map((item) => {
+                        if (item.id !== id) return item;
+                        if (item.purchaseType === "gift" && item.giftOption === "different") {
+                            const existing = Array.isArray(item.giftMessages) ? item.giftMessages : [];
+                            if (quantity === 1) {
+                                return {
+                                    ...item,
+                                    qty: 1,
+                                    giftOption: "same",
+                                    giftMessage: existing[0]?.message || item.giftMessage || null,
+                                    giftMessages: [],
+                                };
+                            }
+                            const resized = Array.from({ length: quantity }, (_, idx) => {
+                                const prev = existing[idx];
+                                return prev
+                                    ? { ...prev, tagIndex: idx + 1 }
+                                    : { tagIndex: idx + 1, recipientName: "", message: "" };
+                            });
+                            return { ...item, qty: quantity, giftMessages: resized };
+                        }
+                        return { ...item, qty: quantity };
+                    }),
                 });
             },
 
@@ -165,9 +185,21 @@ export const useCartStore = create(
                 }
 
                 set({
-                    cart: get().cart.map((item) =>
-                        item.id === id ? { ...item, qty: item.qty + 1 } : item
-                    ),
+                    cart: get().cart.map((item) => {
+                        if (item.id !== id) return item;
+                        const nextQty = item.qty + 1;
+                        if (item.purchaseType === "gift" && item.giftOption === "different") {
+                            const existing = Array.isArray(item.giftMessages) ? item.giftMessages : [];
+                            const resized = Array.from({ length: nextQty }, (_, idx) => {
+                                const prev = existing[idx];
+                                return prev
+                                    ? { ...prev, tagIndex: idx + 1 }
+                                    : { tagIndex: idx + 1, recipientName: "", message: "" };
+                            });
+                            return { ...item, qty: nextQty, giftMessages: resized };
+                        }
+                        return { ...item, qty: nextQty };
+                    }),
                 });
 
                 return { success: true };
@@ -178,9 +210,29 @@ export const useCartStore = create(
                 const { cart } = get();
                 set({
                     cart: cart
-                        .map((item) =>
-                            item.id === id ? { ...item, qty: item.qty - 1 } : item
-                        )
+                        .map((item) => {
+                            if (item.id !== id) return item;
+                            const nextQty = item.qty - 1;
+                            if (nextQty <= 0) return { ...item, qty: 0 };
+                            if (item.purchaseType === "gift" && item.giftOption === "different") {
+                                const existing = Array.isArray(item.giftMessages) ? item.giftMessages : [];
+                                if (nextQty === 1) {
+                                    return {
+                                        ...item,
+                                        qty: 1,
+                                        giftOption: "same",
+                                        giftMessage: existing[0]?.message || item.giftMessage || null,
+                                        giftMessages: [],
+                                    };
+                                }
+                                return {
+                                    ...item,
+                                    qty: nextQty,
+                                    giftMessages: existing.slice(0, nextQty).map((m, idx) => ({ ...m, tagIndex: idx + 1 })),
+                                };
+                            }
+                            return { ...item, qty: nextQty };
+                        })
                         .filter((item) => item.qty > 0),
                 });
             },

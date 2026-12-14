@@ -156,17 +156,27 @@ const executeRefresh = async () => {
         );
 
         const newAccessToken = response.data?.data?.accessToken;
-        const newRefreshToken = response.data?.data?.refreshToken || refreshToken;
+        const returnedRefreshToken = response.data?.data?.refreshToken || null;
 
         if (!newAccessToken) {
             throw new Error("No new access token returned from server");
         }
 
-        // Synchronously save new tokens
-        setTokens(newAccessToken, newRefreshToken);
-
-        // Broadcast new tokens to all sibling tabs so they stop using the old (now-revoked) refresh token
-        broadcastTokenSync(newAccessToken, newRefreshToken);
+        if (returnedRefreshToken) {
+            // Normal rotation: synchronously save & broadcast the new token pair
+            setTokens(newAccessToken, returnedRefreshToken);
+            broadcastTokenSync(newAccessToken, returnedRefreshToken);
+        } else {
+            // Grace-period response (backend returned { accessToken, refreshToken: null }):
+            // NEVER overwrite or broadcast the stale/revoked refreshToken that triggered this call.
+            // Preserve whatever newer refreshToken another tab has already stored.
+            const latestStoredRefresh = getRefreshToken();
+            const safeRefreshToken =
+                latestStoredRefresh && latestStoredRefresh !== refreshToken
+                    ? latestStoredRefresh
+                    : null;
+            setTokens(newAccessToken, safeRefreshToken);
+        }
 
         return newAccessToken;
     } finally {

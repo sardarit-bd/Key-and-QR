@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { adminQuotesService } from '@/services/dashboard-service/admin-quotes.service';
+import BulkAssignTagsModal from './BulkAssignTagsModal';
 import api from '@/lib/api';
 
 const STATUS_OPTIONS = [
@@ -39,6 +40,7 @@ const STATUS_OPTIONS = [
   { value: 'pending', label: 'Pending Approval' },
   { value: 'approved', label: 'Approved' },
   { value: 'rejected', label: 'Rejected' },
+  { value: 'cancelled', label: 'Cancelled' },
 ];
 
 const SOURCE_OPTIONS = [
@@ -53,6 +55,7 @@ const STATUS_BADGE = {
   pending: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
   approved: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
   rejected: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
+  cancelled: 'bg-neutral-500/10 text-neutral-500 dark:text-neutral-400 border-neutral-500/20',
 };
 
 const SOURCE_BADGE = {
@@ -64,6 +67,7 @@ const SOURCE_BADGE = {
 
 export default function AdminGiftMessagesPage() {
   const [items, setItems] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPage: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -81,6 +85,80 @@ export default function AdminGiftMessagesPage() {
   const [tagCodeInput, setTagCodeInput] = useState('');
   const [assignLoading, setAssignLoading] = useState(false);
 
+  // Controlled Bulk Approve & Bulk Assign state
+  const [selectedPendingIds, setSelectedPendingIds] = useState([]);
+  const [selectedApprovedIds, setSelectedApprovedIds] = useState([]);
+  const [bulkApproving, setBulkApproving] = useState(false);
+  const [showBulkAssignModal, setShowBulkAssignModal] = useState(false);
+
+  // Rejected Gift Revision modal
+  const [reviseItem, setReviseItem] = useState(null);
+  const [reviseText, setReviseText] = useState('');
+  const [reviseNote, setReviseNote] = useState('');
+  const [reviseSubmitting, setReviseSubmitting] = useState(false);
+
+  const togglePendingSelect = (id) =>
+    setSelectedPendingIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+
+  const toggleApprovedSelect = (id) =>
+    setSelectedApprovedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+
+  const handleBulkApprove = async () => {
+    if (selectedPendingIds.length === 0) return;
+    setBulkApproving(true);
+    try {
+      const res = await adminQuotesService.bulkApproveGifts({ giftIds: selectedPendingIds });
+      const data = res?.data || {};
+      const ok = data.succeeded?.length || 0;
+      const fail = data.failed?.length || 0;
+      if (ok > 0) toast.success(`Approved ${ok} gift message(s)`);
+      if (fail > 0) toast.error(`${fail} gift(s) failed approval`);
+      setSelectedPendingIds([]);
+      fetchGiftMessages();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Bulk approval failed');
+    } finally {
+      setBulkApproving(false);
+    }
+  };
+
+  const handleReviseSubmit = async () => {
+    if (!reviseItem || !reviseText.trim()) return;
+    setReviseSubmitting(true);
+    try {
+      await adminQuotesService.reviseRejectedGift(reviseItem._id, {
+        text: reviseText.trim(),
+        note: reviseNote.trim(),
+      });
+      toast.success('Gift message revised and returned to pending review');
+      setReviseItem(null);
+      setReviseText('');
+      setReviseNote('');
+      fetchGiftMessages();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to revise gift message');
+    } finally {
+      setReviseSubmitting(false);
+    }
+  };
+
+  const handleCancelRejected = async (item) => {
+    try {
+      await adminQuotesService.cancelRejectedGift(item._id, {
+        cancellationReason: 'Cancelled by admin after rejection',
+        refundStatus: 'pending_manual',
+      });
+      toast.success('Rejected gift marked as cancelled (manual refund pending)');
+      fetchGiftMessages();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to cancel gift');
+    }
+  };
+
   // Create Etsy / TikTok Paid Gift Order modal
   const [showExternalModal, setShowExternalModal] = useState(false);
   const [products, setProducts] = useState([]);
@@ -88,6 +166,7 @@ export default function AdminGiftMessagesPage() {
     orderSource: 'etsy',
     productId: '',
     quantity: 1,
+    giftOption: 'same',
     fullName: '',
     email: '',
     address: '',
@@ -96,22 +175,29 @@ export default function AdminGiftMessagesPage() {
     postalCode: '',
     giftMessage: '',
     giftSenderName: '',
+    giftMessages: [],
   });
   const [extSubmitting, setExtSubmitting] = useState(false);
 
   const fetchGiftMessages = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await adminQuotesService.getPendingQuotes({
+      const res = await adminQuotesService.getGroupedGifts({
         search,
         status,
-        type: 'gift',
         orderSource,
         page,
         limit: 10,
       });
-      setItems(res?.data || []);
-      setMeta(res?.meta || { page: 1, totalPage: 0, total: 0 });
+      const fetchedGroups = res?.data?.groups || [];
+      const pagination = res?.data?.pagination || {};
+      setGroups(fetchedGroups);
+      setItems(fetchedGroups.flatMap((g) => g.gifts || []));
+      setMeta({
+        page: pagination.page || page,
+        totalPage: pagination.totalPages || 1,
+        total: pagination.totalGifts || 0,
+      });
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to load paid gift messages');
     } finally {
@@ -190,24 +276,64 @@ export default function AdminGiftMessagesPage() {
     }
   };
 
+  const handleExtQuantityChange = (rawVal) => {
+    const qty = Math.min(20, Math.max(1, Number(rawVal) || 1));
+    setExtForm((prev) => {
+      const nextMsgs = Array.from({ length: qty }, (_, idx) => {
+        const existing = prev.giftMessages[idx];
+        return existing || { tagIndex: idx + 1, recipientName: '', message: '' };
+      });
+      return {
+        ...prev,
+        quantity: qty,
+        giftOption: qty === 1 ? 'same' : prev.giftOption,
+        giftMessages: nextMsgs,
+      };
+    });
+  };
+
   const handleCreateExternalGift = async (e) => {
     e.preventDefault();
-    if (!extForm.productId || !extForm.fullName.trim() || !extForm.email.trim() || !extForm.giftMessage.trim()) {
-      toast.error('Product, customer name, email, and gift message are required.');
+    const qty = Math.max(1, Number(extForm.quantity) || 1);
+    const isDifferent = qty > 1 && extForm.giftOption === 'different';
+
+    if (!extForm.productId || !extForm.fullName.trim() || !extForm.email.trim()) {
+      toast.error('Product, customer name, and email are required.');
       return;
     }
+    if (isDifferent) {
+      const missing = extForm.giftMessages.slice(0, qty).some((m) => !m?.message?.trim());
+      if (missing) {
+        toast.error('Please enter a gift message for each recipient unit.');
+        return;
+      }
+    } else if (!extForm.giftMessage.trim()) {
+      toast.error('Gift message is required.');
+      return;
+    }
+
     setExtSubmitting(true);
     try {
       await adminQuotesService.createExternalGiftOrder({
         ...extForm,
         purchaseType: 'gift',
         country: 'US',
-        quantity: Number(extForm.quantity) || 1,
+        quantity: qty,
+        giftOption: isDifferent ? 'different' : 'same',
+        giftMessages: isDifferent
+          ? extForm.giftMessages.slice(0, qty).map((m, idx) => ({
+              tagIndex: idx + 1,
+              recipientName: m.recipientName?.trim() || null,
+              message: m.message.trim(),
+            }))
+          : [],
       });
       toast.success(`${extForm.orderSource.toUpperCase()} paid gift order added to approval queue!`);
       setShowExternalModal(false);
       setExtForm((prev) => ({
         ...prev,
+        quantity: 1,
+        giftOption: 'same',
         fullName: '',
         email: '',
         address: '',
@@ -216,6 +342,7 @@ export default function AdminGiftMessagesPage() {
         postalCode: '',
         giftMessage: '',
         giftSenderName: '',
+        giftMessages: [],
       }));
       fetchGiftMessages();
     } catch (err) {
@@ -231,41 +358,25 @@ export default function AdminGiftMessagesPage() {
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 space-y-5 overflow-x-hidden"
     >
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
-              <Gift className="h-5 w-5" />
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate">
-              Gift Messages
-            </h1>
-          </div>
-          <p className="mt-1.5 text-xs sm:text-sm text-foreground-secondary max-w-2xl">
-            Paid-only gift message approval &amp; physical QR tag assignment (Website, Etsy, TikTok). Separate from regular quotes.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchGiftMessages}
-            className="h-9 px-3.5 rounded-xl gap-1.5 border-border bg-card text-xs font-medium cursor-pointer flex-1 sm:flex-none"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => setShowExternalModal(true)}
-            className="h-9 px-4 rounded-xl gap-1.5 bg-amber-500 hover:bg-amber-600 text-black text-xs font-semibold cursor-pointer flex-1 sm:flex-none whitespace-nowrap"
-          >
-            <Plus className="h-4 w-4" />
-            Add Etsy / TikTok Gift
-          </Button>
-        </div>
+      {/* Actions Bar */}
+      <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={fetchGiftMessages}
+          className="h-9 px-3.5 rounded-xl gap-1.5 border-border bg-card text-xs font-medium cursor-pointer flex-1 sm:flex-none"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
+        <Button
+          size="sm"
+          onClick={() => setShowExternalModal(true)}
+          className="h-9 px-4 rounded-xl gap-1.5 bg-amber-500 hover:bg-amber-600 text-black text-xs font-semibold cursor-pointer flex-1 sm:flex-none whitespace-nowrap"
+        >
+          <Plus className="h-4 w-4" />
+          Add Etsy / TikTok Gift
+        </Button>
       </div>
 
       {/* Paid-Only Policy Banner */}
@@ -333,13 +444,78 @@ export default function AdminGiftMessagesPage() {
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-border/60">
-            {items.map((item) => {
-              const order = item.order || {};
+          <>
+            {(selectedPendingIds.length > 0 || selectedApprovedIds.length > 0) && (
+              <div className="px-4 sm:px-5 py-3 bg-muted/40 border-b border-border flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-foreground">
+                  {selectedPendingIds.length > 0 && `${selectedPendingIds.length} pending selected`}
+                  {selectedPendingIds.length > 0 && selectedApprovedIds.length > 0 && ' · '}
+                  {selectedApprovedIds.length > 0 && `${selectedApprovedIds.length} approved selected`}
+                </span>
+                <div className="flex items-center gap-2">
+                  {selectedPendingIds.length > 0 && (
+                    <Button
+                      size="sm"
+                      disabled={bulkApproving}
+                      onClick={handleBulkApprove}
+                      className="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      {bulkApproving ? 'Approving...' : `Approve Selected (${selectedPendingIds.length})`}
+                    </Button>
+                  )}
+                  {selectedApprovedIds.length > 0 && (
+                    <Button
+                      size="sm"
+                      onClick={() => setShowBulkAssignModal(true)}
+                      className="h-8 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Bulk Assign Tags ({selectedApprovedIds.length})
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+          <div className="divide-y divide-border/80">
+            {groups.map((group) => {
+              const groupOrder = group.order || {};
+              const groupSource = (groupOrder.orderSource || 'website').toLowerCase();
+              const summary = groupOrder.giftSummary || {};
+              const totalGifts = summary.total || group.gifts?.length || 0;
+              const approvedGifts = summary.approved || 0;
+              const assignedGifts = summary.assigned || 0;
+
+              return (
+                <div key={groupOrder._id || group.gifts?.[0]?._id} className="bg-background">
+                  {/* Order-level group header */}
+                  <div className="px-4 sm:px-5 py-2.5 bg-muted/30 border-b border-border/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono font-semibold text-foreground">
+                        Order #{groupOrder.orderNumber || String(groupOrder._id || '').slice(-8).toUpperCase()}
+                      </span>
+                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${SOURCE_BADGE[groupSource] || SOURCE_BADGE.website}`}>
+                        {groupSource}
+                      </span>
+                      {groupOrder.shippingAddress?.fullName && (
+                        <span className="text-foreground-secondary">
+                          {groupOrder.shippingAddress.fullName}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] font-medium text-foreground-secondary">
+                      <span>Approved {approvedGifts}/{totalGifts}</span>
+                      <span>·</span>
+                      <span>Assigned {assignedGifts}/{totalGifts}</span>
+                    </div>
+                  </div>
+
+                  {/* Individual Gift Units in this Order */}
+                  <div className="divide-y divide-border/50">
+            {(group.gifts || []).map((item) => {
+              const order = item.order || groupOrder || {};
               const source = (order.orderSource || 'website').toLowerCase();
+              const isAssigned = item.assignmentStatus === 'assigned' || Boolean(item.assignedTag);
               const assignedTagCodes = [
-                ...(order.assignedTags || []).map((t) => t?.tag?.tagCode).filter(Boolean),
-                ...(order.assignedTag?.tagCode ? [order.assignedTag.tagCode] : []),
+                ...(item.assignedTag?.tagCode ? [item.assignedTag.tagCode] : []),
               ];
               const uniqueTagCodes = Array.from(new Set(assignedTagCodes));
 
@@ -348,6 +524,24 @@ export default function AdminGiftMessagesPage() {
                   key={item._id}
                   className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 hover:bg-muted/20 transition-colors"
                 >
+                  {/* Selection checkbox for bulk approve / bulk assign */}
+                  {(item.status === 'pending' || (item.status === 'approved' && !isAssigned)) && (
+                    <input
+                      type="checkbox"
+                      aria-label="Select gift"
+                      checked={
+                        item.status === 'pending'
+                          ? selectedPendingIds.includes(item._id)
+                          : selectedApprovedIds.includes(item._id)
+                      }
+                      onChange={() =>
+                        item.status === 'pending'
+                          ? togglePendingSelect(item._id)
+                          : toggleApprovedSelect(item._id)
+                      }
+                      className="mt-1 h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer shrink-0"
+                    />
+                  )}
                   {/* Left: Status & Metadata + Message Information */}
                   <div className="min-w-0 flex-1 space-y-3">
                     {/* Status & Metadata Badges */}
@@ -393,7 +587,7 @@ export default function AdminGiftMessagesPage() {
                   </div>
 
                   {/* Right: Actions */}
-                  {(item.status === 'pending' || item.status === 'approved') && (
+                  {(item.status === 'pending' || item.status === 'approved' || item.status === 'rejected') && (
                     <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-border/50 lg:min-w-[168px] lg:justify-end">
                       {item.status === 'pending' && (
                         <Button
@@ -408,7 +602,7 @@ export default function AdminGiftMessagesPage() {
                           Review
                         </Button>
                       )}
-                      {item.status === 'approved' && (
+                      {item.status === 'approved' && !isAssigned && (
                         <Button
                           size="sm"
                           variant="outline"
@@ -422,12 +616,41 @@ export default function AdminGiftMessagesPage() {
                           Assign to QR Tag
                         </Button>
                       )}
+                      {item.status === 'rejected' && (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setReviseItem(item);
+                              setReviseText(item.text || '');
+                              setReviseNote('');
+                            }}
+                            className="h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer"
+                          >
+                            Revise
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleCancelRejected(item)}
+                            className="h-9 px-3 rounded-xl border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold cursor-pointer"
+                          >
+                            Cancel Gift
+                          </Button>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
               );
             })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
+          </>
         )}
       </Card>
 
@@ -631,17 +854,86 @@ export default function AdminGiftMessagesPage() {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium mb-1">Gift Message *</label>
-              <Textarea
-                required
-                rows={3}
-                maxLength={500}
-                value={extForm.giftMessage}
-                onChange={(e) => setExtForm((p) => ({ ...p, giftMessage: e.target.value }))}
-                placeholder="Enter the customer's Etsy / TikTok gift message..."
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium mb-1">Quantity *</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  required
+                  value={extForm.quantity}
+                  onChange={(e) => handleExtQuantityChange(e.target.value)}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                />
+              </div>
+              {Number(extForm.quantity) > 1 && (
+                <div>
+                  <label className="block text-xs font-medium mb-1">Gift Messages Mode</label>
+                  <select
+                    value={extForm.giftOption}
+                    onChange={(e) => setExtForm((p) => ({ ...p, giftOption: e.target.value }))}
+                    className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                  >
+                    <option value="same">Same message for all units</option>
+                    <option value="different">Different message per unit</option>
+                  </select>
+                </div>
+              )}
             </div>
+
+            {Number(extForm.quantity) > 1 && extForm.giftOption === 'different' ? (
+              <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
+                {Array.from({ length: Number(extForm.quantity) || 1 }, (_, idx) => {
+                  const entry = extForm.giftMessages[idx] || { tagIndex: idx + 1, recipientName: '', message: '' };
+                  return (
+                    <div key={idx} className="rounded-lg border border-border p-2.5 space-y-2">
+                      <p className="text-xs font-semibold text-foreground">Gift Unit #{idx + 1}</p>
+                      <input
+                        type="text"
+                        maxLength={100}
+                        placeholder="Recipient Name (optional)"
+                        value={entry.recipientName || ''}
+                        onChange={(e) =>
+                          setExtForm((prev) => {
+                            const copy = [...prev.giftMessages];
+                            copy[idx] = { ...entry, recipientName: e.target.value };
+                            return { ...prev, giftMessages: copy };
+                          })
+                        }
+                        className="w-full rounded-lg border border-border bg-background px-2.5 py-1 text-xs"
+                      />
+                      <Textarea
+                        required
+                        rows={2}
+                        maxLength={500}
+                        value={entry.message || ''}
+                        onChange={(e) =>
+                          setExtForm((prev) => {
+                            const copy = [...prev.giftMessages];
+                            copy[idx] = { ...entry, message: e.target.value };
+                            return { ...prev, giftMessages: copy };
+                          })
+                        }
+                        placeholder={`Gift message for unit #${idx + 1}...`}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-medium mb-1">Gift Message *</label>
+                <Textarea
+                  required
+                  rows={3}
+                  maxLength={500}
+                  value={extForm.giftMessage}
+                  onChange={(e) => setExtForm((p) => ({ ...p, giftMessage: e.target.value }))}
+                  placeholder="Enter the customer's Etsy / TikTok gift message..."
+                />
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-medium mb-1">From (Optional)</label>
@@ -670,6 +962,58 @@ export default function AdminGiftMessagesPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Revise Rejected Gift Modal */}
+      <Dialog open={Boolean(reviseItem)} onOpenChange={(open) => !open && setReviseItem(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Revise Rejected Gift Message</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <p className="text-xs text-foreground-secondary">
+              Editing this message preserves the prior rejection history and returns the gift to pending review for fresh approval.
+            </p>
+            <Textarea
+              value={reviseText}
+              onChange={(e) => setReviseText(e.target.value)}
+              maxLength={500}
+              rows={4}
+              placeholder="Updated gift message..."
+            />
+            <Textarea
+              value={reviseNote}
+              onChange={(e) => setReviseNote(e.target.value)}
+              maxLength={500}
+              rows={2}
+              placeholder="Optional revision note (e.g. confirmed with buyer)..."
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReviseItem(null)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={reviseSubmitting || !reviseText.trim()}
+              onClick={handleReviseSubmit}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+            >
+              {reviseSubmitting ? 'Saving...' : 'Save & Return to Pending'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Controlled Bulk QR Tag Assignment Modal */}
+      {showBulkAssignModal && (
+        <BulkAssignTagsModal
+          gifts={items.filter((i) => selectedApprovedIds.includes(i._id))}
+          onClose={() => setShowBulkAssignModal(false)}
+          onCompleted={() => {
+            setSelectedApprovedIds([]);
+            fetchGiftMessages();
+          }}
+        />
+      )}
     </motion.div>
   );
 }

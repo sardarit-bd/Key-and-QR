@@ -65,6 +65,7 @@ export default function InspirationBanner() {
  src="/testimonials/banner-image.webp"
  alt="Inspiration Banner Background"
  fill
+ sizes="(max-width: 1200px) 100vw, (max-width: 1600px) 1600px, 1720px"
  className="object-cover object-center"
  quality={90}
  />

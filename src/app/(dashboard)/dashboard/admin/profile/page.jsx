@@ -309,18 +309,7 @@ export default function AdminProfilePage() {
       className="min-h-screen bg-background"
     >
       <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-        {/* ---------- Page header ---------- */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center">
-              <ShieldCheck className="w-6 h-6 text-foreground-secondary dark:text-muted-foreground mr-2.5 inline-block shrink-0" />
-              Admin Profile
-            </h1>
-            <p className="text-xs sm:text-sm text-foreground-secondary mt-1">
-              Manage your administrator account information and security settings.
-            </p>
-          </div>
-
+        <div className="flex items-center justify-end gap-4">
           {/* Mode toggle */}
           <AnimatePresence mode="wait">
             {isEditing ? (

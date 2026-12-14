@@ -64,6 +64,57 @@ export const adminQuotesService = {
     const response = await api.delete(`/quotes/${id}`);
     return response.data;
   },
+
+  /** Fetch gift records grouped by order */
+  getGroupedGifts: async ({ search = '', status = 'all', assignmentStatus = 'all', orderSource = 'all', page = 1, limit = 20 } = {}) => {
+    const params = { search, page, limit };
+    if (status && status !== 'all') params.status = status;
+    if (assignmentStatus && assignmentStatus !== 'all') params.assignmentStatus = assignmentStatus;
+    if (orderSource && orderSource !== 'all') params.orderSource = orderSource;
+    const response = await api.get('/gifts/grouped', { params });
+    return response.data;
+  },
+
+  /** Controlled bulk approval of reviewed pending gifts */
+  bulkApproveGifts: async ({ giftIds, adminNote = '' }) => {
+    const response = await api.post('/gifts/bulk-approve', { giftIds, adminNote });
+    return response.data;
+  },
+
+  /** Controlled bulk QR tag assignment (supports dryRun preview) */
+  bulkAssignTags: async ({ assignments, dryRun = false }) => {
+    const response = await api.post('/gifts/bulk-assign-tags', { assignments, dryRun });
+    return response.data;
+  },
+
+  /** Revise a rejected gift message and return it to pending review */
+  reviseRejectedGift: async (giftId, { text, recipientName, giftSenderName, note = '' }) => {
+    const response = await api.patch(`/gifts/${giftId}/revise`, {
+      text,
+      recipientName,
+      giftSenderName,
+      note,
+    });
+    return response.data;
+  },
+
+  /** Explicitly cancel an unresolved rejected gift (refund tracked separately) */
+  cancelRejectedGift: async (giftId, { cancellationReason = '', refundStatus = 'pending_manual', refundReference = '' } = {}) => {
+    const response = await api.post(`/gifts/${giftId}/cancel`, {
+      cancellationReason,
+      refundStatus,
+      refundReference,
+    });
+    return response.data;
+  },
+
+  /** Fetch available unassigned physical QR tags for assignment picker */
+  getAvailableTags: async ({ search = '', limit = 100 } = {}) => {
+    const params = { unused: true, limit };
+    if (search) params.search = search;
+    const response = await api.get('/tags', { params });
+    return response.data;
+  },
 };
 
 export default adminQuotesService;

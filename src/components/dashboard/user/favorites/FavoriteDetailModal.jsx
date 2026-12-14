@@ -11,49 +11,19 @@ import {
   getCategoryLabel,
 } from '@/components/public/quote/category';
 import VisualQuoteRenderer from '@/components/public/quote/VisualQuoteRenderer';
-
-function resolveQuoteArtwork(quote) {
-  if (!quote || typeof quote !== 'object') return null;
-  return (
-    quote.renderedImages?.desktop?.url ||
-    quote.renderedImages?.mobile?.url ||
-    quote.quote?.renderedImages?.desktop?.url ||
-    quote.quote?.renderedImages?.mobile?.url ||
-    (typeof quote.imageUrl === 'string' && quote.imageUrl ? quote.imageUrl : null) ||
-    quote.image?.url ||
-    (typeof quote.image === 'string' && (quote.image.startsWith('http') || quote.image.startsWith('/')) ? quote.image : null) ||
-    null
-  );
-}
-
-function resolveAuthorName(quote, categoryLabel) {
-  const rawAuthor = typeof quote?.author === 'string' ? quote.author.trim() : '';
-  if (!rawAuthor) return 'MyInspireTag';
-  const lower = rawAuthor.toLowerCase();
-  if (
-    lower === 'unknown' ||
-    lower === 'undefined' ||
-    lower === 'null' ||
-    (quote?.category && lower === quote.category.toLowerCase()) ||
-    (categoryLabel && lower === categoryLabel.toLowerCase())
-  ) {
-    return 'MyInspireTag';
-  }
-  return rawAuthor;
-}
-
-function getDisplayTitle(quote, categoryLabel) {
-  if (quote?.title?.trim()) return quote.title.trim();
-  if (quote?.text?.trim()) return quote.text.trim();
-  if (quote?.description?.trim()) return quote.description.trim();
-  const cat = (categoryLabel || '').trim();
-  if (!cat) return 'Visual Quote';
-  if (/inspiration/i.test(cat)) return 'Inspirational Quote';
-  return `${cat} Quote`;
-}
+import VisualQuoteAudioPlayer from '@/components/public/quote/VisualQuoteAudioPlayer';
+import { stopAllAudio } from '@/lib/audioCoordinator';
+import {
+  resolveQuoteArtwork,
+  resolveQuoteDisplayAuthor,
+  resolveQuoteAudioTrack,
+  detectImageOrientation,
+  getDisplayTitle,
+} from '@/lib/utils/quoteArtwork.utils';
 
 export default function FavoriteDetailModal({ favorite, onClose, onRemove, onShare }) {
   const [isRemoving, setIsRemoving] = useState(false);
+  const [detectedOrientation, setDetectedOrientation] = useState(null);
   const quote = favorite?.quote;
 
   if (!favorite || !quote || typeof quote !== 'object') return null;
@@ -62,15 +32,24 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
   const categoryLabel = getCategoryLabel(category);
   const chip = getCategoryChipTheme(category);
 
-  // Author attribution with sanitized fallback to 'MyInspireTag'
-  const authorName = resolveAuthorName(quote, categoryLabel);
+  // Author attribution (hidden when missing or 'Unknown')
+  const authorName = resolveQuoteDisplayAuthor(quote, categoryLabel);
 
   // Text content and title helpers without duplicate strings
   const quoteText = quote.text?.trim() || '';
   const fallbackTitle = getDisplayTitle(quote, categoryLabel);
 
-  // Artwork resolution
-  const artworkUrl = resolveQuoteArtwork(quote);
+  // Responsive artwork resolution
+  const { mobileSrc, desktopSrc, knownOrientation } = resolveQuoteArtwork(quote);
+  const artworkUrl = desktopSrc || mobileSrc;
+  const isPortraitArtwork =
+    Boolean(artworkUrl) && (knownOrientation || detectedOrientation) === 'portrait';
+
+  const handleImageLoad = (e) => {
+    const img = e.currentTarget;
+    const orientation = detectImageOrientation(img?.naturalWidth, img?.naturalHeight);
+    if (orientation) setDetectedOrientation(orientation);
+  };
   const editorData = quote.editorData || quote.quote?.editorData;
   const hasCanvasElements = Boolean(
     editorData &&
@@ -80,6 +59,12 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
   );
 
   const hasVisualArtwork = Boolean(artworkUrl || hasCanvasElements);
+  const audioTrack = resolveQuoteAudioTrack(quote);
+
+  const handleClose = () => {
+    stopAllAudio();
+    if (onClose) onClose();
+  };
 
   // Safe date formatting
   let formattedDate = '';
@@ -99,7 +84,7 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
       onShare({
         quoteId: quote._id,
         text: quoteText || quote.description?.trim() || fallbackTitle,
-        author: authorName,
+        author: authorName || undefined,
         category: quote.category,
         imageUrl: artworkUrl,
       });
@@ -107,13 +92,12 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
   };
 
   const handleCopy = () => {
-    const textToCopy = quoteText
-      ? `"${quoteText}" — ${authorName}`
+    const baseText = quoteText
+      ? `"${quoteText}"`
       : quote.description?.trim()
-      ? `${quote.description.trim()} — ${authorName}`
-      : artworkUrl
-      ? `"${fallbackTitle}" — ${authorName}`
-      : `"${fallbackTitle}" — ${authorName}`;
+      ? quote.description.trim()
+      : `"${fallbackTitle}"`;
+    const textToCopy = authorName ? `${baseText} — ${authorName}` : baseText;
     navigator.clipboard?.writeText(textToCopy);
     toast.success('Quote copied!');
   };
@@ -138,14 +122,16 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        onClick={onClose}
+        onClick={handleClose}
       >
         {hasVisualArtwork ? (
           /* ========================================================= */
           /* CONDITION 1: FULL-COVER ARTWORK LAYOUT (VISUAL / IMAGE)    */
           /* ========================================================= */
           <motion.div
-            className="my-auto relative w-full max-w-3xl rounded-xl overflow-hidden border border-white/15 bg-black/95 shadow-2xl flex flex-col items-center justify-center shrink-0"
+            className={`my-auto relative w-full ${
+              isPortraitArtwork ? 'max-w-[380px] sm:max-w-[420px]' : 'max-w-3xl'
+            } rounded-xl overflow-hidden border border-white/15 bg-card shadow-2xl flex flex-col items-center justify-center shrink-0`}
             initial={{ scale: 0.92, opacity: 0, y: 16 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0 }}
@@ -161,29 +147,40 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
                 >
                   {categoryLabel}
                 </span>
-                <span className="inline-flex items-center rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md shadow-md">
-                  {authorName}
-                </span>
+                {authorName && (
+                  <span className="inline-flex items-center rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md shadow-md">
+                    {authorName}
+                  </span>
+                )}
               </div>
 
-              {/* Close Button Top-Right */}
-              <button
-                onClick={onClose}
-                aria-label="Close"
-                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white/90 backdrop-blur-md transition-all hover:bg-white/20 hover:text-white hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-              >
-                <X size={18} />
-              </button>
+              {/* Audio Player + Close Button Top-Right */}
+              <div className="pointer-events-auto flex items-center gap-2">
+                {audioTrack?.source && (
+                  <VisualQuoteAudioPlayer track={audioTrack} compact />
+                )}
+                <button
+                  onClick={handleClose}
+                  aria-label="Close"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white/90 backdrop-blur-md transition-all hover:bg-white/20 hover:text-white hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
 
             {/* Immersive Centerstage Visual Artwork */}
-            <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-black/95">
+            <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
               {artworkUrl ? (
-                <img
-                  src={artworkUrl}
-                  alt={quoteText || quote.description?.trim() || fallbackTitle}
-                  className="w-full h-auto sm:max-h-[82vh] object-contain select-none transition-transform duration-300"
-                />
+                <picture className="block w-full">
+                  {mobileSrc && <source media="(max-width: 639px)" srcSet={mobileSrc} />}
+                  <img
+                    src={desktopSrc || mobileSrc}
+                    alt={quoteText || quote.description?.trim() || fallbackTitle}
+                    onLoad={handleImageLoad}
+                    className="block w-full h-auto sm:max-h-[82vh] object-contain select-none transition-transform duration-300"
+                  />
+                </picture>
               ) : hasCanvasElements ? (
                 <div className="w-full min-h-[50vh] sm:h-[75vh] flex items-center justify-center p-4">
                   <VisualQuoteRenderer

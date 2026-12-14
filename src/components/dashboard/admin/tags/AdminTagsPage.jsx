@@ -384,40 +384,24 @@ export default function AdminTagsPage() {
 
   return (
     <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6">
-      {/* Header */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
-              <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-secondary border border-border">
-                <QrCode size={20} className="text-muted-foreground" />
-              </span>
-              QR Tags Management
-            </h1>
-            <p className="text-sm text-foreground-secondary mt-2 ml-[52px]">
-              Manage QR tags, track assignments, and generate new codes.
-            </p>
-          </div>
-          <div className="flex items-center gap-2.5 ml-[52px] sm:ml-0 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setBatchOpen(true)}
-              className="px-4 py-2.5 bg-card hover:bg-muted text-foreground-secondary hover:text-foreground border border-border rounded-xl font-medium transition-all shadow-sm active:scale-95 flex items-center gap-2 text-sm cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <Layers size={16} className="text-foreground-secondary" />
-              Batch Generate
-            </button>
-            <button
-              type="button"
-              onClick={() => setCreateOpen(true)}
-              className="px-4.5 py-2.5 bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] rounded-lg font-medium shadow-sm transition-all active:scale-95 flex items-center gap-2 text-sm cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
-            >
-              <Plus size={16} />
-              Create Tag
-            </button>
-          </div>
-        </div>
-      </motion.div>
+      <div className="flex items-center justify-end gap-2.5 flex-wrap">
+        <button
+          type="button"
+          onClick={() => setBatchOpen(true)}
+          className="px-4 py-2.5 bg-card hover:bg-muted text-foreground-secondary hover:text-foreground border border-border rounded-xl font-medium transition-all shadow-sm active:scale-95 flex items-center gap-2 text-sm cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Layers size={16} className="text-foreground-secondary" />
+          Batch Generate
+        </button>
+        <button
+          type="button"
+          onClick={() => setCreateOpen(true)}
+          className="px-4.5 py-2.5 bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] rounded-lg font-medium shadow-sm transition-all active:scale-95 flex items-center gap-2 text-sm cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+        >
+          <Plus size={16} />
+          Create Tag
+        </button>
+      </div>
 
       {/* Stats */}
       <TagsStatsCards stats={statsData || {}} />

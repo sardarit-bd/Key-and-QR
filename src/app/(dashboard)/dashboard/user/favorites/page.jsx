@@ -12,6 +12,7 @@ import FavoriteCard from '@/components/dashboard/user/favorites/FavoriteCard';
 import { FavoritesEmptyState, FavoritesFilteredEmpty } from '@/components/dashboard/user/favorites/FavoritesEmptyStates';
 import { useQuoteCategories } from '@/hooks/category/useQuoteCategories';
 import useShareQuote from '@/hooks/useShareQuote';
+import DashboardPageContainer from '@/components/dashboard/shared/DashboardPageContainer';
 
 const FavoriteDetailModal = dynamic(() => import('@/components/dashboard/user/favorites/FavoriteDetailModal'), { ssr: false });
 const ShareQuoteModal = dynamic(() => import('@/components/public/quote/ShareQuoteModal'), { ssr: false });
@@ -89,7 +90,7 @@ export default function FavoritesPage() {
   if (isLoading && favorites.length === 0) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <DashboardPageContainer>
           <FavoritesHeader total={0} />
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[...Array(4)].map((_, i) => <div key={i} className="h-24 rounded-2xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80" />)}
@@ -97,7 +98,7 @@ export default function FavoritesPage() {
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {[...Array(6)].map((_, i) => <div key={i} className="h-64 rounded-2xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80" />)}
           </div>
-        </div>
+        </DashboardPageContainer>
       </div>
     );
   }
@@ -105,7 +106,7 @@ export default function FavoritesPage() {
   if (isError) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <DashboardPageContainer>
           <FavoritesHeader total={0} />
           <div className="mt-10 flex flex-col items-center justify-center px-4 py-14 text-center">
             <div className="relative"><div className="absolute inset-0 rounded-full bg-red-500/15 blur-2xl" />
@@ -115,7 +116,7 @@ export default function FavoritesPage() {
             <p className="mt-2 max-w-sm text-sm text-foreground-tertiary">{error?.message || 'Failed to load favorites.'}</p>
             <button onClick={() => window.location.reload()} className="mt-6 h-10 cursor-pointer rounded-xl border border-white/6 bg-muted px-5 text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:bg-muted hover:shadow-md light:border-[#E8DFCE]/80">Try Again</button>
           </div>
-        </div>
+        </DashboardPageContainer>
       </div>
     );
   }
@@ -124,14 +125,8 @@ export default function FavoritesPage() {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-6 sm:pb-8 lg:pb-12">
-        <FavoritesHeader total={meta.total} />
-
-        <div className="mt-6">
-          <FavoritesStats stats={stats} />
-        </div>
-
-        <div className="mt-6">
+      <DashboardPageContainer className="pb-6 sm:pb-8 lg:pb-12">
+        <div>
           <FavoritesFilters
             search={search}
             category={category}
@@ -155,7 +150,7 @@ export default function FavoritesPage() {
             <div>
               <AnimatePresence mode="wait">
                 <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-                  className={`grid ${view === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5' : 'grid-cols-1 gap-4'}`}>
+                  className={`grid ${view === 'grid' ? 'grid-cols-1 items-start sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5' : 'grid-cols-1 gap-4'}`}>
                   {displayedFavorites.map((fav, i) => (
                     <motion.div key={fav._id} custom={i} initial="hidden" animate="show" variants={itemVariants}>
                       <FavoriteCard favorite={fav} view={view} onRemove={handleRemove} onViewDetail={setDetailItem} onShare={shareQuote} />
@@ -169,7 +164,7 @@ export default function FavoritesPage() {
             </div>
           )}
         </div>
-      </div>
+      </DashboardPageContainer>
 
       {detailItem && (
         <FavoriteDetailModal favorite={detailItem} onClose={() => setDetailItem(null)} onRemove={handleRemove} onShare={shareQuote} />
