@@ -66,8 +66,26 @@ jobs:
 
               cd /var/www/myinspiretag/frontend
 
-              echo "Pulling latest frontend code..."
-              git pull --ff-only origin main
+              echo "Fetching latest frontend code..."
+              git fetch origin main
+
+              if [ -n "$(git status --porcelain)" ]; then
+                BACKUP_STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+                echo "Preserving uncommitted server changes in stash pre-deploy-backup-${BACKUP_STAMP}..."
+                git stash push --include-untracked -m "pre-deploy-backup-${BACKUP_STAMP}"
+              fi
+
+              LOCAL_ONLY_COUNT="$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)"
+              if [ "$LOCAL_ONLY_COUNT" -gt 0 ]; then
+                BACKUP_TAG="backup/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ)"
+                echo "Preserving ${LOCAL_ONLY_COUNT} local-only commit(s) at tag ${BACKUP_TAG}:"
+                git log --oneline origin/main..HEAD
+                git tag "$BACKUP_TAG" HEAD
+              fi
+
+              echo "Checking out origin/main..."
+              git checkout -B main origin/main
+              echo "Deploying commit: $(git rev-parse --short HEAD)"
 
               echo "Installing dependencies..."
               npm ci
