@@ -43,6 +43,7 @@ export default function FloatingQuoteControls({
   className = '',
 }) {
   const hasLeftSection = Boolean(customLeftContent || onInspire);
+  const hasInspireControls = Boolean(onInspire);
 
   const actionItemClass =
     'flex min-w-[44px] sm:min-w-[54px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 sm:px-2 py-1 sm:py-1.5 text-[#18181B] hover:text-black hover:bg-black/10 active:scale-95 transition-all duration-150 cursor-pointer select-none';
@@ -52,9 +53,7 @@ export default function FloatingQuoteControls({
   return (
     <>
       <div
-        className={`floating-quote-controls-dock flex items-center ${
-          hasLeftSection ? 'justify-between' : 'justify-center w-fit'
-        } gap-1.5 sm:gap-3 rounded-2xl border border-white/30 bg-white/20 backdrop-blur-[10px] px-2 py-1.5 sm:px-3 sm:py-2 shadow-[0_4px_20px_rgba(0,0,0,0.04)] text-[#18181B] select-none ${
+        className={`@container ${
           className ||
           (hasLeftSection
             ? 'absolute bottom-3 sm:bottom-4 left-2.5 sm:left-4 right-2.5 sm:right-4 z-20'
@@ -62,9 +61,24 @@ export default function FloatingQuoteControls({
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 1. Left Section: Primary "Inspire" Action Button */}
+        <div
+          className={`floating-quote-controls-dock flex ${
+            hasInspireControls
+              ? 'flex-col items-stretch gap-2 @[520px]:flex-row @[520px]:items-center @[520px]:justify-between @[520px]:gap-3'
+              : hasLeftSection
+              ? 'items-center justify-between gap-1.5 sm:gap-3'
+              : 'items-center justify-center w-fit mx-auto gap-1.5 sm:gap-3'
+          } rounded-2xl border border-white/30 bg-white/20 backdrop-blur-[10px] px-2.5 py-2 sm:px-3 sm:py-2 shadow-[0_4px_20px_rgba(0,0,0,0.04)] text-[#18181B] select-none`}
+        >
+        {/* 1. Left Section: Primary "Inspire" Action Button & Daily Counter */}
         {hasLeftSection && (
-          <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1 sm:flex-initial">
+          <div
+            className={`flex items-center min-w-0 ${
+              hasInspireControls
+                ? 'flex-wrap justify-between gap-x-2 gap-y-1.5 w-full @[520px]:w-auto @[520px]:flex-nowrap @[520px]:justify-start @[520px]:gap-2'
+                : 'gap-1 sm:gap-2 flex-1 sm:flex-initial'
+            }`}
+          >
             {customLeftContent}
 
             {onInspire && (
@@ -79,7 +93,7 @@ export default function FloatingQuoteControls({
                   disabled={isReceiving || isLimitReached}
                   aria-disabled={isLimitReached}
                   title={isLimitReached ? 'Daily limit reached — come back tomorrow' : undefined}
-                  className={`inline-flex h-8 sm:h-8.5 cursor-pointer items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11px] sm:text-[12.5px] font-semibold transition-all duration-150 active:scale-[0.97] select-none shadow-sm backdrop-blur-sm min-w-0 max-w-full ${
+                  className={`inline-flex h-8 sm:h-8.5 shrink-0 cursor-pointer items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11px] sm:text-[12.5px] font-semibold transition-all duration-150 active:scale-[0.97] select-none shadow-sm backdrop-blur-sm max-w-full ${
                     isLimitReached
                       ? 'bg-black/[0.08] text-[#3F3F46] border border-black/[0.08] cursor-not-allowed'
                       : isReceiving
@@ -111,9 +125,9 @@ export default function FloatingQuoteControls({
                 </button>
 
                 {dailyLimit !== undefined && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#27272A] select-none px-1 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium leading-tight text-[#27272A] select-none px-1 min-w-0">
                     <Sparkles size={11} className="text-amber-600 shrink-0" />
-                    <span>
+                    <span className="break-words">
                       {dailyLimit === 0
                         ? 'Unlimited'
                         : `${Math.max(0, dailyLimit - usedToday)} of ${dailyLimit} reveals remaining today`}
@@ -125,9 +139,13 @@ export default function FloatingQuoteControls({
           </div>
         )}
 
-        {/* 2. Secondary Actions: Balanced Horizontal Action Group with Priority Width */}
+        {/* 2. Secondary Actions: Balanced Horizontal Action Group */}
         <div
-          className="flex items-center justify-end sm:justify-evenly gap-0.5 sm:gap-1.5 shrink-0 ml-auto"
+          className={`flex items-center shrink-0 ${
+            hasInspireControls
+              ? 'justify-around gap-1 w-full border-t border-black/10 pt-1.5 @[520px]:w-auto @[520px]:border-t-0 @[520px]:pt-0 @[520px]:ml-auto @[520px]:justify-end @[520px]:gap-1.5'
+              : 'justify-end sm:justify-evenly gap-0.5 sm:gap-1.5 ml-auto'
+          }`}
           onClick={(e) => e.stopPropagation()}
         >
           {customRightContent}
@@ -260,6 +278,7 @@ export default function FloatingQuoteControls({
               <span className="text-[10px] font-medium leading-none text-rose-600">Remove</span>
             </button>
           )}
+        </div>
         </div>
       </div>
 

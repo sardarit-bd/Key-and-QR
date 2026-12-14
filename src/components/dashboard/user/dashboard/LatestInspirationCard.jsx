@@ -9,6 +9,10 @@ import VisualQuoteRenderer from "@/components/public/quote/VisualQuoteRenderer";
 import VisualQuoteAudioPlayer from "@/components/public/quote/VisualQuoteAudioPlayer";
 import GiftDedicationCard from "@/components/common/GiftDedicationCard";
 import FloatingQuoteControls from "@/components/public/quote/FloatingQuoteControls";
+import {
+  resolveQuoteArtwork,
+  detectImageOrientation,
+} from "@/lib/utils/quoteArtwork.utils";
 
 const SESSION_INTERACTION_KEY = "myinspire_user_interacted";
 
@@ -134,26 +138,37 @@ export default function LatestInspirationCard({
   const [hasInteracted, setHasInteracted] = useState(false);
   const videoRef = useRef(null);
 
-  const renderedDesktopUrl =
-    inspiration?.renderedImages?.desktop?.url ||
-    inspiration?.quote?.renderedImages?.desktop?.url ||
-    null;
+  const {
+    mobileSrc: renderedMobileUrl,
+    desktopSrc: renderedDesktopUrl,
+    hasRenderedArtwork: hasRenderedImage,
+    knownOrientation,
+  } = resolveQuoteArtwork(inspiration);
 
-  const renderedMobileUrl =
-    inspiration?.renderedImages?.mobile?.url ||
-    inspiration?.quote?.renderedImages?.mobile?.url ||
-    null;
+  const [detectedOrientation, setDetectedOrientation] = useState(null);
 
-  const hasRenderedImage = Boolean(renderedDesktopUrl || renderedMobileUrl);
+  useEffect(() => {
+    setDetectedOrientation(null);
+  }, [renderedDesktopUrl, renderedMobileUrl]);
+
+  const handleArtworkLoad = useCallback((e) => {
+    const img = e.currentTarget;
+    const orientation = detectImageOrientation(img?.naturalWidth, img?.naturalHeight);
+    if (orientation) setDetectedOrientation(orientation);
+  }, []);
 
   const editorData = inspiration?.editorData || inspiration?.quote?.editorData;
-  const hasVisualDesign = Boolean(
-    hasRenderedImage ||
-    (editorData &&
+  const hasEditorElements = Boolean(
+    editorData &&
       ((editorData.desktop?.elements && editorData.desktop.elements.length > 0) ||
         (editorData.mobile?.elements && editorData.mobile.elements.length > 0) ||
-        (editorData.elements && editorData.elements.length > 0)))
+        (editorData.elements && editorData.elements.length > 0))
   );
+  const hasVisualDesign = Boolean(hasRenderedImage || hasEditorElements);
+  const useNaturalArtworkLayout = hasRenderedImage;
+  const isPortraitArtwork =
+    useNaturalArtworkLayout &&
+    (detectedOrientation || knownOrientation) === "portrait";
 
   // Initialize session interaction state on mount & register global unlock listeners
   useEffect(() => {
@@ -261,12 +276,32 @@ export default function LatestInspirationCard({
       animate={{ opacity: 1, y: 0 }}
       whileHover={reduceMotion ? undefined : { scale: 1.008 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative w-full sm:max-w-[800px] mx-auto overflow-hidden rounded-2xl md:rounded-xl transition-all duration-300 hover:shadow-2xl hover:shadow-black/35 aspect-[375/667] sm:aspect-[16/9]"
+      className={`group relative w-full mx-auto overflow-hidden rounded-2xl md:rounded-xl transition-all duration-300 hover:shadow-2xl hover:shadow-black/35 ${
+        useNaturalArtworkLayout
+          ? isPortraitArtwork
+            ? "max-w-[420px]"
+            : "sm:max-w-[800px]"
+          : "sm:max-w-[800px] aspect-[375/667] sm:aspect-[16/9]"
+      }`}
     >
       {/* ===== Full Visual Quote Stage (Visual Quotes) ===== */}
       {hasVisualDesign ? (
-        <div className="absolute inset-0 z-0 flex items-center justify-center">
-          {editorData ? (
+        hasRenderedImage ? (
+          <div className="relative z-0 w-full overflow-hidden">
+            <picture className="block w-full">
+              {renderedMobileUrl && (
+                <source media="(max-width: 639px)" srcSet={renderedMobileUrl} />
+              )}
+              <img
+                src={renderedDesktopUrl || renderedMobileUrl}
+                alt={quote || "Daily Inspiration"}
+                onLoad={handleArtworkLoad}
+                className="block w-full h-auto select-none"
+              />
+            </picture>
+          </div>
+        ) : hasEditorElements ? (
+          <div className="absolute inset-0 z-0 flex items-center justify-center">
             <VisualQuoteRenderer
               editorData={editorData}
               mode="auto"
@@ -274,24 +309,8 @@ export default function LatestInspirationCard({
               fit="cover"
               className="w-full h-full"
             />
-          ) : hasRenderedImage ? (
-            <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-              <picture className="w-full h-full flex items-center justify-center">
-                {renderedMobileUrl && (
-                  <source media="(max-width: 639px)" srcSet={renderedMobileUrl} />
-                )}
-                {renderedDesktopUrl && (
-                  <source media="(min-width: 640px)" srcSet={renderedDesktopUrl} />
-                )}
-                <img
-                  src={renderedMobileUrl || renderedDesktopUrl}
-                  alt={quote || "Daily Inspiration"}
-                  className="w-full h-full object-cover object-center select-none"
-                />
-              </picture>
-            </div>
-          ) : null}
-        </div>
+          </div>
+        ) : null
       ) : (
         /* ===== Full-bleed Media Stage (Video or Background Image) ===== */
         <>

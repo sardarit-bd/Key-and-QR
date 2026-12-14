@@ -147,3 +147,70 @@ export function getDisplayTitle(quote, categoryLabel = '') {
   if (/inspiration/i.test(cat)) return 'Inspirational Quote';
   return `${cat} Quote`;
 }
+
+const GENERIC_QUOTE_PLACEHOLDERS = new Set([
+  'inspiration quote',
+  'inspirational quote',
+  'personal message',
+  'visual quote',
+  'daily inspiration',
+  'myinspiretag',
+]);
+
+function isGenericOrMetadataText(text, quote, categoryLabel = '') {
+  const cleaned = text.trim();
+  if (!cleaned) return true;
+  const lower = cleaned.toLowerCase();
+  if (GENERIC_QUOTE_PLACEHOLDERS.has(lower)) return true;
+
+  const catSlug = typeof quote?.category === 'string' ? quote.category.trim().toLowerCase() : '';
+  const catLabel = (categoryLabel || '').trim().toLowerCase();
+  if (catSlug && (lower === catSlug || lower === `${catSlug} quote`)) return true;
+  if (catLabel && (lower === catLabel || lower === `${catLabel} quote`)) return true;
+
+  const author = typeof quote?.author === 'string' ? quote.author.trim().toLowerCase() : '';
+  if (author) {
+    const strippedAuthor = lower.replace(/^[\s—–-]+|[\s—–-]+$/g, '');
+    if (strippedAuthor === author) return true;
+  }
+
+  return false;
+}
+
+/**
+ * Extracts only the actual quote text for Copy actions from structured quote data
+ * (`quote.text` or `quote.editorData` text elements), excluding category names,
+ * generic placeholders, and author attributions.
+ * Returns empty string if no actual quote text can be resolved.
+ */
+export function resolveCopyableQuoteText(quote, categoryLabel = '') {
+  if (!quote || typeof quote !== 'object') return '';
+
+  // 1. Primary structured quote.text
+  if (typeof quote.text === 'string' && !isGenericOrMetadataText(quote.text, quote, categoryLabel)) {
+    return quote.text.trim();
+  }
+
+  // 2. Extract from visual quote editorData text elements (desktop -> mobile -> root)
+  const ed = quote.editorData || quote.quote?.editorData;
+  const elementLists = [
+    ed?.desktop?.elements,
+    ed?.mobile?.elements,
+    ed?.elements,
+  ].filter(Array.isArray);
+
+  for (const elements of elementLists) {
+    const candidates = elements
+      .filter((el) => el && (el.type === 'text' || el.type === 'i-text' || el.type === 'textbox'))
+      .map((el) => (typeof el.text === 'string' ? el.text : typeof el.content === 'string' ? el.content : '').trim())
+      .filter((txt) => txt && !isGenericOrMetadataText(txt, quote, categoryLabel));
+
+    if (candidates.length > 0) {
+      // Primary quote body is typically the longest non-author, non-category text element
+      candidates.sort((a, b) => b.length - a.length);
+      return candidates[0];
+    }
+  }
+
+  return '';
+}

@@ -4,7 +4,6 @@ import { memo, useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Calendar, Share2, Copy, Quote as QuoteIcon } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 import FavoriteButton from '@/components/ui/FavoriteButton';
 import { format } from 'date-fns';
@@ -23,6 +22,7 @@ import {
   resolveQuoteAudioTrack,
   detectImageOrientation,
 } from '@/lib/utils/quoteArtwork.utils';
+import { extractQuoteTextWithOcrFallback } from '@/lib/utils/quoteOcr.utils';
 
 // Light, cheap entrance — no spring physics, no layout thrash.
 const BACKDROP_VARIANTS = {
@@ -111,6 +111,7 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
   const backgroundImage = desktopSrc || resolveBackgroundImage(category);
 
   const [detectedOrientation, setDetectedOrientation] = useState(null);
+  const [isCopying, setIsCopying] = useState(false);
 
   useEffect(() => {
     setDetectedOrientation(null);
@@ -130,10 +131,7 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
 
   const revealTimestamp = data?.receivedAt || data?.revealedAt || data?.createdAt;
   const formattedDate = revealTimestamp
-    ? format(new Date(revealTimestamp), 'MMMM d, yyyy')
-    : '';
-  const formattedTime = revealTimestamp
-    ? format(new Date(revealTimestamp), 'h:mm a')
+    ? format(new Date(revealTimestamp), 'MMM d, yyyy')
     : '';
 
   if (!isOpen || !data || !mounted) return null;
@@ -148,20 +146,40 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
     });
   };
 
-  const handleCopy = () => {
-    const text = displayAuthor ? `"${quoteText}" — ${displayAuthor}` : `"${quoteText}"`;
-    navigator.clipboard?.writeText(text);
-    toast.success('Quote copied!');
+  const handleCopy = async () => {
+    if (isCopying) return;
+    setIsCopying(true);
+    try {
+      const actualQuoteText = await extractQuoteTextWithOcrFallback(quote, {
+        categoryLabel,
+      });
+      if (!actualQuoteText) {
+        toast.error('Quote text could not be extracted from this artwork.');
+        return;
+      }
+      if (!navigator.clipboard?.writeText) {
+        toast.error('Clipboard access is unavailable in this browser.');
+        return;
+      }
+      await navigator.clipboard.writeText(actualQuoteText);
+      toast.success('Quote copied!');
+    } catch {
+      toast.error('Quote text could not be extracted from this artwork.');
+    } finally {
+      setIsCopying(false);
+    }
   };
 
   return createPortal(
-    <AnimatePresence>
-      <motion.div
-        variants={BACKDROP_VARIANTS}
+    <>
+      <AnimatePresence>
+        <motion.div
+          key={data?._id || quote?._id || 'scan-history-detail-modal'}
+          variants={BACKDROP_VARIANTS}
         initial="hidden"
         animate="visible"
         exit="exit"
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm light:bg-black/30"
+        className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/85 backdrop-blur-md p-3 sm:p-6 pb-[calc(4rem+env(safe-area-inset-bottom,0px)+24px)] sm:pb-6 flex flex-col items-center justify-start sm:justify-center"
         onClick={handleClose}
       >
         <motion.div
@@ -170,160 +188,147 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className={`relative w-full ${
-            isPortraitArtwork ? 'max-w-[380px] sm:max-w-[400px]' : 'max-w-lg sm:max-w-2xl'
-          } overflow-hidden rounded-xl border border-white/6 bg-card shadow-[0_32px_80px_-24px_rgb(0_0_0/0.6)] max-h-[90vh] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/95 light:shadow-[0_32px_80px_-28px_rgba(100,72,24,0.4)]`}
+          className={`my-auto relative w-full ${
+            hasRenderedArtwork
+              ? isPortraitArtwork
+                ? 'max-w-[380px] sm:max-w-[420px]'
+                : 'max-w-3xl'
+              : 'max-w-xl'
+          } rounded-xl overflow-hidden border border-white/15 bg-card shadow-2xl flex flex-col items-center justify-center shrink-0`}
           onClick={(e) => e.stopPropagation()}
           tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label="Quote detail"
         >
-          {/* Ambient glow orbs — Overview Card DNA */}
-          <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-primary/[0.05] blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-accent/[0.05] blur-3xl" />
-          {/* Top sheen */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          {/* Top Overlay: Glass Floating Header Controls — matches Collection modal */}
+          <div className="absolute top-0 inset-x-0 z-30 p-4 sm:p-5 flex items-center justify-between pointer-events-none bg-gradient-to-b from-black/85 via-black/40 to-transparent">
+            {/* Badges on Top-Left */}
+            <div className="pointer-events-auto flex items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[11px] font-semibold capitalize tracking-wide text-white backdrop-blur-md shadow-md ${chip.border} ${chip.bg} ${chip.text}`}
+              >
+                {categoryLabel}
+              </span>
+              {displayAuthor && (
+                <span className="inline-flex items-center rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md shadow-md">
+                  {displayAuthor}
+                </span>
+              )}
+            </div>
 
-          {/* Optional Audio Player */}
-          {audioTrack?.source && (
-            <div className="absolute right-15 top-4 z-20">
-              <VisualQuoteAudioPlayer track={audioTrack} compact />
+            {/* Audio Player + Close Button Top-Right */}
+            <div className="pointer-events-auto flex items-center gap-2">
+              {audioTrack?.source && (
+                <VisualQuoteAudioPlayer track={audioTrack} compact />
+              )}
+              <button
+                onClick={handleClose}
+                aria-label="Close modal"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white/90 backdrop-blur-md transition-all hover:bg-white/20 hover:text-white hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+              >
+                <X size={18} />
+              </button>
+            </div>
+          </div>
+
+          {/* Immersive Centerstage Artwork (or legacy background + quote text) */}
+          {hasRenderedArtwork ? (
+            <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+              <picture className="block w-full">
+                {mobileSrc && <source media="(max-width: 639px)" srcSet={mobileSrc} />}
+                <img
+                  src={desktopSrc || mobileSrc}
+                  alt={quoteText}
+                  onLoad={handleImageLoad}
+                  className="block w-full h-auto sm:max-h-[82vh] object-contain select-none transition-transform duration-300"
+                />
+              </picture>
+            </div>
+          ) : (
+            <div
+              className="relative min-h-[380px] sm:min-h-[420px] w-full bg-cover bg-center flex items-center justify-center px-6 py-20 sm:px-10"
+              style={
+                backgroundImage
+                  ? { backgroundImage: `url(${backgroundImage})` }
+                  : { background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%)' }
+              }
+            >
+              <div className="absolute inset-0 bg-black/55" />
+              <div className="relative z-10 text-center max-w-md mx-auto">
+                <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/15 shadow-[0_0_20px_-4px_rgba(52,211,153,0.3)] backdrop-blur-sm">
+                  <QuoteIcon className="h-5 w-5 text-emerald-400" />
+                </div>
+                <p className="text-xl leading-[1.55] font-medium text-white sm:text-[22px]">
+                  &ldquo;{quoteText}&rdquo;
+                </p>
+                {displayAuthor && (
+                  <p className="mt-3 text-sm font-medium text-amber-300">
+                    — {displayAuthor} —
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
-          {/* Close button */}
-          <button
-            onClick={handleClose}
-            className="absolute right-4 top-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/30 text-white/90 backdrop-blur-md transition-all duration-300 hover:rotate-90 hover:bg-black/50 hover:text-white light:border-[#E8DFCE]/80 light:bg-white/80 light:text-[#4A3C2D] light:hover:bg-white"
-            aria-label="Close modal"
-          >
-            <X className="h-4 w-4" />
-          </button>
-
-          <div className="relative z-10 max-h-[90vh] overflow-y-auto">
-            {/* Hero image */}
-            {hasRenderedArtwork ? (
-              <div className="relative w-full flex items-center justify-center">
-                <picture className="block w-full">
-                  {mobileSrc && <source media="(max-width: 639px)" srcSet={mobileSrc} />}
-                  <img
-                    src={desktopSrc || mobileSrc}
-                    alt={quoteText}
-                    onLoad={handleImageLoad}
-                    className="w-full h-auto max-h-[65vh] object-contain mx-auto block"
-                  />
-                </picture>
-                {/* Category chip */}
-                <div className="absolute left-5 top-5">
-                  <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold capitalize backdrop-blur-md ${chipClass}`}>
-                    {categoryLabel}
-                  </span>
-                </div>
+          {/* Bottom Overlay: Glass Floating Actions — matches Collection modal */}
+          <div className="absolute bottom-0 inset-x-0 z-30 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 pointer-events-none bg-gradient-to-t from-black/90 via-black/50 to-transparent">
+            {/* Revealed Date Left */}
+            {formattedDate ? (
+              <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-xs text-white/80 backdrop-blur-md shadow-md">
+                <Calendar size={13} className="opacity-75" />
+                <span>Revealed {formattedDate}</span>
               </div>
             ) : (
-              <div
-                className="relative h-56 w-full bg-cover bg-center"
-                style={
-                  backgroundImage
-                    ? { backgroundImage: `url(${backgroundImage})` }
-                    : { background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%)' }
-                }
-              >
-                {/* Dark-mode cinematic overlay */}
-                <div className="absolute inset-0 hidden bg-gradient-to-b from-black/35 via-black/15 to-card dark:block" />
-                <div
-                  className="pointer-events-none absolute inset-0 hidden dark:block"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse 90% 70% at 50% 100%, rgba(0,0,0,0.4) 0%, transparent 70%)',
-                  }}
-                />
-                {/* Light-mode warm ivory blend into the card body */}
-                <div className="pointer-events-none absolute inset-0 light:bg-gradient-to-b light:from-[#FDFBF6]/30 light:via-[#F8F2E7]/20 light:to-[#FBF7EF]" />
-
-                {/* Category chip */}
-                <div className="absolute left-5 top-5">
-                  <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold capitalize backdrop-blur-md ${chipClass}`}>
-                    {categoryLabel}
-                  </span>
-                </div>
-              </div>
+              <div />
             )}
 
-            {/* Body */}
-            <div className="px-6 pb-6 sm:px-8 sm:pb-8">
-              {/* Quote text — only for legacy/background-only quotes without embedded rendered artwork */}
-              {!hasRenderedArtwork && (
-                <div className="relative -mt-6 text-center">
-                  <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/15 shadow-[0_0_20px_-4px_rgba(52,211,153,0.3)] backdrop-blur-sm">
-                    <QuoteIcon className="h-5 w-5 text-emerald-400" />
-                  </div>
-                  <p className="text-xl leading-[1.55] font-medium text-foreground sm:text-[22px]">
-                    &ldquo;{quoteText}&rdquo;
-                  </p>
-
-                  {/* Author */}
-                  {displayAuthor && (
-                    <p className="mt-3 text-sm font-medium text-accent">
-                      — {displayAuthor} —
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Detail rows */}
-              <div className="mt-6 space-y-2.5 rounded-2xl border border-white/6 bg-background-secondary/40 p-4 text-sm text-foreground-tertiary light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/60">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent/10">
-                    <Calendar className="h-3.5 w-3.5 text-accent" />
-                  </span>
-                  <span>
-                    Revealed on: <span className="font-medium text-foreground-secondary">{formattedDate} at {formattedTime}</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="mt-6 flex items-center justify-center gap-2.5 border-t border-white/6 pt-5 light:border-[#E8DFCE]/80">
-                <FavoriteButton
-                  id={quote?._id}
-                  type="quote"
-                  size="default"
-                  variant="ghost"
-                  className="h-10 cursor-pointer rounded-xl px-3 text-foreground-tertiary transition-all duration-300 hover:-translate-y-0.5 hover:text-foreground hover:bg-muted/60"
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleShare}
-                  className="h-10 cursor-pointer gap-2 rounded-xl px-4 text-foreground-tertiary transition-all duration-300 hover:-translate-y-0.5 hover:text-foreground hover:bg-muted/60"
-                >
-                  <Share2 className="h-4 w-4" />
-                  Share
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleCopy}
-                  className="h-10 cursor-pointer gap-2 rounded-xl px-4 text-foreground-tertiary transition-all duration-300 hover:-translate-y-0.5 hover:text-foreground hover:bg-muted/60"
-                >
-                  <Copy className="h-4 w-4" />
-                  Copy
-                </Button>
-              </div>
+            {/* Floating Glass Action Buttons Right */}
+            <div className="pointer-events-auto flex items-center gap-2">
+              <FavoriteButton
+                id={quote?._id}
+                type="quote"
+                size="sm"
+                showText={true}
+                activeText="Saved"
+                inactiveText="Save"
+                className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+              />
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Share"
+                className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+              >
+                <Share2 size={13} />
+                <span>Share</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopy}
+                disabled={isCopying}
+                aria-label="Copy"
+                className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg disabled:opacity-60 disabled:cursor-wait"
+              >
+                <Copy size={13} />
+                <span>{isCopying ? 'Extracting...' : 'Copy'}</span>
+              </button>
             </div>
           </div>
         </motion.div>
       </motion.div>
 
-      {/* Unified Share Quote Modal */}
-      <ShareQuoteModal
-        isOpen={isShareOpen}
-        onClose={closeShare}
-        quoteData={shareData}
-      />
-    </AnimatePresence>,
+      </AnimatePresence>
+
+      {/* Unified Share Quote Modal — outside AnimatePresence so it never collides with modal keys */}
+      {isShareOpen && (
+        <ShareQuoteModal
+          isOpen={isShareOpen}
+          onClose={closeShare}
+          quoteData={shareData}
+        />
+      )}
+    </>,
     document.body
   );
 }

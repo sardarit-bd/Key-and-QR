@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Sparkles, ArrowRight, X, Search, Crown } from "lucide-react";
+import { Sparkles, ArrowRight, ChevronLeft, ChevronRight, X, Search, Crown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { resolveCategory } from "@/components/dashboard/admin/categories/categoryIconRegistry";
 import { getCategoryIcon } from "@/components/public/quote/category";
@@ -185,23 +185,85 @@ export default function CategorySection({
       })
     : categoryList;
 
+  const carouselRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollControls = useCallback(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateScrollControls();
+    window.addEventListener("resize", updateScrollControls);
+    return () => window.removeEventListener("resize", updateScrollControls);
+  }, [updateScrollControls, categoryList.length]);
+
+  const scrollCarousel = (direction) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const isDesktop = typeof window !== "undefined" && window.innerWidth >= 640;
+    const cardWidth = isDesktop ? 136 : 120;
+    const gap = isDesktop ? 16 : 12;
+    const visibleCount = Math.max(1, Math.floor((el.clientWidth + gap) / (cardWidth + gap)));
+    const step = visibleCount * (cardWidth + gap);
+    el.scrollBy({
+      left: direction === "next" ? step : -step,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  };
+
+  const hasOverflow = canScrollLeft || canScrollRight;
+
   return (
     <section className="w-full">
-      <div className="flex items-center justify-between mb-4 sm:mb-5">
+      <div className="flex items-center justify-between mb-4 sm:mb-5 gap-3">
         <h2 className="text-[18px] sm:text-[19px] md:text-[20px] font-semibold tracking-tight text-foreground">
           Explore Categories
         </h2>
-        <button
-          onClick={handleViewAll}
-          className="group inline-flex cursor-pointer items-center gap-1.5 text-[13px] sm:text-[14px] font-medium text-foreground-tertiary hover:text-accent transition-colors duration-200"
-        >
-          View All
-          <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
-        </button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          {hasOverflow && (
+            <div className="hidden sm:flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => scrollCarousel("prev")}
+                disabled={!canScrollLeft}
+                aria-label="Previous categories"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-card text-foreground-secondary transition-colors hover:text-foreground hover:bg-muted/60 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollCarousel("next")}
+                disabled={!canScrollRight}
+                aria-label="Next categories"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-card text-foreground-secondary transition-colors hover:text-foreground hover:bg-muted/60 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          )}
+          <button
+            onClick={handleViewAll}
+            className="group inline-flex cursor-pointer items-center gap-1.5 text-[13px] sm:text-[14px] font-medium text-foreground-tertiary hover:text-accent transition-colors duration-200"
+          >
+            View All
+            <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+          </button>
+        </div>
       </div>
 
-      {/* Horizontal Carousel */}
-      <div className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto hide-scrollbar rounded-2xl border border-gray-200/70 bg-gray-50/70 px-4 py-4 shadow-sm backdrop-blur-sm dark:border-white/[0.08] dark:bg-white/[0.025] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+      {/* Horizontal Carousel — original card dimensions (120px / 136px), vertical padding inside scroll track so hover lift & shadows are never clipped */}
+      <div className="rounded-2xl border border-gray-200/70 bg-gray-50/70 px-3 shadow-sm backdrop-blur-sm dark:border-white/[0.08] dark:bg-white/[0.025] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+        <div
+          ref={carouselRef}
+          onScroll={updateScrollControls}
+          className="flex w-full items-stretch gap-3 sm:gap-4 overflow-x-auto py-3.5 snap-x snap-mandatory hide-scrollbar"
+        >
         {categoryList.length > 0 ? (
           categoryList.map((category, index) => {
             const slug = category?.slug || category?.name || "";
@@ -228,8 +290,8 @@ export default function CategorySection({
                 }
                 whileTap={!reduceMotion ? { scale: 0.97 } : undefined}
                 className={`
-                  group relative flex flex-shrink-0 flex-col items-center justify-between
-                  min-w-[120px] sm:min-w-[136px]
+                  group relative flex flex-shrink-0 snap-start flex-col items-center justify-between
+                  w-[120px] sm:w-[136px] min-w-[120px] sm:min-w-[136px]
                   h-[160px] sm:h-[180px]
                   p-3 rounded-2xl
                   transition-all duration-200
@@ -272,6 +334,7 @@ export default function CategorySection({
             No categories available right now.
           </p>
         )}
+        </div>
       </div>
 
       {/* In-Dashboard Category Selector Dialog (Preserves Single-Reveal Daily Quota Flow) */}
