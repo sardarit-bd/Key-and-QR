@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Copy, Check, Download, Share2, Sparkles, ImageOff } from "lucide-react";
+import { X, Copy, Check, Download, Share2, Sparkles, Image as ImageIcon } from "lucide-react";
 import { FaWhatsapp, FaFacebookF, FaXTwitter } from "react-icons/fa6";
 import { toast } from "react-hot-toast";
 import {
@@ -11,12 +11,14 @@ import {
   getPublicShareUrl,
   formatShareText,
   downloadQuoteArtwork,
+  shareQuoteImageFile,
 } from "@/utils/share.utils";
 
 export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
   const [mounted, setMounted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [sharingImage, setSharingImage] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
@@ -76,13 +78,39 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
     }
     setDownloading(true);
     try {
-      await downloadQuoteArtwork(artworkUrl, `myinspiretag-${quoteId}.webp`);
+      await downloadQuoteArtwork(artworkUrl, activeQuoteData);
       toast.success("Artwork downloaded!");
     } catch (err) {
       console.error("Download failed:", err);
       toast.error("Failed to download image. Try copying the link instead.");
     } finally {
       setDownloading(false);
+    }
+  };
+
+  const handleShareImage = async () => {
+    if (!artworkUrl) {
+      toast.error("No artwork image available to share");
+      return;
+    }
+    if (sharingImage) return;
+    setSharingImage(true);
+    try {
+      const result = await shareQuoteImageFile(artworkUrl, activeQuoteData);
+      if (result.shared) {
+        toast.success("Image shared!");
+      } else if (result.cancelled) {
+        // User explicitly cancelled the native share sheet — do not download
+        return;
+      } else if (result.unsupported) {
+        await downloadQuoteArtwork(artworkUrl, activeQuoteData);
+        toast.success("Image downloaded. You can now upload it to Instagram or Facebook.");
+      }
+    } catch (err) {
+      console.error("Share image failed:", err);
+      toast.error("Failed to prepare image for sharing. Please try again.");
+    } finally {
+      setSharingImage(false);
     }
   };
 
@@ -209,11 +237,27 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
               </button>
             </div>
 
-            {/* Actions Bar: Download Image & Copy Link */}
+            {/* Image Actions: Share Image & Download Image */}
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <button
+                type="button"
+                onClick={handleShareImage}
+                disabled={sharingImage || !artworkUrl}
+                className={`flex-1 flex items-center justify-center gap-2 rounded-xl border border-white/15 py-2.5 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-95 ${
+                  artworkUrl
+                    ? "bg-white/10 hover:bg-white/15"
+                    : "bg-white/5 text-white/50 cursor-not-allowed"
+                } disabled:opacity-50`}
+                aria-label="Share quote artwork image"
+              >
+                <ImageIcon className="h-4 w-4 text-[#F3CA68]" />
+                <span>{sharingImage ? "Preparing..." : "Share Image"}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleDownload}
-                disabled={downloading}
+                disabled={downloading || !artworkUrl}
                 className={`flex-1 flex items-center justify-center gap-2 rounded-xl border border-white/15 py-2.5 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-95 ${
                   artworkUrl
                     ? "bg-white/10 hover:bg-white/15"
@@ -224,16 +268,22 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
                 <Download className="h-4 w-4 text-[#F3CA68]" />
                 <span>{downloading ? "Downloading..." : "Download Image"}</span>
               </button>
-
-              <button
-                onClick={handleCopyLink}
-                className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#E5B842] hover:bg-[#d8ab36] py-2.5 px-4 text-xs font-semibold text-neutral-950 shadow-sm transition cursor-pointer active:scale-95"
-                aria-label="Copy public link"
-              >
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copied ? "Link Copied!" : "Copy Link"}</span>
-              </button>
             </div>
+
+            {/* Share Link Action (preserved) */}
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#E5B842] hover:bg-[#d8ab36] py-2.5 px-4 text-xs font-semibold text-neutral-950 shadow-sm transition cursor-pointer active:scale-95"
+              aria-label="Copy public link"
+            >
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              <span>{copied ? "Link Copied!" : "Copy Share Link"}</span>
+            </button>
+
+            <p className="text-[11px] text-center text-white/50 leading-relaxed">
+              Share Image uses your device&apos;s native share sheet where supported. On desktop, download the image to post on Instagram or Facebook.
+            </p>
 
             {/* More Options Button (Mobile/Native) */}
             {typeof navigator !== "undefined" && typeof navigator.share === "function" && (

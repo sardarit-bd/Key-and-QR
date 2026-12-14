@@ -20,9 +20,11 @@ import {
   detectImageOrientation,
   getDisplayTitle,
 } from '@/lib/utils/quoteArtwork.utils';
+import { extractQuoteTextWithOcrFallback } from '@/lib/utils/quoteOcr.utils';
 
 export default function FavoriteDetailModal({ favorite, onClose, onRemove, onShare }) {
   const [isRemoving, setIsRemoving] = useState(false);
+  const [isCopying, setIsCopying] = useState(false);
   const [detectedOrientation, setDetectedOrientation] = useState(null);
   const quote = favorite?.quote;
 
@@ -91,15 +93,28 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
     }
   };
 
-  const handleCopy = () => {
-    const baseText = quoteText
-      ? `"${quoteText}"`
-      : quote.description?.trim()
-      ? quote.description.trim()
-      : `"${fallbackTitle}"`;
-    const textToCopy = authorName ? `${baseText} — ${authorName}` : baseText;
-    navigator.clipboard?.writeText(textToCopy);
-    toast.success('Quote copied!');
+  const handleCopy = async () => {
+    if (isCopying) return;
+    setIsCopying(true);
+    try {
+      const actualQuoteText = await extractQuoteTextWithOcrFallback(quote, {
+        categoryLabel,
+      });
+      if (!actualQuoteText) {
+        toast.error('Quote text could not be extracted from this artwork.');
+        return;
+      }
+      if (!navigator.clipboard?.writeText) {
+        toast.error('Clipboard access is unavailable in this browser.');
+        return;
+      }
+      await navigator.clipboard.writeText(actualQuoteText);
+      toast.success('Quote copied!');
+    } catch {
+      toast.error('Quote text could not be extracted from this artwork.');
+    } finally {
+      setIsCopying(false);
+    }
   };
 
   const handleRemove = async () => {
@@ -215,11 +230,12 @@ export default function FavoriteDetailModal({ favorite, onClose, onRemove, onSha
                 </button>
                 <button
                   onClick={handleCopy}
+                  disabled={isCopying}
                   aria-label="Copy"
-                  className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+                  className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg disabled:opacity-60 disabled:cursor-wait"
                 >
                   <Copy size={13} />
-                  <span>Copy</span>
+                  <span>{isCopying ? 'Extracting...' : 'Copy'}</span>
                 </button>
                 <button
                   onClick={handleRemove}

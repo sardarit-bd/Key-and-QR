@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useDebounce } from '@/hooks/search-with-debounce/useDebounce';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
@@ -16,26 +18,19 @@ import {
 import ProductsFilters from './ProductsFilters';
 import ProductsTable from './ProductsTable';
 import ProductMobileCards from './ProductMobileCards';
-import ProductViewDialog from './ProductViewDialog';
-import ProductEditDialog from './ProductEditDialog';
 import ConfirmDialog from '../shared/ConfirmDialog';
 import Pagination from '@/components/ui/Pagination';
 
 const ITEMS_PER_PAGE = 10;
 
 export default function AdminProductsPage() {
+  const router = useRouter();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [status, setStatus] = useState('all');
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
   const [isTrashView, setIsTrashView] = useState(false);
-
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [viewOpen, setViewOpen] = useState(false);
-  const [formLoading, setFormLoading] = useState(false);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogVariant, setDialogVariant] = useState('delete');
@@ -56,8 +51,6 @@ export default function AdminProductsPage() {
   });
   const { data: categories = [] } = useAdminProductCategories();
   const {
-    createProduct,
-    updateProduct,
     deleteProduct,
     restoreProduct,
     permanentDeleteProduct,
@@ -80,47 +73,14 @@ export default function AdminProductsPage() {
   const viewTrash = isTrashView;
 
   const handleView = useCallback((product) => {
-    setSelectedProduct(product);
-    setViewOpen(true);
-  }, []);
+    const id = product?._id || product?.id;
+    if (id) router.push(`/dashboard/admin/products/${id}`);
+  }, [router]);
 
   const handleEdit = useCallback((product) => {
-    setSelectedProduct(product);
-    setEditOpen(true);
-  }, []);
-
-  const handleCreateSave = useCallback(async (formData) => {
-    setFormLoading(true);
-    try {
-      const dataToSend = formData instanceof FormData ? formData : formData?.formData || formData;
-      await createProduct.mutateAsync(dataToSend);
-      toast.success('Product created successfully');
-      setCreateOpen(false);
-    } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Failed to create product');
-      throw err;
-    } finally {
-      setFormLoading(false);
-    }
-  }, [createProduct]);
-
-  const handleEditSave = useCallback(async (formData, id) => {
-    const targetId = id || selectedProduct?._id;
-    if (!targetId) return;
-    setFormLoading(true);
-    try {
-      const dataToSend = formData instanceof FormData ? formData : formData?.formData || formData;
-      await updateProduct.mutateAsync({ id: targetId, formData: dataToSend });
-      toast.success('Product updated successfully');
-      setEditOpen(false);
-      setSelectedProduct(null);
-    } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Failed to update product');
-      throw err;
-    } finally {
-      setFormLoading(false);
-    }
-  }, [selectedProduct, updateProduct]);
+    const id = product?._id || product?.id;
+    if (id) router.push(`/dashboard/admin/products/${id}/edit`);
+  }, [router]);
 
   const handleDelete = useCallback((id) => {
     setDialogVariant('delete');
@@ -222,14 +182,13 @@ export default function AdminProductsPage() {
 
             {/* Add Product Button (hidden when in Trash view) */}
             {!isTrashView && (
-              <button
-                type="button"
-                onClick={() => setCreateOpen(true)}
+              <Link
+                href="/dashboard/admin/products/create"
                 className="px-4.5 py-2.5 bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium rounded-lg shadow-sm transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer select-none text-sm shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
               >
                 <Plus size={16} />
                 Add Product
-              </button>
+              </Link>
             )}
           </div>
         </div>
@@ -344,29 +303,6 @@ export default function AdminProductsPage() {
           className="pt-2"
         />
       )}
-
-      {/* View dialog */}
-      <ProductViewDialog open={viewOpen} onOpenChange={setViewOpen} product={selectedProduct} />
-
-      {/* Edit dialog */}
-      <ProductEditDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        product={selectedProduct}
-        onSave={handleEditSave}
-        isLoading={formLoading}
-        mode="edit"
-      />
-
-      {/* Create dialog */}
-      <ProductEditDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        product={null}
-        onSave={handleCreateSave}
-        isLoading={formLoading}
-        mode="create"
-      />
 
       {/* Delete confirmation (move to trash) */}
       <ConfirmDialog open={dialogOpen} onOpenChange={setDialogOpen} variant="delete" onConfirm={handleConfirm} isLoading={isProcessing} userName="" />

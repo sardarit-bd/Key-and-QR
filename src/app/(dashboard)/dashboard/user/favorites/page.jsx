@@ -90,13 +90,28 @@ export default function FavoritesPage() {
   if (isLoading && favorites.length === 0) {
     return (
       <div className="min-h-screen bg-background">
-        <DashboardPageContainer>
-          <FavoritesHeader total={0} />
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {[...Array(4)].map((_, i) => <div key={i} className="h-24 rounded-2xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80" />)}
+        <DashboardPageContainer className="pb-6 sm:pb-8 lg:pb-12">
+          {/* Compact filter bar skeleton matching FavoritesFilters */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="h-10 w-full sm:max-w-xs rounded-xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80" />
+            <div className="flex items-center gap-2">
+              <div className="h-10 w-28 rounded-xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80" />
+              <div className="h-10 w-24 rounded-xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80" />
+              <div className="h-10 w-20 rounded-xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80" />
+            </div>
           </div>
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {[...Array(6)].map((_, i) => <div key={i} className="h-64 rounded-2xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80" />)}
+
+          {/* Card grid skeleton matching FavoriteCard & actual responsive grid */}
+          <div className="mt-6 grid grid-cols-1 items-start sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {[...Array(6)].map((_, i) => (
+              <div
+                key={i}
+                className="relative mx-auto w-full max-w-[340px] aspect-[3/4] rounded-2xl border border-white/6 bg-card animate-pulse light:border-[#E8DFCE]/80 overflow-hidden"
+              >
+                <div className="absolute top-3 right-3 h-6 w-20 rounded-full bg-muted/60" />
+                <div className="absolute bottom-3 left-3 right-3 h-11 rounded-2xl bg-muted/50" />
+              </div>
+            ))}
           </div>
         </DashboardPageContainer>
       </div>

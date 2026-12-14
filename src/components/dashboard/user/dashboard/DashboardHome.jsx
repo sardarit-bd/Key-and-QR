@@ -9,7 +9,6 @@ import dynamic from 'next/dynamic';
 import WelcomeCard from './WelcomeCard';
 import LatestInspirationCard from './LatestInspirationCard';
 import CategorySection from './CategorySection';
-import LibrarySection from './LibrarySection';
 import InspirationStreak from './InspirationStreak';
 import YourStats from './YourStats';
 import { useReceiveQuoteMutation, useReadAgainMutation } from '@/hooks/received-quote/useReceivedQuote';
@@ -365,9 +364,6 @@ export default function DashboardHome({
     }
   };
 
-  const savedCount = statistics?.favorites ?? 0;
-  const recentCount = statistics?.totalQuotes ?? 0;
-
   return (
     <motion.div
       initial={reduceMotion ? false : { opacity: 0, y: 12 }}
@@ -497,57 +493,48 @@ export default function DashboardHome({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="w-full bg-white dark:bg-[#0c121e]/80 border border-neutral-100 dark:border-neutral-800/80 shadow-sm rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 transition-colors"
+          className="w-full rounded-2xl border border-border/70 bg-card p-4 sm:p-5 shadow-sm transition-colors"
         >
-          <div className="w-full flex-1 min-w-0">
-            {/* Header: Icon, Title & Badge */}
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                  <Tag className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2.5">
-                    <h3 className="text-base sm:text-lg md:text-xl font-bold text-neutral-900 dark:text-neutral-100 leading-snug">
-                      No Tag Assigned Yet
-                    </h3>
-                    <span className="hidden sm:inline-flex shrink-0 text-[11px] font-semibold tracking-wide uppercase px-2.5 py-0.5 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/50 dark:border-amber-800/30">
-                      Get Started
-                    </span>
-                  </div>
-                  <p className="hidden sm:block text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed mt-1 max-w-2xl">
-                    You can browse quotes and save favorites right here! To experience daily tap-to-reveal on a physical NFC/QR medallion, order your MyInspireTag.
-                  </p>
-                  {statistics?.pendingGiftOrdersCount > 0 && (
-                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1.5 flex items-center gap-1.5">
-                      <Gift className="w-3.5 h-3.5 shrink-0" />
-                      <span>
-                        You have {statistics.pendingGiftOrdersCount} gift{" "}
-                        {statistics.pendingGiftOrdersCount === 1 ? "order" : "orders"} awaiting recipient claim. Gift tags appear in the recipient&apos;s account once claimed.
-                      </span>
-                    </p>
-                  )}
-                </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                <Tag className="w-4 h-4" />
               </div>
-              <span className="sm:hidden shrink-0 text-[10.5px] font-semibold tracking-wide uppercase px-2.5 py-0.5 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/50 dark:border-amber-800/30">
-                Get Started
-              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-semibold text-foreground leading-snug">
+                    No Tag Assigned Yet
+                  </h3>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground-tertiary">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500/80" />
+                    Not connected
+                  </span>
+                </div>
+                <p className="text-xs sm:text-[13px] text-foreground-secondary mt-0.5">
+                  Your MyInspireTag is not connected yet.
+                </p>
+              </div>
             </div>
 
-            {/* Mobile description */}
-            <p className="block sm:hidden text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed mt-2.5">
-              You can browse quotes and save favorites right here! To experience daily tap-to-reveal on a physical NFC/QR medallion, order your MyInspireTag.
-            </p>
+            <Link
+              href="/shop"
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-accent-foreground transition-all duration-200 hover:brightness-105 active:scale-[0.97] shrink-0 w-full sm:w-auto shadow-xs"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>Order MyInspireTag</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
-          <Link
-            href="/shop"
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 sm:py-3 text-xs sm:text-[13px] font-semibold text-accent-foreground transition-all duration-200 hover:brightness-105 active:scale-[0.97] shrink-0 w-full md:w-auto shadow-sm"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span>Order MyInspireTag</span>
-            <ArrowRight className="w-4 h-4 ml-0.5" />
-          </Link>
+          {statistics?.pendingGiftOrdersCount > 0 && (
+            <div className="mt-3 pt-3 border-t border-border/60 flex items-start gap-2 text-xs text-foreground-secondary leading-relaxed">
+              <Gift className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                You have {statistics.pendingGiftOrdersCount} gift{" "}
+                {statistics.pendingGiftOrdersCount === 1 ? "order" : "orders"} awaiting recipient claim. Gift tags appear in the recipient&apos;s account once claimed.
+              </span>
+            </div>
+          )}
         </motion.div>
       )}
 
@@ -559,24 +546,8 @@ export default function DashboardHome({
         isSubscriber={isSubscriber}
       />
 
-
-
-      {/* 5. Inspiration Streak — full-width */}
+      {/* 4. Inspiration Streak — full-width */}
       <InspirationStreak streak={streak} />
-
-      {/* 4. Library */}
-      <section className="w-full">
-        <h2 className="text-[18px] sm:text-[19px] md:text-[20px] font-semibold tracking-tight text-foreground mb-4 sm:mb-5">
-          Library
-        </h2>
-        <LibrarySection
-          savedCount={savedCount}
-          recentCount={recentCount}
-        />
-      </section>
-
-      {/* 6. Your Stats — secondary, collapsible */}
-      {/* <YourStats statistics={statistics} isPremium={subscription?.isPremium} /> */}
 
       {/* Category receive → loading → reveal overlay (lazy-loaded on first open) */}
       {(hasOpenedOverlay || (isOverlayOpen && revealState !== null)) && (

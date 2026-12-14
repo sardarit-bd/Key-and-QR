@@ -5,6 +5,7 @@ import {
   resolveQuoteArtwork,
   resolveQuoteDisplayAuthor,
   resolveQuoteAudioTrack,
+  resolveCopyableQuoteText,
   getDisplayTitle,
 } from './quoteArtwork.utils.js';
 
@@ -118,5 +119,48 @@ describe('quoteArtwork.utils', () => {
     assert.equal(getDisplayTitle({}, 'Inspiration'), 'Inspirational Quote');
     assert.equal(getDisplayTitle({}, 'Faith'), 'Faith Quote');
     assert.equal(getDisplayTitle({}, ''), 'Visual Quote');
+  });
+
+  it('extracts only actual quote text for Copy, excluding category and author', () => {
+    assert.equal(
+      resolveCopyableQuoteText(
+        {
+          text: 'Keep your face always toward the sunshine, and shadows will fall behind you.',
+          author: 'Walt Whitman',
+          category: 'inspiration',
+        },
+        'Inspiration'
+      ),
+      'Keep your face always toward the sunshine, and shadows will fall behind you.'
+    );
+
+    assert.equal(
+      resolveCopyableQuoteText(
+        {
+          text: 'Inspiration Quote',
+          author: 'Walt Whitman',
+          category: 'inspiration',
+          editorData: {
+            desktop: {
+              elements: [
+                { type: 'text', text: 'Inspiration' },
+                { type: 'text', text: 'Keep your face always toward the sunshine, and shadows will fall behind you.' },
+                { type: 'text', text: '— Walt Whitman' },
+              ],
+            },
+          },
+        },
+        'Inspiration'
+      ),
+      'Keep your face always toward the sunshine, and shadows will fall behind you.'
+    );
+
+    assert.equal(
+      resolveCopyableQuoteText(
+        { text: 'Inspiration Quote', author: 'Walt Whitman', category: 'inspiration' },
+        'Inspiration'
+      ),
+      ''
+    );
   });
 });
