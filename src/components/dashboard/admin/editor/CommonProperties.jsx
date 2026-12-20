@@ -31,7 +31,7 @@ function NumberInput({ label, value, onChange }) {
             onChange(v);
           }
         }}
-        className="w-full px-2.5 py-1.5 text-xs border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30"
+        className="w-full px-2.5 py-1.5 text-xs border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30"
       />
     </div>
   );
@@ -175,7 +175,7 @@ export default function CommonProperties({ selectedEl }) {
             type="button"
             onClick={() => selectedIndex < elements.length - 1 && reorderElement(selectedIndex, selectedIndex + 1)}
             disabled={selectedIndex === elements.length - 1}
-            className="flex flex-col items-center justify-center p-2 rounded-lg border border-border bg-background hover:bg-muted text-foreground-secondary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="flex flex-col items-center justify-center p-2 rounded-md border border-border bg-background hover:bg-muted text-foreground-secondary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
             title="Bring Forward"
           >
             <ArrowUp size={14} />
@@ -185,7 +185,7 @@ export default function CommonProperties({ selectedEl }) {
             type="button"
             onClick={() => selectedIndex > 0 && reorderElement(selectedIndex, selectedIndex - 1)}
             disabled={selectedIndex === 0}
-            className="flex flex-col items-center justify-center p-2 rounded-lg border border-border bg-background hover:bg-muted text-foreground-secondary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="flex flex-col items-center justify-center p-2 rounded-md border border-border bg-background hover:bg-muted text-foreground-secondary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
             title="Send Backward"
           >
             <ArrowDown size={14} />
@@ -195,7 +195,7 @@ export default function CommonProperties({ selectedEl }) {
             type="button"
             onClick={() => selectedIndex < elements.length - 1 && reorderElement(selectedIndex, elements.length - 1)}
             disabled={selectedIndex === elements.length - 1}
-            className="flex flex-col items-center justify-center p-2 rounded-lg border border-border bg-background hover:bg-muted text-foreground-secondary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="flex flex-col items-center justify-center p-2 rounded-md border border-border bg-background hover:bg-muted text-foreground-secondary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
             title="Bring to Front"
           >
             <ChevronsUp size={14} />
@@ -205,7 +205,7 @@ export default function CommonProperties({ selectedEl }) {
             type="button"
             onClick={() => selectedIndex > 0 && reorderElement(selectedIndex, 0)}
             disabled={selectedIndex === 0}
-            className="flex flex-col items-center justify-center p-2 rounded-lg border border-border bg-background hover:bg-muted text-foreground-secondary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="flex flex-col items-center justify-center p-2 rounded-md border border-border bg-background hover:bg-muted text-foreground-secondary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
             title="Send to Back"
           >
             <ChevronsDown size={14} />
@@ -223,7 +223,7 @@ export default function CommonProperties({ selectedEl }) {
           <button
             type="button"
             onClick={handleToggleLock}
-            className={`flex-1 h-9 flex items-center justify-center gap-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+            className={`flex-1 h-9 flex items-center justify-center gap-2 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
               selectedEl.locked
                 ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
                 : 'bg-background border-border hover:bg-muted text-foreground-secondary'
@@ -236,7 +236,7 @@ export default function CommonProperties({ selectedEl }) {
           <button
             type="button"
             onClick={handleToggleVisibility}
-            className={`flex-1 h-9 flex items-center justify-center gap-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+            className={`flex-1 h-9 flex items-center justify-center gap-2 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
               selectedEl.visible === false
                 ? 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/20'
                 : 'bg-background border-border hover:bg-muted text-foreground-secondary'
@@ -251,7 +251,7 @@ export default function CommonProperties({ selectedEl }) {
           <button
             type="button"
             onClick={() => duplicateElement(id)}
-            className="flex-1 h-9 flex items-center justify-center gap-2 rounded-lg border border-border bg-background hover:bg-muted text-foreground-secondary text-xs font-medium cursor-pointer transition-colors"
+            className="flex-1 h-9 flex items-center justify-center gap-2 rounded-md border border-border bg-background hover:bg-muted text-foreground-secondary text-xs font-medium cursor-pointer transition-colors"
           >
             <Copy size={13} />
             <span>Duplicate</span>
@@ -260,7 +260,7 @@ export default function CommonProperties({ selectedEl }) {
           <button
             type="button"
             onClick={() => removeElement(id)}
-            className="flex-1 h-9 flex items-center justify-center gap-2 rounded-lg border border-red-200 dark:border-red-900/30 bg-red-500/5 hover:bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-medium cursor-pointer transition-colors"
+            className="flex-1 h-9 flex items-center justify-center gap-2 rounded-md border border-red-200 dark:border-red-900/30 bg-red-500/5 hover:bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-medium cursor-pointer transition-colors"
           >
             <Trash2 size={13} />
             <span>Delete</span>

@@ -111,7 +111,7 @@ export default function DateRangeDropdown({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={`Select date range. Currently ${selectedOption.label}`}
-        className="h-10 px-3.5 bg-card hover:bg-muted/40 border border-border hover:border-accent/40 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium text-foreground transition-all duration-200 cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 select-none active:scale-[0.98]"
+        className="h-10 px-3.5 bg-card hover:bg-muted/40 border border-border hover:border-accent/40 rounded-md flex items-center gap-2.5 text-xs sm:text-sm font-medium text-foreground transition-all duration-200 cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 select-none active:scale-[0.98]"
       >
         <Calendar size={15} className="text-foreground-secondary shrink-0" />
         <span>{selectedOption.label}</span>
@@ -148,7 +148,7 @@ export default function DateRangeDropdown({
                     aria-selected={isSelected}
                     onClick={() => handleSelect(option.id)}
                     onMouseEnter={() => setFocusedIndex(index)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left ${
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition cursor-pointer text-left ${
                       isSelected
                         ? 'bg-accent/15 text-accent font-semibold shadow-xs'
                         : isFocused

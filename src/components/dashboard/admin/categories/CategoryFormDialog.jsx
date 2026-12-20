@@ -97,7 +97,7 @@ export default function CategoryFormDialog({ open, onOpenChange, onSave, categor
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[640px]">
         <DialogHeader>
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-2">
+          <div className="w-12 h-12 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center mb-2">
             <Layers size={24} className="text-primary" />
           </div>
           <DialogTitle>{isEdit ? 'Edit Category' : 'Create Category'}</DialogTitle>
@@ -223,7 +223,7 @@ export default function CategoryFormDialog({ open, onOpenChange, onSave, categor
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
-            className="h-10 px-4 rounded-lg border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium transition-colors cursor-pointer select-none"
+            className="h-10 px-4 rounded-md border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium transition-colors cursor-pointer select-none"
           >
             Cancel
           </Button>
@@ -231,7 +231,7 @@ export default function CategoryFormDialog({ open, onOpenChange, onSave, categor
             type="button"
             onClick={handleSave}
             disabled={isLoading}
-            className="h-10 px-5 rounded-lg bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+            className="h-10 px-5 rounded-md bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
           >
             {isLoading ? 'Saving...' : isEdit ? 'Save Changes' : 'Create Category'}
           </Button>

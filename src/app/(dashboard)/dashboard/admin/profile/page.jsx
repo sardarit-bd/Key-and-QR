@@ -324,7 +324,7 @@ export default function AdminProfilePage() {
                   type="button"
                   onClick={handleSave}
                   disabled={saving || avatarUploading || name.trim().length < 2 || !email.trim()}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
                 >
                   {saving ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -337,7 +337,7 @@ export default function AdminProfilePage() {
                   type="button"
                   onClick={handleCancel}
                   disabled={saving || avatarUploading}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-border bg-card hover:bg-muted text-foreground active:scale-95 disabled:opacity-50 cursor-pointer transition-all shadow-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground active:scale-95 disabled:opacity-50 cursor-pointer transition-all shadow-sm"
                 >
                   <X className="w-4 h-4" /> Cancel
                 </button>
@@ -350,7 +350,7 @@ export default function AdminProfilePage() {
                 exit={{ opacity: 0, y: 6 }}
                 type="button"
                 onClick={handleEnterEdit}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors shadow-sm active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground transition-colors shadow-sm active:scale-95 cursor-pointer"
               >
                 <PencilLine className="w-4 h-4" />
                 Edit Profile
@@ -398,7 +398,7 @@ export default function AdminProfilePage() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="relative overflow-hidden rounded-[24px] border border-border/80 bg-gradient-to-r from-card to-card/50 p-6 sm:p-8 shadow-sm backdrop-blur-sm"
+          className="relative overflow-hidden rounded-xl border border-border/80 bg-gradient-to-r from-card to-card/50 p-6 sm:p-8 shadow-sm backdrop-blur-sm"
         >
           {/* Ambient glows */}
           <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-primary/[0.06] blur-3xl" />
@@ -430,7 +430,7 @@ export default function AdminProfilePage() {
                     maxLength={50}
                     placeholder="Admin Name"
                     aria-label="Admin full name"
-                    className="w-full rounded-xl border border-border bg-background py-2.5 pl-9 pr-4 text-left text-lg font-bold text-foreground placeholder:text-foreground-tertiary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                    className="w-full rounded-md border border-border bg-background py-2.5 pl-9 pr-4 text-left text-lg font-bold text-foreground placeholder:text-foreground-tertiary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                   />
                 </div>
               ) : (
@@ -483,7 +483,7 @@ export default function AdminProfilePage() {
                   onChange={(e) => setName(e.target.value)}
                   maxLength={50}
                   aria-label="Full name"
-                  className="w-full max-w-[240px] rounded-lg border border-border bg-background px-3 py-1.5 text-right text-xs sm:text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full max-w-[240px] rounded-md border border-border bg-background px-3 py-1.5 text-right text-xs sm:text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               ) : (
                 <span className="capitalize font-semibold">{user.name}</span>
@@ -499,7 +499,7 @@ export default function AdminProfilePage() {
                   maxLength={100}
                   aria-label="Email address"
                   placeholder="admin@example.com"
-                  className="w-full max-w-[240px] rounded-lg border border-border bg-background px-3 py-1.5 text-right text-xs sm:text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full max-w-[240px] rounded-md border border-border bg-background px-3 py-1.5 text-right text-xs sm:text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               ) : (
                 <div className="flex items-center gap-2">
@@ -567,7 +567,7 @@ export default function AdminProfilePage() {
                   <button
                     type="button"
                     onClick={handleOpenPassword}
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors shadow-sm cursor-pointer"
+                    className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground transition-colors shadow-sm cursor-pointer"
                   >
                     <PencilLine className="w-3.5 h-3.5" /> Update Password
                   </button>
@@ -576,7 +576,7 @@ export default function AdminProfilePage() {
                 <Row label="Reset Password via Email" icon={RefreshCcw}>
                   <Link
                     href="/forgot-password"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground transition-colors shadow-sm"
                   >
                     Send Reset Link <ChevronRight className="w-3 h-3" />
                   </Link>
@@ -612,7 +612,7 @@ export default function AdminProfilePage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-xs sm:text-sm font-semibold hover:bg-destructive hover:text-destructive-foreground transition-all duration-200 cursor-pointer w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md border border-destructive/30 bg-destructive/10 text-destructive text-xs sm:text-sm font-semibold hover:bg-destructive hover:text-destructive-foreground transition-all duration-200 cursor-pointer w-full sm:w-auto"
             >
               <LogOut size={15} />
               Sign Out
@@ -637,7 +637,7 @@ export default function AdminProfilePage() {
             >
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary text-muted-foreground border border-border">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary text-muted-foreground border border-border">
                     <Lock size={16} />
                   </span>
                   <h3 className="text-base font-bold text-foreground">Change Password</h3>
@@ -645,7 +645,7 @@ export default function AdminProfilePage() {
                 <button
                   type="button"
                   onClick={() => setShowPasswordModal(false)}
-                  className="p-1 rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  className="p-1 rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                   aria-label="Close dialog"
                 >
                   <X size={18} />
@@ -699,7 +699,7 @@ export default function AdminProfilePage() {
                   type="button"
                   onClick={handleChangePassword}
                   disabled={pwChanging || !pwOld || !pwNew || !pwConfirm}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-semibold hover:bg-primary/90 transition-all disabled:opacity-50 cursor-pointer shadow-sm"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-primary text-primary-foreground text-xs sm:text-sm font-semibold hover:bg-primary/90 transition-all disabled:opacity-50 cursor-pointer shadow-sm"
                 >
                   {pwChanging ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
                   {pwChanging ? 'Updating…' : 'Update Password'}
@@ -708,7 +708,7 @@ export default function AdminProfilePage() {
                   type="button"
                   onClick={() => setShowPasswordModal(false)}
                   disabled={pwChanging}
-                  className="px-4 py-2.5 rounded-xl border border-border text-foreground-secondary text-xs sm:text-sm font-medium hover:bg-muted transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-md border border-border text-foreground-secondary text-xs sm:text-sm font-medium hover:bg-muted transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>

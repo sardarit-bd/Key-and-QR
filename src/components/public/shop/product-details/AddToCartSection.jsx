@@ -143,7 +143,7 @@ export const AddToCartSection = ({
                                 ? effectiveQty > 1 ? "Add gifts to cart" : "Add gift to cart"
                                 : "Add to cart"
                     }
-                    className={`flex-1 sm:flex-none h-12 px-7 py-3 rounded-xl text-white transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:hover:translate-y-0 ${
+                    className={`flex-1 sm:flex-none h-12 px-7 py-3 rounded-md text-white transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:hover:translate-y-0 ${
                         isProductInCart
                             ? "bg-[#2E5B3A] hover:bg-[#24502F] shadow-[0_8px_24px_-8px_rgba(46,91,58,0.55)]"
                             : "bg-[#2E2A24] hover:bg-[#1F1C18] shadow-[0_8px_24px_-8px_rgb(46_42_36/0.5)]"

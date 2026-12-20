@@ -139,7 +139,7 @@ function GenericChartTooltip({ active, payload, label, unit = '' }) {
 function EmptyChart({ message = 'No data recorded for this period' }) {
   return (
     <div className="h-56 flex flex-col items-center justify-center text-center p-4">
-      <div className="w-10 h-10 rounded-2xl bg-muted flex items-center justify-center mb-2 text-foreground-tertiary">
+      <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center mb-2 text-foreground-tertiary">
         <Sparkles size={18} />
       </div>
       <p className="text-xs text-foreground-tertiary font-medium">{message}</p>
@@ -162,7 +162,7 @@ function PrimarySalesChart({ salesTrend = [] }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-border/50">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+            <span className="w-8 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
               <TrendingUp size={18} />
             </span>
             <div>
@@ -185,7 +185,7 @@ function PrimarySalesChart({ salesTrend = [] }) {
             <button
               key={mode.id}
               onClick={() => setViewMode(mode.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                 viewMode === mode.id
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-foreground-tertiary hover:text-foreground'
@@ -309,7 +309,7 @@ function OrdersTrendChart({ ordersTrend = [] }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-blue-400">
+          <span className="w-8 h-8 rounded-md bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-blue-400">
             <ShoppingBag size={17} />
           </span>
           <div>
@@ -347,7 +347,7 @@ function CustomerGrowthChart({ customerGrowth = [] }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-teal-500/10 border border-teal-500/25 flex items-center justify-center text-teal-400">
+          <span className="w-8 h-8 rounded-md bg-teal-500/10 border border-teal-500/25 flex items-center justify-center text-teal-400">
             <Users size={17} />
           </span>
           <div>
@@ -401,7 +401,7 @@ function OrderStatusDonut({ ordersByStatus = [] }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
+          <span className="w-8 h-8 rounded-md bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
             <Layers size={17} />
           </span>
           <div>
@@ -451,7 +451,7 @@ function OrderStatusDonut({ ordersByStatus = [] }) {
                 <Link
                   key={i}
                   href={`/dashboard/admin/orders?status=${item.name.toLowerCase()}`}
-                  className="flex items-center justify-between p-1.5 rounded-lg hover:bg-muted/40 transition cursor-pointer text-xs"
+                  className="flex items-center justify-between p-1.5 rounded-md hover:bg-muted/40 transition cursor-pointer text-xs"
                 >
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
@@ -480,7 +480,7 @@ function PaymentHealthDonut({ paymentHealth = [] }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+          <span className="w-8 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
             <CreditCard size={17} />
           </span>
           <div>
@@ -569,7 +569,7 @@ function TopProductsChart({ topProducts = [] }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-card border border-border flex items-center justify-center text-foreground">
+          <span className="w-8 h-8 rounded-md bg-card border border-border flex items-center justify-center text-foreground">
             <Package size={17} />
           </span>
           <div>
@@ -581,7 +581,7 @@ function TopProductsChart({ topProducts = [] }) {
         <div className="inline-flex p-1 bg-muted/60 rounded-xl border border-border self-start sm:self-auto text-xs">
           <button
             onClick={() => setMetric('revenue')}
-            className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer ${
+            className={`px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
               metric === 'revenue' ? 'bg-card text-foreground shadow-sm' : 'text-foreground-tertiary'
             }`}
           >
@@ -589,7 +589,7 @@ function TopProductsChart({ topProducts = [] }) {
           </button>
           <button
             onClick={() => setMetric('units')}
-            className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer ${
+            className={`px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
               metric === 'units' ? 'bg-card text-foreground shadow-sm' : 'text-foreground-tertiary'
             }`}
           >
@@ -644,7 +644,7 @@ function CategorySalesChart({ categorySales = [] }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-400">
+          <span className="w-8 h-8 rounded-md bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-400">
             <Layers size={17} />
           </span>
           <div>
@@ -701,7 +701,7 @@ function InventoryHealthChart({ inventoryHealth = [] }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
+          <span className="w-8 h-8 rounded-md bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
             <Package size={17} />
           </span>
           <div>
@@ -755,7 +755,7 @@ function TagStatusChart({ tagStatus = [] }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-blue-400">
+          <span className="w-8 h-8 rounded-md bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-blue-400">
             <QrCode size={17} />
           </span>
           <div>
@@ -815,7 +815,7 @@ function QuoteModerationWidget({ quoteModeration = [] }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-card border border-border flex items-center justify-center text-foreground">
+          <span className="w-8 h-8 rounded-md bg-card border border-border flex items-center justify-center text-foreground">
             <Quote size={17} />
           </span>
           <div>
@@ -843,7 +843,7 @@ function QuoteModerationWidget({ quoteModeration = [] }) {
             </div>
             <Link
               href="/dashboard/admin/quotes/pending"
-              className="px-3 py-1.5 rounded-lg bg-amber-500 text-black font-semibold text-xs hover:bg-amber-400 transition"
+              className="px-3 py-1.5 rounded-md bg-amber-500 text-black font-semibold text-xs hover:bg-amber-400 transition"
             >
               Review →
             </Link>
@@ -878,7 +878,7 @@ function SubscriptionPerformanceWidget({ subscriptionAnalytics = {} }) {
     <Card className="p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+          <span className="w-8 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
             <Sparkles size={17} />
           </span>
           <div>

@@ -13,7 +13,7 @@ function StatTile({ icon: Icon, value, label, colorClass = 'text-accent' }) {
 
   return (
     <div className="flex items-center gap-3 p-3 sm:p-4 hover:bg-background-secondary/30 transition-colors duration-150">
-      <span className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-background-secondary ${colorClass}`}>
+      <span className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-background-secondary ${colorClass}`}>
         <Icon size={18} />
       </span>
       <div>
@@ -38,7 +38,7 @@ function YourStatsLocked() {
         className="w-full flex items-center justify-between px-5 py-4 sm:py-5 cursor-not-allowed text-left"
       >
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-rose-500/10 border border-rose-500/25">
+          <span className="flex items-center justify-center w-7 h-7 rounded-md bg-rose-500/10 border border-rose-500/25">
             <Heart size={14} className="text-rose-400" />
           </span>
           <span className="text-[15px] sm:text-[16px] font-semibold text-foreground-tertiary/70">
@@ -88,7 +88,7 @@ export default function YourStats({ statistics, isPremium }) {
         className="w-full flex items-center justify-between px-5 py-4 sm:py-5 cursor-pointer text-left hover:bg-background-secondary/40 transition-colors"
       >
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-accent/10 border border-accent/25">
+          <span className="flex items-center justify-center w-7 h-7 rounded-md bg-accent/10 border border-accent/25">
             <RefreshCw size={14} className="text-accent" />
           </span>
           <span className="text-[15px] sm:text-[16px] font-semibold text-foreground">

@@ -79,18 +79,18 @@ export const ADMIN_DASHBOARD_THEME = {
     // Spacing - Compact
     spacing: {
       radius: '0.5rem',
-      radiusSm: 'calc(var(--radius) * 0.6)',
-      radiusMd: 'calc(var(--radius) * 0.8)',
-      radiusLg: 'var(--radius)',
-      radiusXl: 'calc(var(--radius) * 1.2)',
-      radius2xl: 'calc(var(--radius) * 1.6)',
+      radiusSm: '6px',
+      radiusMd: '8px',
+      radiusLg: '12px',
+      radiusXl: '12px',
+      radius2xl: '12px',
     },
     
     // Component Styles - Enterprise
     components: {
       button: {
         variant: 'default',
-        radius: 'rounded-lg',
+        radius: 'rounded-md',
         shadow: 'shadow-sm',
       },
       card: {
@@ -102,13 +102,13 @@ export const ADMIN_DASHBOARD_THEME = {
       },
       input: {
         variant: 'dark',
-        radius: 'rounded-lg',
+        radius: 'rounded-md',
         border: 'border border-white/10 focus:border-primary',
         background: 'bg-white/5',
       },
       badge: {
         variant: 'dark',
-        radius: 'rounded-full',
+        radius: 'rounded-sm',
       },
       sidebar: {
         variant: 'dark',

@@ -198,7 +198,7 @@ export default function EditorHeader() {
           <button
             type="button"
             onClick={handleExitRequest}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-foreground-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-foreground-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             title="Return to Quotes"
           >
             <Quote size={14} className="text-primary" />
@@ -222,7 +222,7 @@ export default function EditorHeader() {
           <button
             type="button"
             onClick={() => switchDesignVersion('desktop')}
-            className={`h-7 px-3 flex items-center gap-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+            className={`h-7 px-3 flex items-center gap-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
               activeDesignVersion === 'desktop'
                 ? 'bg-background shadow-xs text-foreground font-semibold'
                 : 'text-foreground-tertiary hover:text-foreground'
@@ -236,7 +236,7 @@ export default function EditorHeader() {
           <button
             type="button"
             onClick={() => switchDesignVersion('mobile')}
-            className={`h-7 px-3 flex items-center gap-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+            className={`h-7 px-3 flex items-center gap-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
               activeDesignVersion === 'mobile'
                 ? 'bg-background shadow-xs text-foreground font-semibold'
                 : 'text-foreground-tertiary hover:text-foreground'
@@ -273,7 +273,7 @@ export default function EditorHeader() {
           <button
             type="button"
             onClick={handleExitRequest}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted transition-colors cursor-pointer ml-1"
+            className="w-8 h-8 flex items-center justify-center rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted transition-colors cursor-pointer ml-1"
             title="Close Editor"
           >
             <X size={16} />

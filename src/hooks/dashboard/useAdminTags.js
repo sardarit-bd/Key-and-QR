@@ -112,5 +112,13 @@ export function useAdminTagActions() {
     onSuccess: invalidateAllTagData,
   });
 
-  return { createTag, updateTag, bulkGenerateTags, deleteTag };
+  const resetTag = useMutation({
+    mutationFn: async (id) => {
+      const res = await adminTagsService.resetTagToUnused(id);
+      return res.data;
+    },
+    onSuccess: invalidateAllTagData,
+  });
+
+  return { createTag, updateTag, bulkGenerateTags, deleteTag, resetTag };
 }

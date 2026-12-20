@@ -64,7 +64,7 @@ export default function Testimonial() {
                     {/* Left Arrow */}
                     <button
                         onClick={prevSlide}
-                        className="absolute left-[100%] xl:left-[175px] translate-y-[-110%] md:translate-y-[-106%] translate-x-[-220%] md:translate-x-[-227%] xl:translate-x-[0%] xl:translate-y-[0%] top-[100%] xl:top-0 z-20 bg-gray-900 p-3 rounded-lg border-2 border-gray-100 hover:scale-110 transition cursor-pointer"
+                        className="absolute left-[100%] xl:left-[175px] translate-y-[-110%] md:translate-y-[-106%] translate-x-[-220%] md:translate-x-[-227%] xl:translate-x-[0%] xl:translate-y-[0%] top-[100%] xl:top-0 z-20 bg-gray-900 p-3 rounded-md border-2 border-gray-100 hover:scale-110 transition cursor-pointer"
                     >
                         <ArrowLeft className="w-5 h-5 text-white" />
                     </button>
@@ -161,7 +161,7 @@ export default function Testimonial() {
                     {/* Right Arrow */}
                     <button
                         onClick={nextSlide}
-                        className="absolute right-[1%] xl:right-[175px] bottom-[1%] z-20 bg-gray-800 p-3 rounded-lg border-2 border-gray-100 hover:scale-110 transition cursor-pointer"
+                        className="absolute right-[1%] xl:right-[175px] bottom-[1%] z-20 bg-gray-800 p-3 rounded-md border-2 border-gray-100 hover:scale-110 transition cursor-pointer"
                     >
                         <ArrowRight className="w-5 h-5 text-white" />
                     </button>

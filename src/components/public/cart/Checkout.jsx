@@ -545,7 +545,7 @@ export default function Checkout() {
                     <p className="text-[#8A7A5C] mb-6">Add some products to your cart before checking out.</p>
                     <Link
                         href="/shop"
-                        className="inline-block bg-[#2E2A24] text-white px-6 py-3 rounded-xl hover:bg-[#1F1C18] transition cursor-pointer"
+                        className="inline-block bg-[#2E2A24] text-white px-6 py-3 rounded-md hover:bg-[#1F1C18] transition cursor-pointer"
                     >
                         Continue Shopping
                     </Link>
@@ -799,7 +799,7 @@ export default function Checkout() {
                                 <button
                                     type="button"
                                     onClick={handleContinueToPayment}
-                                    className="w-full h-[52px] rounded-xl bg-[#2E2A24] text-white text-sm font-bold hover:bg-[#1F1C18] transition-all cursor-pointer shadow-md"
+                                    className="w-full h-[52px] rounded-md bg-[#2E2A24] text-white text-sm font-bold hover:bg-[#1F1C18] transition-all cursor-pointer shadow-md"
                                 >
                                     Continue to Payment →
                                 </button>
@@ -848,14 +848,14 @@ export default function Checkout() {
                                     <button
                                         type="button"
                                         onClick={() => setCurrentStep(1)}
-                                        className="h-[52px] px-5 rounded-xl border border-[#E5DCC8] bg-white text-sm font-semibold text-[#5C5346] hover:bg-[#F5EDDC]/40 transition cursor-pointer"
+                                        className="h-[52px] px-5 rounded-md border border-[#E5DCC8] bg-white text-sm font-semibold text-[#5C5346] hover:bg-[#F5EDDC]/40 transition cursor-pointer"
                                     >
                                         ← Back
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setCurrentStep(3)}
-                                        className="flex-1 h-[52px] rounded-xl bg-[#2E2A24] text-white text-sm font-bold hover:bg-[#1F1C18] transition-all cursor-pointer shadow-md"
+                                        className="flex-1 h-[52px] rounded-md bg-[#2E2A24] text-white text-sm font-bold hover:bg-[#1F1C18] transition-all cursor-pointer shadow-md"
                                     >
                                         Continue to Final Review →
                                     </button>
@@ -1064,7 +1064,7 @@ export default function Checkout() {
                                         type="button"
                                         onClick={() => setCurrentStep(2)}
                                         disabled={isSubmitting || loading || isRedirecting}
-                                        className="h-[54px] px-5 rounded-xl border border-[#E5DCC8] bg-white text-sm font-semibold text-[#5C5346] hover:bg-[#F5EDDC]/40 transition cursor-pointer disabled:opacity-50"
+                                        className="h-[54px] px-5 rounded-md border border-[#E5DCC8] bg-white text-sm font-semibold text-[#5C5346] hover:bg-[#F5EDDC]/40 transition cursor-pointer disabled:opacity-50"
                                     >
                                         ← Back
                                     </button>
@@ -1077,7 +1077,7 @@ export default function Checkout() {
                                             <button
                                                 type="submit"
                                                 disabled={isProcessing || isEmpty}
-                                                className={`relative flex-1 h-[54px] flex items-center justify-center gap-2.5 rounded-xl text-sm font-bold overflow-hidden transition-all duration-300 select-none ${
+                                                className={`relative flex-1 h-[54px] flex items-center justify-center gap-2.5 rounded-md text-sm font-bold overflow-hidden transition-all duration-300 select-none ${
                                                     isProcessing
                                                         ? "bg-neutral-900 text-white border border-neutral-800 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.35),0_0_15px_rgba(245,158,11,0.08)] cursor-wait"
                                                         : isEmpty

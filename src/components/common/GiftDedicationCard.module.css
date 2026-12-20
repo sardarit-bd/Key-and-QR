@@ -27,7 +27,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 28px 28px 24px;
-  border-radius: 24px;
+  border-radius: 12px;
   border: 1px solid rgba(0, 0, 0, 0.08);
   background:
     radial-gradient(60% 40% at 90% 12%, rgba(212, 163, 49, 0.03), transparent 70%),
@@ -52,7 +52,7 @@
 
 .card::-webkit-scrollbar-thumb {
   background: rgba(197, 146, 38, 0.35);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .card ::selection,
@@ -202,7 +202,7 @@
   max-height: 490px;
   margin-top: 10px;
   padding: 44px 36px 54px;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid rgba(0, 0, 0, 0.07);
   background:
     radial-gradient(80% 70% at 50% 30%, rgba(255, 255, 255, 0.98), transparent 75%),

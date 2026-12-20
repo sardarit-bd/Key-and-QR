@@ -75,7 +75,7 @@ export default function TextProperties({ selectedEl }) {
 
   const sectionLabel = 'text-[11px] font-semibold text-foreground-tertiary uppercase tracking-wider mb-3';
   const fieldLabel = 'text-[10px] font-medium text-foreground-tertiary block mb-1.5';
-  const inputClass = 'w-full h-9 rounded-lg border border-border bg-background text-xs text-foreground px-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-shadow';
+  const inputClass = 'w-full h-9 rounded-md border border-border bg-background text-xs text-foreground px-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-shadow';
   const activeBtn = 'bg-primary text-primary-foreground border-primary';
   const normalBtn = 'bg-background text-foreground-secondary border-border hover:bg-muted hover:text-foreground';
   const btn = 'flex-1 h-8 flex items-center justify-center rounded-lg border text-[11px] font-medium transition-all cursor-pointer';
@@ -101,7 +101,7 @@ export default function TextProperties({ selectedEl }) {
           <div>
             <label className={fieldLabel}>Font Family</label>
             <Select value={td.fontFamily || 'Inter'} onValueChange={(v) => apply('fontFamily', v)}>
-              <SelectTrigger className="h-9 text-xs rounded-lg w-full">
+              <SelectTrigger className="h-9 text-xs rounded-md w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="max-h-[240px]">
@@ -133,7 +133,7 @@ export default function TextProperties({ selectedEl }) {
               <button
                 type="button"
                 onClick={() => apply('fontStyle', td.fontStyle === 'italic' ? 'normal' : 'italic')}
-                className={`w-8 h-8 flex items-center justify-center rounded-lg border text-xs transition-all cursor-pointer ${td.fontStyle === 'italic' ? activeBtn : normalBtn}`}
+                className={`w-8 h-8 flex items-center justify-center rounded-md border text-xs transition-all cursor-pointer ${td.fontStyle === 'italic' ? activeBtn : normalBtn}`}
                 title="Italic"
               >
                 <Italic size={14} />
@@ -141,7 +141,7 @@ export default function TextProperties({ selectedEl }) {
               <button
                 type="button"
                 onClick={() => apply('underline', !td.underline)}
-                className={`w-8 h-8 flex items-center justify-center rounded-lg border text-xs transition-all cursor-pointer ${td.underline ? activeBtn : normalBtn}`}
+                className={`w-8 h-8 flex items-center justify-center rounded-md border text-xs transition-all cursor-pointer ${td.underline ? activeBtn : normalBtn}`}
                 title="Underline"
               >
                 <Underline size={14} />
@@ -175,7 +175,7 @@ export default function TextProperties({ selectedEl }) {
                 if (v === CUSTOM_SIZE_VALUE) { setCustomSize(true); return; }
                 apply('fontSize', Number(v));
               }}>
-                <SelectTrigger className="h-9 text-xs rounded-lg w-full">
+                <SelectTrigger className="h-9 text-xs rounded-md w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="max-h-[240px]">
@@ -199,7 +199,7 @@ export default function TextProperties({ selectedEl }) {
                 <button
                   key={a.v}
                   onClick={() => apply('textAlign', a.v)}
-                  className={`w-8 h-8 flex items-center justify-center rounded-lg border text-xs transition-all cursor-pointer ${td.textAlign === a.v ? activeBtn : normalBtn}`}
+                  className={`w-8 h-8 flex items-center justify-center rounded-md border text-xs transition-all cursor-pointer ${td.textAlign === a.v ? activeBtn : normalBtn}`}
                   title={a.v}
                 >
                   <a.icon size={14} />
@@ -220,7 +220,7 @@ export default function TextProperties({ selectedEl }) {
               type="color"
               value={td.color || '#000000'}
               onChange={(e) => apply('color', e.target.value)}
-              className="w-8 h-8 rounded-lg border border-border cursor-pointer bg-background p-0.5"
+              className="w-8 h-8 rounded-md border border-border cursor-pointer bg-background p-0.5"
             />
             <span className="text-xs text-foreground-tertiary font-mono">{td.color || '#000000'}</span>
           </div>

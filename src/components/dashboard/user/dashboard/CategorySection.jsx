@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { lockBodyScroll } from "@/lib/scrollLock";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Sparkles, ArrowRight, ChevronLeft, ChevronRight, X, Search, Crown } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -166,11 +167,7 @@ export default function CategorySection({
   // Lock body scroll while category modal or upgrade modal is open
   useEffect(() => {
     if (!isModalOpen && !upgradeCategory) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
+    return lockBodyScroll();
   }, [isModalOpen, upgradeCategory]);
 
   // Filtered categories for in-dashboard modal
@@ -293,7 +290,7 @@ export default function CategorySection({
                   group relative flex flex-shrink-0 snap-start flex-col items-center justify-between
                   w-[120px] sm:w-[136px] min-w-[120px] sm:min-w-[136px]
                   h-[160px] sm:h-[180px]
-                  p-3 rounded-2xl
+                  p-3 rounded-md
                   transition-all duration-200
                   cursor-pointer
                   bg-white/80 dark:bg-neutral-900/80
@@ -349,7 +346,7 @@ export default function CategorySection({
             onClick={handleCloseModal}
           >
             <motion.div
-              className="relative w-full max-w-xl max-h-[85dvh] flex flex-col rounded-3xl overflow-hidden bg-white/95 dark:bg-neutral-900/95 border border-black/10 dark:border-white/10 shadow-2xl"
+              className="relative w-full max-w-xl max-h-[85dvh] flex flex-col rounded-xl overflow-hidden bg-white/95 dark:bg-neutral-900/95 border border-black/10 dark:border-white/10 shadow-2xl"
               initial={{ scale: 0.94, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0, y: 8 }}
@@ -359,7 +356,7 @@ export default function CategorySection({
               {/* Modal Header */}
               <div className="px-5 sm:px-6 pt-5 pb-4 flex items-center justify-between border-b border-gray-100 dark:border-white/10 shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-md bg-accent/10 text-accent flex items-center justify-center shrink-0">
                     <Sparkles size={18} />
                   </div>
                   <div>
@@ -395,7 +392,7 @@ export default function CategorySection({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search categories..."
-                      className="w-full h-9 pl-9 pr-3 rounded-xl border border-border bg-background/60 text-xs sm:text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all"
+                      className="w-full h-9 pl-9 pr-3 rounded-md border border-border bg-background/60 text-xs sm:text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-accent/30 transition-all"
                     />
                   </div>
                 </div>
@@ -416,7 +413,7 @@ export default function CategorySection({
                           type="button"
                           onClick={() => handleModalSelect(cat)}
                           disabled={disabled}
-                          className="group relative flex flex-col items-center justify-between min-h-[150px] sm:min-h-[170px] p-3 rounded-2xl border border-gray-200/80 dark:border-white/5 bg-white/80 dark:bg-neutral-900/80 hover:bg-white/95 dark:hover:bg-neutral-800/90 hover:border-accent/40 dark:hover:border-accent/40 transition-all text-center cursor-pointer shadow-xs active:scale-97"
+                          className="group relative flex flex-col items-center justify-between min-h-[150px] sm:min-h-[170px] p-3 rounded-md border border-gray-200/80 dark:border-white/5 bg-white/80 dark:bg-neutral-900/80 hover:bg-white/95 dark:hover:bg-neutral-800/90 hover:border-accent/40 dark:hover:border-accent/40 transition-all text-center cursor-pointer shadow-xs active:scale-97"
                         >
                           {/* Top Slot: Distinct Floating Pill Badge */}
                           <div className="w-full flex items-center justify-center shrink-0">
@@ -470,7 +467,7 @@ export default function CategorySection({
             onClick={() => setUpgradeCategory(null)}
           >
             <motion.div
-              className="relative w-full max-w-md rounded-3xl overflow-hidden bg-white dark:bg-neutral-900 border border-[#F3CA68]/30 shadow-2xl p-6 sm:p-7 text-center space-y-4"
+              className="relative w-full max-w-md rounded-xl overflow-hidden bg-white dark:bg-neutral-900 border border-[#F3CA68]/30 shadow-2xl p-6 sm:p-7 text-center space-y-4"
               initial={{ scale: 0.94, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0, y: 8 }}

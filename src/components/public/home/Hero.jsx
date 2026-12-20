@@ -155,14 +155,14 @@ export default function HeroSection({
                         >
                             <Link
                                 href={primaryHref}
-                                className="px-8 py-4 bg-gray-900 text-white text-sm font-medium tracking-wide rounded-xl transition-all duration-300 hover:bg-gray-800 hover:shadow-xl text-center active:scale-[0.98]"
+                                className="px-8 py-4 bg-gray-900 text-white text-sm font-medium tracking-wide rounded-md transition-all duration-300 hover:bg-gray-800 hover:shadow-xl text-center active:scale-[0.98]"
                             >
                                 {primaryLabel}
                             </Link>
 
                             <Link
                                 href={secondaryHref}
-                                className="px-8 py-4 border border-gray-300 text-gray-800 text-sm font-medium tracking-wide rounded-xl transition-all duration-300 hover:border-gray-800 hover:text-gray-900 hover:bg-white text-center backdrop-blur-sm active:scale-[0.98]"
+                                className="px-8 py-4 border border-gray-300 text-gray-800 text-sm font-medium tracking-wide rounded-md transition-all duration-300 hover:border-gray-800 hover:text-gray-900 hover:bg-white text-center backdrop-blur-sm active:scale-[0.98]"
                             >
                                 {secondaryLabel}
                             </Link>

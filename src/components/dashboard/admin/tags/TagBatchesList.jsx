@@ -73,7 +73,7 @@ export default function TagBatchesList({
           <button
             type="button"
             onClick={onRetry}
-            className="px-4 py-2 bg-primary text-primary-foreground text-xs font-medium rounded-lg hover:bg-primary/90 transition-colors cursor-pointer"
+            className="px-4 py-2 bg-primary text-primary-foreground text-xs font-medium rounded-md hover:bg-primary/90 transition-colors cursor-pointer"
           >
             Try Again
           </button>

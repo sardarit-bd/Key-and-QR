@@ -20,7 +20,7 @@ export default function UserDashboardPage() {
         </div>
 
         {/* Quote skeleton */}
-        <div className="bg-muted rounded-[24px] sm:rounded-[28px] h-[360px] sm:h-[420px] md:h-[460px]" />
+        <div className="bg-muted rounded-xl sm:rounded-xl h-[360px] sm:h-[420px] md:h-[460px]" />
 
         {/* Categories skeleton — cards now */}
         <div className="space-y-3">
@@ -59,7 +59,7 @@ export default function UserDashboardPage() {
           </p>
           <button
             onClick={() => refetch()}
-            className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors"
+            className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors"
           >
             Try Again
           </button>

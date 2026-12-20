@@ -207,7 +207,7 @@ export default function AdminSubscriptionsPage() {
             type="button"
             onClick={handleSyncWithStripe}
             disabled={loading}
-            className="px-4 py-2.5 border border-[#323640] bg-[#1E2025] hover:bg-[#282B32] text-white rounded-lg font-medium shadow-sm transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer select-none text-sm disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+            className="px-4 py-2.5 border border-[#323640] bg-[#1E2025] hover:bg-[#282B32] text-white rounded-md font-medium shadow-sm transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer select-none text-sm disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
           >
             <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
             Sync with Stripe

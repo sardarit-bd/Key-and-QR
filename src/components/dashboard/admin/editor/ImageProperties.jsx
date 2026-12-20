@@ -98,7 +98,7 @@ export default function ImageProperties({ selectedEl }) {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-background text-foreground text-xs font-medium cursor-pointer shadow flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-md bg-background text-foreground text-xs font-medium cursor-pointer shadow flex items-center gap-1.5"
             >
               <Upload size={12} />
               Replace
@@ -120,7 +120,7 @@ export default function ImageProperties({ selectedEl }) {
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="w-full h-9 flex items-center justify-center gap-2 rounded-lg border border-border bg-background hover:bg-muted text-foreground-secondary text-xs font-medium cursor-pointer transition-colors disabled:opacity-50"
+          className="w-full h-9 flex items-center justify-center gap-2 rounded-md border border-border bg-background hover:bg-muted text-foreground-secondary text-xs font-medium cursor-pointer transition-colors disabled:opacity-50"
         >
           {uploading ? (
             <>
@@ -140,7 +140,7 @@ export default function ImageProperties({ selectedEl }) {
       <div>
         <FieldLabel>Fit Mode (object-fit)</FieldLabel>
         <Select value={fit} onValueChange={handleFitChange}>
-          <SelectTrigger className="h-9 text-xs rounded-lg w-full">
+          <SelectTrigger className="h-9 text-xs rounded-md w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

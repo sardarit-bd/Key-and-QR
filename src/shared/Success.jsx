@@ -127,7 +127,7 @@ export default function SuccessPage() {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96, y: -12 }}
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="max-w-md w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-3xl p-8 sm:p-10 shadow-xl shadow-black/5 dark:shadow-black/20 text-center relative overflow-hidden"
+                        className="max-w-md w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-8 sm:p-10 shadow-xl shadow-black/5 dark:shadow-black/20 text-center relative overflow-hidden"
                     >
                         {/* Golden star / sparkle icon with pulsating ring & smooth spinner */}
                         <div className="relative mb-6 mx-auto flex h-20 w-20 items-center justify-center">
@@ -176,7 +176,7 @@ export default function SuccessPage() {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96, y: -12 }}
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="max-w-md w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-3xl p-8 sm:p-10 shadow-xl shadow-black/5 dark:shadow-black/20 text-center relative overflow-hidden"
+                        className="max-w-md w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-8 sm:p-10 shadow-xl shadow-black/5 dark:shadow-black/20 text-center relative overflow-hidden"
                     >
                         <div className="relative mb-6 mx-auto flex h-20 w-20 items-center justify-center">
                             <div className="absolute inset-0 rounded-full bg-rose-400/20 blur-xl" />
@@ -200,14 +200,14 @@ export default function SuccessPage() {
                                     setLoading(true);
                                     checkOrderStatus(1);
                                 }}
-                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2E2A24] hover:bg-[#1F1C18] text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-sm hover:shadow active:scale-95 cursor-pointer"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2E2A24] hover:bg-[#1F1C18] text-white px-6 py-3 rounded-md font-medium text-sm transition-all shadow-sm hover:shadow active:scale-95 cursor-pointer"
                             >
                                 <RefreshCw size={15} />
                                 <span>Try Again</span>
                             </button>
                             <Link
                                 href="/shop"
-                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 px-6 py-3 rounded-xl font-medium text-sm transition-all active:scale-95 cursor-pointer"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 px-6 py-3 rounded-md font-medium text-sm transition-all active:scale-95 cursor-pointer"
                             >
                                 <span>Continue Shopping</span>
                             </Link>
@@ -223,7 +223,7 @@ export default function SuccessPage() {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96, y: -12 }}
                         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                        className="max-w-xl w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-3xl p-8 sm:p-10 shadow-xl shadow-black/5 dark:shadow-black/20 text-center relative"
+                        className="max-w-xl w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-8 sm:p-10 shadow-xl shadow-black/5 dark:shadow-black/20 text-center relative"
                     >
                         {/* Status Icon */}
                         <div className="relative mb-6 mx-auto flex h-20 w-20 items-center justify-center">
@@ -298,7 +298,7 @@ export default function SuccessPage() {
                                     type="button"
                                     onClick={() => checkOrderStatus(1)}
                                     disabled={isPolling}
-                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C6922D] hover:bg-[#A6782B] text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-sm hover:shadow active:scale-95 disabled:opacity-50 cursor-pointer"
+                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C6922D] hover:bg-[#A6782B] text-white px-6 py-3 rounded-md font-medium text-sm transition-all shadow-sm hover:shadow active:scale-95 disabled:opacity-50 cursor-pointer"
                                 >
                                     <RefreshCw size={15} className={isPolling ? "animate-spin" : ""} />
                                     <span>{isPolling ? "Checking..." : "Check Payment Status"}</span>
@@ -307,7 +307,7 @@ export default function SuccessPage() {
                             {isSuccessful && (
                                 <Link
                                     href="/dashboard/user/orders"
-                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2E2A24] hover:bg-[#1F1C18] text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-sm hover:shadow active:scale-95 cursor-pointer"
+                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2E2A24] hover:bg-[#1F1C18] text-white px-6 py-3 rounded-md font-medium text-sm transition-all shadow-sm hover:shadow active:scale-95 cursor-pointer"
                                 >
                                     <span>View Orders</span>
                                     <ArrowRight size={15} />
@@ -315,7 +315,7 @@ export default function SuccessPage() {
                             )}
                             <Link
                                 href="/shop"
-                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 px-6 py-3 rounded-xl font-medium text-sm transition-all active:scale-95 cursor-pointer"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 px-6 py-3 rounded-md font-medium text-sm transition-all active:scale-95 cursor-pointer"
                             >
                                 <ShoppingBag size={15} />
                                 <span>Continue Shopping</span>

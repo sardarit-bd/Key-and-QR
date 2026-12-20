@@ -19,7 +19,7 @@ export default function ActionMenu({ actions = [] }) {
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted border border-transparent hover:border-border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="h-8 w-8 rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted border border-transparent hover:border-border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="Actions"
         >
           <MoreHorizontal size={16} />

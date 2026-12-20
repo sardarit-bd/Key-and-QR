@@ -46,7 +46,7 @@ export const FavoriteButton = ({ productId, className, showText = false }) => {
             disabled={isPending || isFavoriteLoading}
             title={isFavorite ? "Remove from Wishlist" : "Save to Wishlist"}
             className={cn(
-                "h-12 rounded-xl border-[#E5DCC8] bg-white text-[#5C5346] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C25B5B]/50 hover:text-[#C25B5B] active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:hover:translate-y-0 shrink-0",
+                "h-12 rounded-md border-[#E5DCC8] bg-white text-[#5C5346] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C25B5B]/50 hover:text-[#C25B5B] active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:hover:translate-y-0 shrink-0",
                 showText ? "px-5 py-3 gap-2" : "w-12 p-0 flex items-center justify-center",
                 isFavorite && "!border-[#C25B5B]/40 !bg-[#FDF2F2] !text-[#C25B5B] hover:!border-[#C25B5B]/60 hover:!text-[#C25B5B]",
                 className

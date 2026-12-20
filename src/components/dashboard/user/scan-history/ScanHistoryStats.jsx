@@ -103,7 +103,7 @@ function StatCard({ stat }) {
       <div className="relative z-10 flex items-center justify-between gap-4">
         {/* Icon tile */}
         <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${theme.border} ${theme.iconBg} ${theme.glow} ring-1 ${theme.ring} transition-transform duration-300 group-hover:scale-105`}
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-md border ${theme.border} ${theme.iconBg} ${theme.glow} ring-1 ${theme.ring} transition-transform duration-300 group-hover:scale-105`}
         >
           <Icon className={`h-5 w-5 ${theme.iconColor}`} strokeWidth={1.9} />
         </div>

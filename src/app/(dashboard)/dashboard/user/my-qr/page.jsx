@@ -119,7 +119,7 @@ export default function MyQRPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/10 text-accent border border-accent/20">
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent/10 text-accent border border-accent/20">
                 <QrCode size={18} />
               </span>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
@@ -135,7 +135,7 @@ export default function MyQRPage() {
             variant="outline"
             size="sm"
             onClick={() => refetch()}
-            className="self-start sm:self-auto rounded-xl border-border bg-card text-xs font-medium cursor-pointer"
+            className="self-start sm:self-auto rounded-md border-border bg-card text-xs font-medium cursor-pointer"
           >
             <RefreshCw size={13} className="mr-1.5" />
             Refresh
@@ -160,12 +160,12 @@ export default function MyQRPage() {
                 value={connectCode}
                 onChange={(e) => setConnectCode(e.target.value)}
                 placeholder="e.g. TAG-XXXX or scan URL"
-                className="flex-1 h-10 px-3.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-accent"
+                className="flex-1 h-10 px-3.5 rounded-md border border-border bg-background text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-accent"
               />
               <Button
                 type="submit"
                 disabled={isConnecting || !connectCode.trim()}
-                className="h-10 px-4 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
+                className="h-10 px-4 rounded-md bg-accent text-accent-foreground hover:bg-accent/90 text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
               >
                 {isConnecting ? 'Connecting...' : 'Connect Tag'}
               </Button>
@@ -204,7 +204,7 @@ export default function MyQRPage() {
               variant="outline"
               size="sm"
               onClick={() => refetch()}
-              className="mt-2 rounded-xl"
+              className="mt-2 rounded-md"
             >
               Try Again
             </Button>
@@ -216,9 +216,9 @@ export default function MyQRPage() {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-[24px] border border-border/80 bg-card p-10 sm:p-14 text-center space-y-5 shadow-sm max-w-2xl mx-auto"
+            className="rounded-xl border border-border/80 bg-card p-10 sm:p-14 text-center space-y-5 shadow-sm max-w-2xl mx-auto"
           >
-            <div className="flex h-20 w-20 mx-auto items-center justify-center rounded-3xl bg-accent/10 border border-accent/20 text-accent">
+            <div className="flex h-20 w-20 mx-auto items-center justify-center rounded-xl bg-accent/10 border border-accent/20 text-accent">
               <QrCode size={40} strokeWidth={1.5} />
             </div>
 
@@ -233,7 +233,7 @@ export default function MyQRPage() {
 
             <div className="pt-3">
               <Link href="/dashboard/user/orders">
-                <Button className="rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 cursor-pointer shadow-sm">
+                <Button className="rounded-md bg-accent text-accent-foreground hover:bg-accent/90 cursor-pointer shadow-sm">
                   <Package size={16} className="mr-2" />
                   View My Orders
                   <ArrowRight size={14} className="ml-1.5" />
@@ -292,12 +292,12 @@ export default function MyQRPage() {
                     key={tag._id || tag.tagCode}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="relative overflow-hidden rounded-[24px] border border-border bg-card p-6 sm:p-7 shadow-sm space-y-6 flex flex-col justify-between"
+                    className="relative overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-7 shadow-sm space-y-6 flex flex-col justify-between"
                   >
                     {/* Top Row: Tag Code & Status */}
                     <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-4">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent/10 text-accent">
                           <TagIcon size={16} />
                         </span>
                         <div>
@@ -393,7 +393,7 @@ export default function MyQRPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleDownload(tag.tagCode)}
-                        className="flex-1 rounded-xl text-xs font-medium cursor-pointer"
+                        className="flex-1 rounded-md text-xs font-medium cursor-pointer"
                       >
                         <Download size={13} className="mr-1.5" />
                         Download QR
@@ -403,7 +403,7 @@ export default function MyQRPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleCopy(tag.tagCode)}
-                        className="flex-1 rounded-xl text-xs font-medium cursor-pointer"
+                        className="flex-1 rounded-md text-xs font-medium cursor-pointer"
                       >
                         {copiedCode === tag.tagCode ? (
                           <Check size={13} className="mr-1.5 text-emerald-500" />
@@ -422,7 +422,7 @@ export default function MyQRPage() {
                         <Button
                           variant="secondary"
                           size="sm"
-                          className="w-full rounded-xl text-xs font-semibold cursor-pointer"
+                          className="w-full rounded-md text-xs font-semibold cursor-pointer"
                         >
                           <ExternalLink size={13} className="mr-1.5" />
                           Open

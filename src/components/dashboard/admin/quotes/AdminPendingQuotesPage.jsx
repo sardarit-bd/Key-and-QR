@@ -155,7 +155,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
           </div>
           <p className="text-destructive text-sm mb-2 font-medium">Failed to load pending quotes</p>
           <p className="text-foreground-tertiary text-xs mb-6">{error?.message || 'An unexpected error occurred.'}</p>
-          <button onClick={() => refetch()} className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors cursor-pointer">Try Again</button>
+          <button onClick={() => refetch()} className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors cursor-pointer">Try Again</button>
         </div>
       </div>
     );
@@ -241,7 +241,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                               <button
                                 type="button"
                                 onClick={() => setViewQuote(quote)}
-                                className="h-8 w-8 min-w-[32px] rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted border border-transparent hover:border-border flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
+                                className="h-8 w-8 min-w-[32px] rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted border border-transparent hover:border-border flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
                                 title="View"
                               >
                                 <Eye size={15} />
@@ -251,7 +251,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                                   <button
                                     type="button"
                                     onClick={() => { setReviewQuote(quote); setAdminNote(''); }}
-                                    className="h-8 w-8 min-w-[32px] rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500/50 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
+                                    className="h-8 w-8 min-w-[32px] rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500/50 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
                                     title="Approve"
                                   >
                                     <CheckCircle size={15} />
@@ -259,7 +259,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                                   <button
                                     type="button"
                                     onClick={() => { setReviewQuote(quote); setAdminNote(''); }}
-                                    className="h-8 w-8 min-w-[32px] rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:border-amber-500/50 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
+                                    className="h-8 w-8 min-w-[32px] rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:border-amber-500/50 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
                                     title="Reject"
                                   >
                                     <XCircle size={15} />
@@ -274,7 +274,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                               <button
                                 type="button"
                                 onClick={() => handleDelete(quote)}
-                                className="h-8 w-8 min-w-[32px] rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 hover:border-red-500/50 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
+                                className="h-8 w-8 min-w-[32px] rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 hover:border-red-500/50 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
                                 title="Delete"
                               >
                                 <Trash2 size={15} />
@@ -307,7 +307,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                       <button
                         type="button"
                         onClick={() => setViewQuote(quote)}
-                        className="h-8 w-8 rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted border border-transparent hover:border-border flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
+                        className="h-8 w-8 rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted border border-transparent hover:border-border flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
                         title="View"
                       >
                         <Eye size={14} />
@@ -317,7 +317,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                           <button
                             type="button"
                             onClick={() => { setReviewQuote(quote); setAdminNote(''); }}
-                            className="h-8 w-8 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
+                            className="h-8 w-8 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
                             title="Approve"
                           >
                             <CheckCircle size={14} />
@@ -325,7 +325,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                           <button
                             type="button"
                             onClick={() => { setReviewQuote(quote); setAdminNote(''); }}
-                            className="h-8 w-8 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
+                            className="h-8 w-8 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
                             title="Reject"
                           >
                             <XCircle size={14} />
@@ -335,7 +335,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                       <button
                         type="button"
                         onClick={() => handleDelete(quote)}
-                        className="h-8 w-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
+                        className="h-8 w-8 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0"
                         title="Delete"
                       >
                         <Trash2 size={14} />
@@ -429,7 +429,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                   variant="outline"
                   onClick={() => { setReviewQuote(null); setAdminNote(''); }}
                   disabled={reviewLoading}
-                  className="h-10 px-4 rounded-lg border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium transition-colors cursor-pointer select-none"
+                  className="h-10 px-4 rounded-md border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium transition-colors cursor-pointer select-none"
                 >
                   Cancel
                 </Button>
@@ -438,7 +438,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                   variant="destructive"
                   onClick={handleReject}
                   disabled={reviewLoading}
-                  className="h-10 px-4 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-destructive"
+                  className="h-10 px-4 rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-destructive"
                 >
                   {reviewLoading ? 'Processing...' : 'Reject'}
                 </Button>
@@ -446,7 +446,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                   type="button"
                   onClick={handleApprove}
                   disabled={reviewLoading}
-                  className="h-10 px-5 rounded-lg bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+                  className="h-10 px-5 rounded-md bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
                 >
                   {reviewLoading ? 'Processing...' : 'Approve'}
                 </Button>

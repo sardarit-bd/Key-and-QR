@@ -394,7 +394,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
             <button
               type="button"
               onClick={() => setActiveTab('assign')}
-              className={`py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-xl transition-all border ${
+              className={`py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-md transition-all border ${
                 activeTab === 'assign'
                   ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                   : 'bg-card text-foreground-secondary hover:text-foreground border-border hover:bg-muted/50'
@@ -405,7 +405,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
             <button
               type="button"
               onClick={() => setActiveTab('current')}
-              className={`py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-xl transition-all border flex items-center justify-center gap-2 ${
+              className={`py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-md transition-all border flex items-center justify-center gap-2 ${
                 activeTab === 'current'
                   ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                   : 'bg-card text-foreground-secondary hover:text-foreground border-border hover:bg-muted/50'
@@ -438,7 +438,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
                   <button
                     type="button"
                     onClick={() => handleTargetTypeChange('tag')}
-                    className={`py-2.5 px-4 rounded-xl border flex items-center justify-center gap-2 font-medium text-xs sm:text-sm transition-all ${
+                    className={`py-2.5 px-4 rounded-md border flex items-center justify-center gap-2 font-medium text-xs sm:text-sm transition-all ${
                       targetType === 'tag'
                         ? 'bg-primary/10 border-primary text-primary font-semibold shadow-2xs'
                         : 'bg-card border-border text-foreground-secondary hover:bg-muted/50'
@@ -450,7 +450,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
                   <button
                     type="button"
                     onClick={() => handleTargetTypeChange('user')}
-                    className={`py-2.5 px-4 rounded-xl border flex items-center justify-center gap-2 font-medium text-xs sm:text-sm transition-all ${
+                    className={`py-2.5 px-4 rounded-md border flex items-center justify-center gap-2 font-medium text-xs sm:text-sm transition-all ${
                       targetType === 'user'
                         ? 'bg-primary/10 border-primary text-primary font-semibold shadow-2xs'
                         : 'bg-card border-border text-foreground-secondary hover:bg-muted/50'
@@ -479,7 +479,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
                     <button
                       type="button"
                       onClick={handleSelectAvailable}
-                      className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-card border border-border hover:bg-muted text-foreground-secondary hover:text-foreground shrink-0 transition-colors shadow-2xs"
+                      className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-md bg-card border border-border hover:bg-muted text-foreground-secondary hover:text-foreground shrink-0 transition-colors shadow-2xs"
                     >
                       Select Available
                     </button>
@@ -588,7 +588,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
                     <button
                       type="button"
                       onClick={handleSelectAvailable}
-                      className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-card border border-border hover:bg-muted text-foreground-secondary hover:text-foreground shrink-0 transition-colors shadow-2xs"
+                      className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-md bg-card border border-border hover:bg-muted text-foreground-secondary hover:text-foreground shrink-0 transition-colors shadow-2xs"
                     >
                       Select Available
                     </button>
@@ -764,7 +764,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
                                 type="button"
                                 disabled={isRemoving}
                                 onClick={() => handleRemoveAssignment(a._id)}
-                                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition-colors shrink-0 flex items-center gap-1.5 disabled:opacity-50"
+                                className="px-3 py-1.5 text-xs font-semibold rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition-colors shrink-0 flex items-center gap-1.5 disabled:opacity-50"
                               >
                                 {isRemoving ? (
                                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -813,7 +813,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
                                 type="button"
                                 disabled={isRemoving}
                                 onClick={() => handleRemoveAssignment(a._id)}
-                                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition-colors shrink-0 flex items-center gap-1.5 disabled:opacity-50"
+                                className="px-3 py-1.5 text-xs font-semibold rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition-colors shrink-0 flex items-center gap-1.5 disabled:opacity-50"
                               >
                                 {isRemoving ? (
                                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -839,7 +839,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="px-4 py-2.5 text-xs sm:text-sm font-medium rounded-lg border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer select-none"
+            className="px-4 py-2.5 text-xs sm:text-sm font-medium rounded-md border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer select-none"
           >
             {activeTab === 'assign' ? 'Cancel' : 'Close'}
           </button>
@@ -849,7 +849,7 @@ export default function AssignQuoteModal({ open, onOpenChange, quote, onSuccess 
               type="button"
               disabled={selectedList.length === 0 || isSubmitting}
               onClick={handleAssignSubmit}
-              className="px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all flex items-center gap-2 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+              className="px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-md bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all flex items-center gap-2 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
             >
               {isSubmitting ? (
                 <>

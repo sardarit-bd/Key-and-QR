@@ -32,7 +32,7 @@ function CategoryCard({ category, count, onEdit, onToggle, onDelete }) {
   return (
     <div className="flex items-start gap-3 py-3 px-1 hover:bg-muted/30 rounded-lg transition-colors">
       <span
-        className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 border"
+        className="w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5 border"
         style={{ backgroundColor: `${iconColor}1A`, borderColor: `${iconColor}33` }}
         aria-hidden="true"
       >

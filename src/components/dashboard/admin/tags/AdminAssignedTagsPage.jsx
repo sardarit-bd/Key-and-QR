@@ -251,7 +251,7 @@ export default function AdminAssignedTagsPage() {
           </div>
           <p className="text-destructive text-sm mb-2 font-medium">Failed to load assigned tags</p>
           <p className="text-foreground-tertiary text-xs mb-6">{error?.message || 'An unexpected error occurred.'}</p>
-          <button onClick={() => refetch()} className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors cursor-pointer">Try Again</button>
+          <button onClick={() => refetch()} className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors cursor-pointer">Try Again</button>
         </div>
       </div>
     );
@@ -282,7 +282,7 @@ export default function AdminAssignedTagsPage() {
         {selectedIds.length > 0 && (
           <button
             onClick={handleBulkUnassign}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-destructive/10 text-destructive text-xs font-medium hover:bg-destructive/20 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-destructive/10 text-destructive text-xs font-medium hover:bg-destructive/20 transition-colors cursor-pointer"
           >
             <Trash2 size={13} />
             Unassign Selected ({selectedIds.length})

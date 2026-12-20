@@ -203,7 +203,7 @@ export default function Header() {
                     </Avatar>
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 mt-2 p-2 bg-popover text-popover-foreground border border-border rounded-xl shadow-lg z-[100]">
+                <DropdownMenuContent align="end" className="w-80 mt-2 p-2 bg-popover text-popover-foreground border border-border rounded-md shadow-lg z-[100]">
                   <DropdownMenuLabel className="p-0 font-normal">
                     <div className="px-3.5 py-3 bg-muted/60 rounded-lg mb-1.5 border border-border/50">
                       <div className="flex items-center gap-3">
@@ -424,7 +424,7 @@ export default function Header() {
                         <Link
                           href={dashboardHref}
                           onClick={() => setSheetOpen(false)}
-                          className="bg-transparent text-foreground flex items-center gap-3 p-3 rounded-xl border border-border/50 hover:bg-muted hover:text-foreground transition-colors"
+                          className="bg-transparent text-foreground flex items-center gap-3 p-3 rounded-md border border-border/50 hover:bg-muted hover:text-foreground transition-colors"
                         >
                           <Avatar className="w-10 h-10 border border-border">
                             <AvatarImage
@@ -450,7 +450,7 @@ export default function Header() {
                           onClick={handleLogout}
                           disabled={loading}
                           variant="ghost"
-                          className="bg-transparent text-destructive flex items-center justify-center gap-2 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors hover:bg-destructive/10 hover:text-destructive border border-destructive/20 cursor-pointer"
+                          className="bg-transparent text-destructive flex items-center justify-center gap-2 w-full px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-destructive/10 hover:text-destructive border border-destructive/20 cursor-pointer"
                         >
                           <LogOut size={16} className="mr-2" />
                           {loading ? "Logging out..." : "Logout"}

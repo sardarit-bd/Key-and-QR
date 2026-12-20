@@ -51,7 +51,7 @@ export default function ShapePicker({ value, onChange }) {
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label="Choose shape type"
-          className="flex w-full h-10 items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 text-xs text-foreground cursor-pointer hover:bg-muted/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex w-full h-10 items-center justify-between gap-2 rounded-md border border-border bg-background px-3 text-xs text-foreground cursor-pointer hover:bg-muted/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span className="flex items-center gap-2.5 min-w-0">
             <span className="w-5 h-5 flex items-center justify-center text-foreground-secondary shrink-0">
@@ -71,7 +71,7 @@ export default function ShapePicker({ value, onChange }) {
 
       <PopoverContent
         align="start"
-        className="w-[320px] p-0 flex flex-col overflow-hidden bg-popover border border-border rounded-xl shadow-xl"
+        className="w-[320px] p-0 flex flex-col overflow-hidden bg-popover border border-border rounded-md shadow-xl"
         style={{ height: 380 }}
         onKeyDown={(e) => {
           if (e.key === 'Escape') setOpen(false);
@@ -114,7 +114,7 @@ export default function ShapePicker({ value, onChange }) {
                         setOpen(false);
                       }}
                       className={cn(
-                        "group flex flex-col items-center justify-center p-2 rounded-lg border text-center transition-all cursor-pointer",
+                        "group flex flex-col items-center justify-center p-2 rounded-md border text-center transition-all cursor-pointer",
                         value === shape.id
                           ? "border-primary bg-primary/10 text-primary font-semibold"
                           : "border-border/60 text-foreground-secondary hover:border-primary/50 hover:bg-muted/40"

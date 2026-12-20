@@ -111,7 +111,7 @@ function SidebarNavGroupInner({
         <button
           onClick={() => setExpanded(!expanded)}
           className={`
-            w-full flex items-center justify-center px-0 py-3.5 rounded-xl text-[15px]
+            w-full flex items-center justify-center px-0 py-3.5 rounded-md text-[15px]
             transition-all duration-200
             ${isParentActive
               ? 'bg-sidebar-accent text-sidebar-primary'
@@ -147,7 +147,7 @@ function SidebarNavGroupInner({
         aria-controls={`submenu-${item.id}`}
         aria-label={`${expanded ? 'Collapse' : 'Expand'} ${item.title}`}
         className={`
-          group flex items-center gap-4 px-4 py-3.5 rounded-xl text-[15px]
+          group flex items-center gap-4 px-4 py-3.5 rounded-md text-[15px]
           transition-all duration-200 w-full text-left cursor-pointer
           ${isParentActive
             ? 'bg-sidebar-accent text-sidebar-primary'
@@ -192,7 +192,7 @@ function SidebarNavGroupInner({
                 onMouseEnter={() => prefetchAdminRouteData(queryClient, child.href)}
                 onFocus={() => prefetchAdminRouteData(queryClient, child.href)}
                 className={`
-                  group flex items-center gap-3 px-3 py-2 mt-2 rounded-lg text-sm
+                  group flex items-center gap-3 px-3 py-2 mt-2 rounded-md text-sm
                   transition-all duration-200
                   ${isChildActiveFlag
                     ? 'bg-sidebar-accent/70 text-sidebar-primary font-medium'

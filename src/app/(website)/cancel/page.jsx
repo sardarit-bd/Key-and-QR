@@ -57,19 +57,19 @@ function CancelPageContent() {
                 <div className="flex flex-wrap gap-4 justify-center">
                     <Link
                         href="/checkout"
-                        className="bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition"
+                        className="bg-black text-white px-6 py-3 rounded-md hover:bg-gray-800 transition"
                     >
                         {isProcessing ? "Processing..." : "Try Again"}
                     </Link>
                     <Link
                         href="/cart"
-                        className="border border-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-50 transition"
+                        className="border border-gray-300 text-gray-700 px-6 py-3 rounded-md hover:bg-gray-50 transition"
                     >
                         Return to Cart
                     </Link>
                     <Link
                         href="/shop"
-                        className="border border-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-50 transition"
+                        className="border border-gray-300 text-gray-700 px-6 py-3 rounded-md hover:bg-gray-50 transition"
                     >
                         Continue Shopping
                     </Link>

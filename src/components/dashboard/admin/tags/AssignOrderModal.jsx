@@ -108,7 +108,7 @@ export default function AssignOrderModal({ open, onOpenChange, onAssign }) {
                   <button
                     key={order._id}
                     onClick={() => setSelectedOrderId(order._id)}
-                    className={`w-full flex flex-col gap-1 p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                    className={`w-full flex flex-col gap-1 p-3 rounded-md border text-left transition-colors cursor-pointer ${
                       selectedOrderId === order._id
                         ? 'border-primary bg-primary/10'
                         : 'border-border hover:border-primary/55 hover:bg-muted/30'
@@ -142,7 +142,7 @@ export default function AssignOrderModal({ open, onOpenChange, onAssign }) {
             type="button"
             onClick={handleClose}
             disabled={assigning}
-            className="h-10 px-4 rounded-lg border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium text-sm transition-colors cursor-pointer select-none disabled:opacity-50"
+            className="h-10 px-4 rounded-md border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium text-sm transition-colors cursor-pointer select-none disabled:opacity-50"
           >
             Cancel
           </button>
@@ -150,7 +150,7 @@ export default function AssignOrderModal({ open, onOpenChange, onAssign }) {
             type="button"
             onClick={handleAssign}
             disabled={!selectedOrderId || assigning}
-            className="h-10 px-5 rounded-lg bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium text-sm shadow-sm transition-all cursor-pointer select-none flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:opacity-50"
+            className="h-10 px-5 rounded-md bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium text-sm shadow-sm transition-all cursor-pointer select-none flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 disabled:opacity-50"
           >
             {assigning ? 'Assigning...' : 'Assign to Order'}
           </button>

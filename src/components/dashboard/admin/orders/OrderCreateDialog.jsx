@@ -111,7 +111,7 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
           <>
             <DialogHeader className="mb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
                   <ShoppingBag size={20} className="text-primary" />
                 </div>
                 <div>
@@ -132,7 +132,7 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
                       value={fullName}
                       onChange={(e) => { setFullName(e.target.value); setError(''); }}
                       placeholder="Jane Doe"
-                      className="h-10 text-sm rounded-lg"
+                      className="h-10 text-sm rounded-md"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -142,7 +142,7 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
                       value={email}
                       onChange={(e) => { setEmail(e.target.value); setError(''); }}
                       placeholder="jane@example.com"
-                      className="h-10 text-sm rounded-lg"
+                      className="h-10 text-sm rounded-md"
                     />
                   </div>
                 </div>
@@ -153,13 +153,13 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+1 (555) 019-2834"
-                      className="h-10 text-sm rounded-lg"
+                      className="h-10 text-sm rounded-md"
                     />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-foreground-secondary">Order Source / Marketplace</label>
                     <Select value={orderSource} onValueChange={setOrderSource}>
-                      <SelectTrigger className="h-10 text-sm rounded-lg">
+                      <SelectTrigger className="h-10 text-sm rounded-md">
                         <SelectValue placeholder="Select Source" />
                       </SelectTrigger>
                       <SelectContent>
@@ -179,7 +179,7 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-foreground-secondary">Product</label>
                     <Select value={productId} onValueChange={(val) => { setProductId(val); setError(''); }}>
-                      <SelectTrigger className="h-10 text-sm rounded-lg">
+                      <SelectTrigger className="h-10 text-sm rounded-md">
                         <SelectValue placeholder={loadingProducts ? "Loading Products..." : "Select Product"} />
                       </SelectTrigger>
                       <SelectContent>
@@ -213,7 +213,7 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
                     value={address}
                     onChange={(e) => { setAddress(e.target.value); setError(''); }}
                     placeholder="123 Main St, Apt 4B"
-                    className="h-10 text-sm rounded-lg"
+                    className="h-10 text-sm rounded-md"
                   />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -223,7 +223,7 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
                       value={city}
                       onChange={(e) => { setCity(e.target.value); setError(''); }}
                       placeholder="Springfield"
-                      className="h-10 text-sm rounded-lg"
+                      className="h-10 text-sm rounded-md"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -232,7 +232,7 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
                       value={state}
                       onChange={(e) => { setState(e.target.value); setError(''); }}
                       placeholder="IL"
-                      className="h-10 text-sm rounded-lg"
+                      className="h-10 text-sm rounded-md"
                     />
                   </div>
                 </div>
@@ -243,7 +243,7 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
                       value={postalCode}
                       onChange={(e) => { setPostalCode(e.target.value); setError(''); }}
                       placeholder="62701"
-                      className="h-10 text-sm rounded-lg"
+                      className="h-10 text-sm rounded-md"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -252,7 +252,7 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
                       value={country}
                       onChange={(e) => { setCountry(e.target.value); setError(''); }}
                       placeholder="United States"
-                      className="h-10 text-sm rounded-lg"
+                      className="h-10 text-sm rounded-md"
                     />
                   </div>
                 </div>
@@ -262,10 +262,10 @@ export default function OrderCreateDialog({ open, onOpenChange, onSave, isLoadin
             </div>
 
             <DialogFooter className="w-full flex items-center justify-end gap-3 pt-4 border-t border-white/10">
-              <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading} className="h-10 px-4 rounded-lg cursor-pointer">
+              <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading} className="h-10 px-4 rounded-md cursor-pointer">
                 Cancel
               </Button>
-              <Button onClick={handleSave} disabled={isLoading} className="h-10 px-5 rounded-lg flex items-center justify-center gap-2 cursor-pointer">
+              <Button onClick={handleSave} disabled={isLoading} className="h-10 px-5 rounded-md flex items-center justify-center gap-2 cursor-pointer">
                 {isLoading ? (
                   <>
                     <Loader2 size={14} className="animate-spin" />

@@ -191,7 +191,7 @@ export default function AudioProperties({ selectedEl }) {
           )}
         </div>
         <div className="p-3.5 rounded-xl border border-border bg-muted flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
             <Music size={18} className="text-primary" />
           </div>
           <div className="min-w-0 flex-1">
@@ -230,7 +230,7 @@ export default function AudioProperties({ selectedEl }) {
           type="button"
           onClick={() => setPickerOpen(true)}
           disabled={uploading}
-          className="w-full h-9 flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50"
+          className="w-full h-9 flex items-center justify-center gap-2 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50"
         >
           <Library size={13} />
           <span>{audioUrl ? 'Replace from Music Library' : 'Choose from Music Library'}</span>
@@ -247,7 +247,7 @@ export default function AudioProperties({ selectedEl }) {
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="w-full h-9 flex items-center justify-center gap-2 rounded-lg border border-border bg-background hover:bg-muted text-foreground-secondary text-xs font-medium cursor-pointer transition-colors disabled:opacity-50"
+          className="w-full h-9 flex items-center justify-center gap-2 rounded-md border border-border bg-background hover:bg-muted text-foreground-secondary text-xs font-medium cursor-pointer transition-colors disabled:opacity-50"
         >
           {uploading ? (
             <>
@@ -289,7 +289,7 @@ export default function AudioProperties({ selectedEl }) {
             <button
               type="button"
               onClick={() => setConfirmRemove(true)}
-              className="w-full h-8 flex items-center justify-center gap-1.5 rounded-lg border border-destructive/25 text-destructive hover:bg-destructive/10 text-xs font-medium cursor-pointer transition-colors"
+              className="w-full h-8 flex items-center justify-center gap-1.5 rounded-md border border-destructive/25 text-destructive hover:bg-destructive/10 text-xs font-medium cursor-pointer transition-colors"
             >
               <Trash2 size={12} />
               <span>Remove Assigned Audio</span>
@@ -332,7 +332,7 @@ export default function AudioProperties({ selectedEl }) {
           value={title}
           onChange={(e) => applyAudioProps({ title: e.target.value })}
           placeholder="e.g. Morning Inspiration"
-          className="w-full px-2.5 py-1.5 text-xs border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30"
+          className="w-full px-2.5 py-1.5 text-xs border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30"
         />
       </div>
 

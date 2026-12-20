@@ -149,7 +149,7 @@ export default function CountryCombobox({
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "flex h-11 w-full cursor-pointer items-center justify-between rounded-xl border bg-white px-3.5 py-2.5 text-left text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/40 active:scale-[0.995]",
+          "flex h-11 w-full cursor-pointer items-center justify-between rounded-md border bg-white px-3.5 py-2.5 text-left text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/40 active:scale-[0.995]",
           error
             ? "border-[#C25B5B] bg-[#FFF8F8] text-[#2E2A24]"
             : isOpen
@@ -167,7 +167,7 @@ export default function CountryCombobox({
               <span className="truncate font-medium text-[#2E2A24]">
                 {selectedCountry.name}
               </span>
-              <span className="shrink-0 rounded-md bg-[#F5EDDC] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#8A7A5C]">
+              <span className="shrink-0 rounded-sm bg-[#F5EDDC] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#8A7A5C]">
                 {selectedCountry.code}
               </span>
             </>
@@ -193,7 +193,7 @@ export default function CountryCombobox({
         <div
           id={`${id}-listbox`}
           role="listbox"
-          className="absolute left-0 top-full z-50 mt-1.5 w-full min-w-[280px] overflow-hidden rounded-2xl border border-[#EDE4D0] bg-white shadow-2xl animate-in fade-in-0 zoom-in-95 duration-150"
+          className="absolute left-0 top-full z-50 mt-1.5 w-full min-w-[280px] overflow-hidden rounded-md border border-[#EDE4D0] bg-white shadow-2xl animate-in fade-in-0 zoom-in-95 duration-150"
         >
           {/* Inline Search Input */}
           <div className="border-b border-[#EDE4D0]/80 p-2.5 bg-[#FDFBF6]/80">
@@ -212,7 +212,7 @@ export default function CountryCombobox({
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder="Search by country or code (e.g. US, UK)..."
-                className="h-9 w-full rounded-xl border border-[#E5DCC8] bg-white pl-9 pr-8 text-xs sm:text-sm text-[#2E2A24] placeholder:text-[#A99B7F] focus:border-[#C6922D] focus:outline-none focus:ring-1 focus:ring-[#C6922D]/40"
+                className="h-9 w-full rounded-md border border-[#E5DCC8] bg-white pl-9 pr-8 text-xs sm:text-sm text-[#2E2A24] placeholder:text-[#A99B7F] focus:border-[#C6922D] focus:outline-none focus:ring-1 focus:ring-[#C6922D]/40"
               />
               {searchQuery && (
                 <button
@@ -261,7 +261,7 @@ export default function CountryCombobox({
                     onClick={() => selectCountry(country)}
                     onMouseEnter={() => setHighlightedIndex(index)}
                     className={cn(
-                      "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors duration-100",
+                      "flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-left text-sm transition-colors duration-100",
                       isSelected
                         ? "bg-[#F5EDDC] text-[#2E2A24] font-semibold"
                         : isHighlighted

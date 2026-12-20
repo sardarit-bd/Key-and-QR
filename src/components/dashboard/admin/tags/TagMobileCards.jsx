@@ -28,18 +28,30 @@ function getStatusKey(tag) {
   return tag.isActivated ? 'active_activated' : 'active_pending';
 }
 
-function TagCard({ tag, isSelected = false, onToggleSelect, onShowQR, onToggleStatus, onDelete }) {
+function TagCard({ tag, isSelected = false, onToggleSelect, onShowQR, onToggleStatus, onResetToUnused, onDelete }) {
   const sk = getStatusKey(tag);
   const style = STATUS_STYLES[sk];
   const label = STATUS_LABELS[sk];
   const isDisabled = !tag.isActive;
   const isAssigned = !!(tag.owner || tag.assignedOrderId || tag.isActivated);
+  const canResetToUnused = !!(
+    isAssigned ||
+    isDisabled ||
+    tag.personalMessage ||
+    tag.assignedGiftId ||
+    tag.defaultCategory ||
+    tag.assignedQuote
+  );
 
   const actions = [
     { label: 'Show QR Code', onClick: () => onShowQR(tag) },
     { separator: true },
     { label: isDisabled ? 'Enable Tag' : 'Disable Tag', onClick: () => onToggleStatus(tag), destructive: !isDisabled },
   ];
+
+  if (onResetToUnused && canResetToUnused) {
+    actions.push({ label: 'Reset to Unused', onClick: () => onResetToUnused(tag) });
+  }
 
   if (!isAssigned) {
     actions.push(
@@ -68,7 +80,7 @@ function TagCard({ tag, isSelected = false, onToggleSelect, onShowQR, onToggleSt
           />
         </div>
       )}
-      <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+      <div className="w-10 h-10 rounded-md bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
         <QrCode size={18} className="text-indigo-400" />
       </div>
       <div className="flex-1 min-w-0">
@@ -119,6 +131,7 @@ export default function TagMobileCards({
   onSelectAll,
   onShowQR,
   onToggleStatus,
+  onResetToUnused,
   onDelete,
 }) {
   if (tags.length === 0) return null;
@@ -155,6 +168,7 @@ export default function TagMobileCards({
                 onToggleSelect={onToggleSelect}
                 onShowQR={onShowQR}
                 onToggleStatus={onToggleStatus}
+                onResetToUnused={onResetToUnused}
                 onDelete={onDelete}
               />
             </motion.div>

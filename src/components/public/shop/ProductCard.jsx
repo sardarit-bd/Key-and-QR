@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useEffect, memo } from "react";
+import { lockBodyScroll } from "@/lib/scrollLock";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -34,10 +35,10 @@ function ProductCardBase({ product, index = 0, priority = false }) {
       if (e.key === "Escape") setIsQuickViewOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = lockBodyScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      releaseScrollLock();
     };
   }, [isQuickViewOpen]);
 
@@ -139,7 +140,7 @@ function ProductCardBase({ product, index = 0, priority = false }) {
               whileHover={reduceMotion ? undefined : { scale: 1.03 }}
               whileTap={reduceMotion ? undefined : { scale: 0.95 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#2E2A24]/90 text-[12px] font-semibold text-[#F5EDDC] backdrop-blur-sm transition-colors duration-300 hover:bg-[#2E2A24]"
+              className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#2E2A24]/90 text-[12px] font-semibold text-[#F5EDDC] backdrop-blur-sm transition-colors duration-300 hover:bg-[#2E2A24]"
               aria-label={`Quick view ${product.name}`}
             >
               <Eye size={14} /> Quick View
@@ -153,7 +154,7 @@ function ProductCardBase({ product, index = 0, priority = false }) {
               whileHover={reduceMotion ? undefined : { scale: 1.05 }}
               whileTap={reduceMotion ? undefined : { scale: 0.9 }}
               transition={{ duration: 0.25, delay: 0.075, ease: [0.22, 1, 0.36, 1] }}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-[#C6922D] text-white shadow-[0_4px_16px_-4px_rgba(198,146,45,0.5)] transition-colors duration-300 hover:bg-[#A6782B] disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md bg-[#C6922D] text-white shadow-[0_4px_16px_-4px_rgba(198,146,45,0.5)] transition-colors duration-300 hover:bg-[#A6782B] disabled:opacity-40 disabled:cursor-not-allowed"
               aria-label={`Add ${product.name} to cart`}
             >
               {isAdding ? (
@@ -258,7 +259,7 @@ function ProductCardBase({ product, index = 0, priority = false }) {
                     type="button"
                     onClick={handleAddToCart}
                     disabled={outOfStock || isAdding}
-                    className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#C6922D] py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#A6782B] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-[#C6922D] py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#A6782B] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {isAdding ? <Loader2 size={15} className="animate-spin" /> : <ShoppingCart size={15} />}
                     {isAdding ? "Adding..." : "Add to Cart"}

@@ -99,7 +99,7 @@ export default function Sidebar({
             type="button"
             onClick={onMobileClose}
             aria-label="Close navigation"
-            className="p-1.5 rounded-xl text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-muted/60 transition cursor-pointer shrink-0"
+            className="p-1.5 rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-muted/60 transition cursor-pointer shrink-0"
           >
             <X size={19} />
           </button>

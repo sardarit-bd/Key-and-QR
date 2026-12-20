@@ -40,6 +40,7 @@ function TagRow({
   onDownload,
   onAssign,
   onToggleStatus,
+  onResetToUnused,
   onDelete,
 }) {
   const sk = getStatusKey(tag);
@@ -47,6 +48,14 @@ function TagRow({
   const label = STATUS_LABELS[sk];
   const isDisabled = !tag.isActive;
   const isAssigned = !!(tag.owner || tag.assignedOrderId || tag.isActivated);
+  const canResetToUnused = !!(
+    isAssigned ||
+    isDisabled ||
+    tag.personalMessage ||
+    tag.assignedGiftId ||
+    tag.defaultCategory ||
+    tag.assignedQuote
+  );
 
   const actions = [
     { label: 'Show QR Code', onClick: () => onShowQR(tag) },
@@ -62,6 +71,10 @@ function TagRow({
   actions.push(
     { label: isDisabled ? 'Enable Tag' : 'Disable Tag', onClick: () => onToggleStatus(tag), destructive: !isDisabled }
   );
+
+  if (onResetToUnused && canResetToUnused) {
+    actions.push({ label: 'Reset to Unused', onClick: () => onResetToUnused(tag) });
+  }
 
   if (!isAssigned) {
     actions.push(
@@ -175,6 +188,7 @@ export default function TagsTable({
   onDownload,
   onAssign,
   onToggleStatus,
+  onResetToUnused,
   onDelete,
 }) {
   if (tags.length === 0) return null;
@@ -224,6 +238,7 @@ export default function TagsTable({
                 onDownload={onDownload}
                 onAssign={onAssign}
                 onToggleStatus={onToggleStatus}
+                onResetToUnused={onResetToUnused}
                 onDelete={onDelete}
               />
             </motion.div>

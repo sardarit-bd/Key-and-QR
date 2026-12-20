@@ -89,7 +89,7 @@ export default function InspirationPage() {
               CATEGORY GRID (Full width on mobile, responsive grid)
              ======================================================== */}
           {isCategoriesError ? (
-            <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6 sm:p-8 text-center space-y-4">
+            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 sm:p-8 text-center space-y-4">
               <AlertCircle className="mx-auto h-10 w-10 text-destructive" />
               <div>
                 <p className="text-base font-semibold text-destructive">Unable to load categories</p>
@@ -99,7 +99,7 @@ export default function InspirationPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => refetchCategories()}
-                className="gap-2 cursor-pointer rounded-xl"
+                className="gap-2 cursor-pointer rounded-md"
               >
                 <RefreshCw size={14} />
                 Retry
@@ -110,7 +110,7 @@ export default function InspirationPage() {
               {[1, 2, 3, 4, 5, 6].map((idx) => (
                 <div
                   key={idx}
-                  className="min-h-[140px] rounded-3xl border border-border/60 bg-card/40 animate-pulse p-5 flex flex-col justify-between"
+                  className="min-h-[140px] rounded-xl border border-border/60 bg-card/40 animate-pulse p-5 flex flex-col justify-between"
                 >
                   <div className="flex items-center gap-3">
                     <div className="h-11 w-11 rounded-2xl bg-muted/70 shrink-0" />
@@ -127,7 +127,7 @@ export default function InspirationPage() {
               ))}
             </div>
           ) : filteredCategories.length === 0 ? (
-            <div className="py-12 text-center rounded-3xl border border-border/60 bg-card/40 p-8">
+            <div className="py-12 text-center rounded-xl border border-border/60 bg-card/40 p-8">
               <p className="text-sm sm:text-base text-foreground-secondary">
                 {categorySearch ? `No categories matching "${categorySearch}".` : 'No categories available yet.'}
               </p>

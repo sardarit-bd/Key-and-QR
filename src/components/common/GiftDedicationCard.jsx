@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { lockBodyScroll } from "@/lib/scrollLock";
 import styles from "./GiftDedicationCard.module.css";
 
 const GiftIcon = () => (
@@ -167,42 +168,7 @@ export default function GiftDedicationCard({
 
   useEffect(() => {
     if (!isOpen) return;
-
-    // Capture the existing inline styles (instead of computed styles)
-    const prevInlineOverflow = document.body.style.overflow;
-    const prevInlinePosition = document.body.style.position;
-    const prevInlineTop = document.body.style.top;
-    const prevInlineWidth = document.body.style.width;
-
-    // Apply scroll lock
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      // Revert styles cleanly upon close/unmount
-      if (prevInlineOverflow && prevInlineOverflow !== "hidden") {
-        document.body.style.overflow = prevInlineOverflow;
-      } else {
-        document.body.style.removeProperty("overflow");
-      }
-
-      if (prevInlinePosition) {
-        document.body.style.position = prevInlinePosition;
-      } else {
-        document.body.style.removeProperty("position");
-      }
-
-      if (prevInlineTop) {
-        document.body.style.top = prevInlineTop;
-      } else {
-        document.body.style.removeProperty("top");
-      }
-
-      if (prevInlineWidth) {
-        document.body.style.width = prevInlineWidth;
-      } else {
-        document.body.style.removeProperty("width");
-      }
-    };
+    return lockBodyScroll();
   }, [isOpen]);
 
   if (!isOpen || !mounted || typeof document === "undefined") return null;

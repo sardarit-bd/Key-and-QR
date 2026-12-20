@@ -122,7 +122,7 @@ export function NotificationBell({ isAdmin = false }) {
         aria-expanded={open}
         aria-haspopup="menu"
         title={isAdmin ? "Admin Notifications" : "Notifications"}
-        className="relative p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
+        className="relative p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
       >
         <Bell size={19} />
         {unreadCount > 0 && (
@@ -180,7 +180,7 @@ export function NotificationBell({ isAdmin = false }) {
                 onClick={refresh}
                 aria-label="Refresh notifications"
                 title="Refresh"
-                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
+                className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
               >
                 <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
               </button>
@@ -229,7 +229,7 @@ export function NotificationBell({ isAdmin = false }) {
                     }`}
                   >
                     <div
-                      className={`mt-0.5 h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${tone}`}
+                      className={`mt-0.5 h-8 w-8 rounded-md flex items-center justify-center shrink-0 ${tone}`}
                     >
                       <Icon size={16} />
                     </div>

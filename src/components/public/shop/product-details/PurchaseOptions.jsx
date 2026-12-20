@@ -115,7 +115,7 @@ export const PurchaseOptions = ({
                     whileTap={{ scale: 0.99 }}
                     transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
                     className={cn(
-                        "relative flex flex-col justify-start h-full w-full cursor-pointer rounded-xl border p-3.5 sm:p-4 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/40",
+                        "relative flex flex-col justify-start h-full w-full cursor-pointer rounded-md border p-3.5 sm:p-4 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/40",
                         selectedOption === "self"
                             ? "border-[#C6922D] bg-[#FDFBF7] shadow-[0_4px_16px_-8px_rgba(198,146,45,0.2)]"
                             : "border-[#EDE4D0] bg-white hover:border-[#C6922D]/35 hover:bg-[#FAF8F5]/50"
@@ -139,7 +139,7 @@ export const PurchaseOptions = ({
                     {/* Top row: Icon + Title */}
                     <div className="flex items-center gap-2.5 pr-6">
                         <span className={cn(
-                            "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200",
+                            "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors duration-200",
                             selectedOption === "self"
                                 ? "border-[#C6922D]/30 bg-[#C6922D]/10 text-[#A6782B]"
                                 : "border-[#EDE4D0] bg-[#F8F5EE] text-[#9A8B6F]"
@@ -164,7 +164,7 @@ export const PurchaseOptions = ({
                     whileTap={{ scale: 0.99 }}
                     transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
                     className={cn(
-                        "relative flex flex-col justify-start h-full w-full cursor-pointer rounded-xl border p-3.5 sm:p-4 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/40",
+                        "relative flex flex-col justify-start h-full w-full cursor-pointer rounded-md border p-3.5 sm:p-4 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/40",
                         isGift
                             ? "border-[#C6922D] bg-[#FDFBF7] shadow-[0_4px_16px_-8px_rgba(198,146,45,0.2)]"
                             : "border-[#EDE4D0] bg-white hover:border-[#C6922D]/35 hover:bg-[#FAF8F5]/50"
@@ -188,7 +188,7 @@ export const PurchaseOptions = ({
                     {/* Top row: Icon + Title */}
                     <div className="flex items-center gap-2.5 pr-6">
                         <span className={cn(
-                            "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200",
+                            "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors duration-200",
                             isGift
                                 ? "border-[#C6922D]/30 bg-[#C6922D]/10 text-[#A6782B]"
                                 : "border-[#EDE4D0] bg-[#F8F5EE] text-[#9A8B6F]"
@@ -235,14 +235,14 @@ export const PurchaseOptions = ({
                                             type="button"
                                             onClick={() => onGiftOptionChange?.("same")}
                                             className={cn(
-                                                "flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer",
+                                                "flex items-center gap-2.5 p-3 rounded-md border text-left transition-all duration-200 cursor-pointer",
                                                 giftOption === "same"
                                                     ? "border-[#C6922D] bg-[#FAF6EE] shadow-xs"
                                                     : "border-[#EDE4D0] bg-[#FCFBF8] hover:border-[#C6922D]/40"
                                             )}
                                         >
                                             <span className={cn(
-                                                "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border",
+                                                "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border",
                                                 giftOption === "same"
                                                     ? "bg-[#C6922D] text-white border-[#C6922D]"
                                                     : "bg-white text-[#8A7A5C] border-[#EDE4D0]"
@@ -264,14 +264,14 @@ export const PurchaseOptions = ({
                                             type="button"
                                             onClick={() => onGiftOptionChange?.("different")}
                                             className={cn(
-                                                "flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer",
+                                                "flex items-center gap-2.5 p-3 rounded-md border text-left transition-all duration-200 cursor-pointer",
                                                 giftOption === "different"
                                                     ? "border-[#C6922D] bg-[#FAF6EE] shadow-xs"
                                                     : "border-[#EDE4D0] bg-[#FCFBF8] hover:border-[#C6922D]/40"
                                             )}
                                         >
                                             <span className={cn(
-                                                "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border",
+                                                "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border",
                                                 giftOption === "different"
                                                     ? "bg-[#C6922D] text-white border-[#C6922D]"
                                                     : "bg-white text-[#8A7A5C] border-[#EDE4D0]"
@@ -313,7 +313,7 @@ export const PurchaseOptions = ({
                                         placeholder="Write something heartfelt and meaningful to be read upon scanning..."
                                         rows={4}
                                         maxLength={maxChars}
-                                        className="min-h-[110px] w-full resize-none rounded-xl border border-[#DCD3C1] bg-[#FCFBF8] p-3.5 text-sm text-[#2E2A24] leading-relaxed placeholder:text-[#A99B7F] transition-all duration-200 hover:border-[#C6922D]/50 focus:border-[#C6922D] focus:bg-white focus:ring-1 focus:ring-[#C6922D] focus:outline-none"
+                                        className="min-h-[110px] w-full resize-none rounded-md border border-[#DCD3C1] bg-[#FCFBF8] p-3.5 text-sm text-[#2E2A24] leading-relaxed placeholder:text-[#A99B7F] transition-all duration-200 hover:border-[#C6922D]/50 focus:border-[#C6922D] focus:bg-white focus:ring-1 focus:ring-[#C6922D] focus:outline-none"
                                         aria-label="Gift message"
                                         aria-invalid={nearLimit || undefined}
                                     />
@@ -330,7 +330,7 @@ export const PurchaseOptions = ({
                                             onChange={(e) => onGiftSenderNameChange?.(e.target.value)}
                                             placeholder="e.g. Mom, Alex, With love..."
                                             maxLength={100}
-                                            className="w-full rounded-xl border border-[#DCD3C1] bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#2E2A24] placeholder:text-[#A99B7F] transition-all duration-200 hover:border-[#C6922D]/50 focus:border-[#C6922D] focus:bg-white focus:ring-1 focus:ring-[#C6922D] focus:outline-none"
+                                            className="w-full rounded-md border border-[#DCD3C1] bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#2E2A24] placeholder:text-[#A99B7F] transition-all duration-200 hover:border-[#C6922D]/50 focus:border-[#C6922D] focus:bg-white focus:ring-1 focus:ring-[#C6922D] focus:outline-none"
                                             aria-label="From (optional)"
                                         />
                                     </div>
@@ -381,7 +381,7 @@ export const PurchaseOptions = ({
                                                 type="button"
                                                 onClick={handleCopyFirstToAll}
                                                 className={cn(
-                                                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer border shadow-2xs active:scale-98",
+                                                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 cursor-pointer border shadow-2xs active:scale-98",
                                                     giftMessages?.[0]?.message?.trim()
                                                         ? "bg-[#FAF5EC] text-[#91671F] border-[#E3CFAD] hover:bg-[#F3E7D3] hover:text-[#7A5310] hover:border-[#C6922D]"
                                                         : "bg-[#FCFBF8] text-[#A99B7F] border-[#EDE4D0] hover:border-[#D5C7AF]"
@@ -507,7 +507,7 @@ export const PurchaseOptions = ({
                                                                             onChange={(e) => handleUpdateTagMessage(idx, "recipientName", e.target.value)}
                                                                             placeholder={`e.g. Sarah, Dad, Colleague ${idx + 1}`}
                                                                             maxLength={100}
-                                                                            className="w-full rounded-lg border border-[#DCD3C1] bg-white px-3 py-1.5 text-xs text-[#2E2A24] placeholder:text-[#A99B7F] focus:border-[#C6922D] focus:outline-none focus:ring-1 focus:ring-[#C6922D]"
+                                                                            className="w-full rounded-md border border-[#DCD3C1] bg-white px-3 py-1.5 text-xs text-[#2E2A24] placeholder:text-[#A99B7F] focus:border-[#C6922D] focus:outline-none focus:ring-1 focus:ring-[#C6922D]"
                                                                         />
                                                                     </div>
 
@@ -522,7 +522,7 @@ export const PurchaseOptions = ({
                                                                             placeholder={`Write a personal message for Tag ${idx + 1}...`}
                                                                             rows={3}
                                                                             maxLength={maxChars}
-                                                                            className="w-full resize-none rounded-lg border border-[#DCD3C1] bg-white p-3 text-xs text-[#2E2A24] leading-relaxed placeholder:text-[#A99B7F] focus:border-[#C6922D] focus:outline-none focus:ring-1 focus:ring-[#C6922D]"
+                                                                            className="w-full resize-none rounded-md border border-[#DCD3C1] bg-white p-3 text-xs text-[#2E2A24] leading-relaxed placeholder:text-[#A99B7F] focus:border-[#C6922D] focus:outline-none focus:ring-1 focus:ring-[#C6922D]"
                                                                         />
                                                                         <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#8A7A5C]">
                                                                             <span className="flex items-center gap-1">

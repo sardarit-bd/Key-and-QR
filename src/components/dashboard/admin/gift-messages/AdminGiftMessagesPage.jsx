@@ -364,7 +364,7 @@ export default function AdminGiftMessagesPage() {
           variant="outline"
           size="sm"
           onClick={fetchGiftMessages}
-          className="h-9 px-3.5 rounded-xl gap-1.5 border-border bg-card text-xs font-medium cursor-pointer flex-1 sm:flex-none"
+          className="h-9 px-3.5 rounded-md gap-1.5 border-border bg-card text-xs font-medium cursor-pointer flex-1 sm:flex-none"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -372,7 +372,7 @@ export default function AdminGiftMessagesPage() {
         <Button
           size="sm"
           onClick={() => setShowExternalModal(true)}
-          className="h-9 px-4 rounded-xl gap-1.5 bg-amber-500 hover:bg-amber-600 text-black text-xs font-semibold cursor-pointer flex-1 sm:flex-none whitespace-nowrap"
+          className="h-9 px-4 rounded-md gap-1.5 bg-amber-500 hover:bg-amber-600 text-black text-xs font-semibold cursor-pointer flex-1 sm:flex-none whitespace-nowrap"
         >
           <Plus className="h-4 w-4" />
           Add Etsy / TikTok Gift
@@ -404,7 +404,7 @@ export default function AdminGiftMessagesPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:col-span-6 gap-3">
             <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
-              <SelectTrigger className="w-full h-10 rounded-xl">
+              <SelectTrigger className="w-full h-10 rounded-md">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
@@ -414,7 +414,7 @@ export default function AdminGiftMessagesPage() {
               </SelectContent>
             </Select>
             <Select value={orderSource} onValueChange={(v) => { setOrderSource(v); setPage(1); }}>
-              <SelectTrigger className="w-full h-10 rounded-xl">
+              <SelectTrigger className="w-full h-10 rounded-md">
                 <SelectValue placeholder="Filter by source" />
               </SelectTrigger>
               <SelectContent>
@@ -458,7 +458,7 @@ export default function AdminGiftMessagesPage() {
                       size="sm"
                       disabled={bulkApproving}
                       onClick={handleBulkApprove}
-                      className="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                      className="h-8 px-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
                     >
                       {bulkApproving ? 'Approving...' : `Approve Selected (${selectedPendingIds.length})`}
                     </Button>
@@ -467,7 +467,7 @@ export default function AdminGiftMessagesPage() {
                     <Button
                       size="sm"
                       onClick={() => setShowBulkAssignModal(true)}
-                      className="h-8 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
+                      className="h-8 px-3 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
                     >
                       Bulk Assign Tags ({selectedApprovedIds.length})
                     </Button>
@@ -596,7 +596,7 @@ export default function AdminGiftMessagesPage() {
                             setReviewItem(item);
                             setAdminNote('');
                           }}
-                          className="h-9 px-4 rounded-xl gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer w-full sm:w-auto"
+                          className="h-9 px-4 rounded-md gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer w-full sm:w-auto"
                         >
                           <CheckCircle className="h-3.5 w-3.5" />
                           Review
@@ -610,7 +610,7 @@ export default function AdminGiftMessagesPage() {
                             setAssignItem(item);
                             setTagCodeInput('');
                           }}
-                          className="h-9 px-3.5 rounded-xl gap-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 text-xs font-semibold cursor-pointer w-full sm:w-auto whitespace-nowrap"
+                          className="h-9 px-3.5 rounded-md gap-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 text-xs font-semibold cursor-pointer w-full sm:w-auto whitespace-nowrap"
                         >
                           <Tag className="h-3.5 w-3.5" />
                           Assign to QR Tag
@@ -626,7 +626,7 @@ export default function AdminGiftMessagesPage() {
                               setReviseText(item.text || '');
                               setReviseNote('');
                             }}
-                            className="h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer"
+                            className="h-9 px-3 rounded-md text-xs font-semibold cursor-pointer"
                           >
                             Revise
                           </Button>
@@ -634,7 +634,7 @@ export default function AdminGiftMessagesPage() {
                             size="sm"
                             variant="outline"
                             onClick={() => handleCancelRejected(item)}
-                            className="h-9 px-3 rounded-xl border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold cursor-pointer"
+                            className="h-9 px-3 rounded-md border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold cursor-pointer"
                           >
                             Cancel Gift
                           </Button>
@@ -731,7 +731,7 @@ export default function AdminGiftMessagesPage() {
                   value={tagCodeInput}
                   onChange={(e) => setTagCodeInput(e.target.value)}
                   placeholder="e.g. TAG-2026-0001"
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
                 />
                 <p className="mt-1.5 text-[11px] text-foreground-secondary">
                   Assigns this specific gift message to the exact QR tag without overwriting any previously assigned gift on another tag.
@@ -801,7 +801,7 @@ export default function AdminGiftMessagesPage() {
                   required
                   value={extForm.fullName}
                   onChange={(e) => setExtForm((p) => ({ ...p, fullName: e.target.value }))}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                  className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
                 />
               </div>
               <div>
@@ -811,7 +811,7 @@ export default function AdminGiftMessagesPage() {
                   required
                   value={extForm.email}
                   onChange={(e) => setExtForm((p) => ({ ...p, email: e.target.value }))}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                  className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
                 />
               </div>
             </div>
@@ -823,7 +823,7 @@ export default function AdminGiftMessagesPage() {
                 required
                 value={extForm.address}
                 onChange={(e) => setExtForm((p) => ({ ...p, address: e.target.value }))}
-                className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
               />
             </div>
 
@@ -834,7 +834,7 @@ export default function AdminGiftMessagesPage() {
                 placeholder="City"
                 value={extForm.city}
                 onChange={(e) => setExtForm((p) => ({ ...p, city: e.target.value }))}
-                className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
               />
               <input
                 type="text"
@@ -842,7 +842,7 @@ export default function AdminGiftMessagesPage() {
                 placeholder="State"
                 value={extForm.state}
                 onChange={(e) => setExtForm((p) => ({ ...p, state: e.target.value }))}
-                className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
               />
               <input
                 type="text"
@@ -850,7 +850,7 @@ export default function AdminGiftMessagesPage() {
                 placeholder="ZIP"
                 value={extForm.postalCode}
                 onChange={(e) => setExtForm((p) => ({ ...p, postalCode: e.target.value }))}
-                className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
               />
             </div>
 
@@ -864,7 +864,7 @@ export default function AdminGiftMessagesPage() {
                   required
                   value={extForm.quantity}
                   onChange={(e) => handleExtQuantityChange(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                  className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
                 />
               </div>
               {Number(extForm.quantity) > 1 && (
@@ -873,7 +873,7 @@ export default function AdminGiftMessagesPage() {
                   <select
                     value={extForm.giftOption}
                     onChange={(e) => setExtForm((p) => ({ ...p, giftOption: e.target.value }))}
-                    className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                    className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
                   >
                     <option value="same">Same message for all units</option>
                     <option value="different">Different message per unit</option>
@@ -901,7 +901,7 @@ export default function AdminGiftMessagesPage() {
                             return { ...prev, giftMessages: copy };
                           })
                         }
-                        className="w-full rounded-lg border border-border bg-background px-2.5 py-1 text-xs"
+                        className="w-full rounded-md border border-border bg-background px-2.5 py-1 text-xs"
                       />
                       <Textarea
                         required
@@ -943,7 +943,7 @@ export default function AdminGiftMessagesPage() {
                 value={extForm.giftSenderName}
                 onChange={(e) => setExtForm((p) => ({ ...p, giftSenderName: e.target.value }))}
                 placeholder="Optional sender name"
-                className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+                className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
               />
             </div>
 

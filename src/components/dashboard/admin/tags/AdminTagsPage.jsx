@@ -87,6 +87,10 @@ export default function AdminTagsPage() {
   const [toggleTag, setToggleTag] = useState(null);
   const [toggleOpen, setToggleOpen] = useState(false);
 
+  // Reset to unused confirmation
+  const [tagToReset, setTagToReset] = useState(null);
+  const [resetOpen, setResetOpen] = useState(false);
+
   // Data
   const [limit, setLimit] = useState(ITEMS_PER_PAGE);
   const filters = mapFilters({ search: debouncedSearch, batchId, status, page, limit });
@@ -98,7 +102,7 @@ export default function AdminTagsPage() {
     isError: batchesError,
     refetch: refetchBatches,
   } = useAdminTagBatches({ page: batchesPage, limit: 10, includeArchived, enabled: activeTab === 'batches' });
-  const { createTag, updateTag, bulkGenerateTags, deleteTag: deleteTagMutation } = useAdminTagActions();
+  const { createTag, updateTag, bulkGenerateTags, deleteTag: deleteTagMutation, resetTag: resetTagMutation } = useAdminTagActions();
 
   const tags = data?.data || [];
   const meta = data?.meta || { page: 1, totalPage: 0, total: 0 };
@@ -338,6 +342,24 @@ export default function AdminTagsPage() {
     }
   }, [toggleTag, updateTag]);
 
+  // Reset tag to unused (resellable state)
+  const handleResetToUnused = useCallback((tag) => {
+    setTagToReset(tag);
+    setResetOpen(true);
+  }, []);
+
+  const handleResetConfirm = useCallback(async () => {
+    if (!tagToReset) return;
+    try {
+      await resetTagMutation.mutateAsync(tagToReset._id);
+      toast.success(`Tag "${tagToReset.tagCode}" reset to unused successfully`);
+      setResetOpen(false);
+      setTagToReset(null);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to reset tag to unused');
+    }
+  }, [tagToReset, resetTagMutation]);
+
   // Permanent Delete (Guardrailed for unassigned tags)
   const handleDelete = useCallback((tag) => {
     if (tag.isActivated || tag.owner || tag.assignedOrderId) {
@@ -376,7 +398,7 @@ export default function AdminTagsPage() {
           </div>
           <p className="text-destructive text-sm mb-2 font-medium">Failed to load tags</p>
           <p className="text-foreground-tertiary text-xs mb-6">{error?.message || 'An unexpected error occurred.'}</p>
-          <button onClick={() => refetch()} className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors cursor-pointer">Try Again</button>
+          <button onClick={() => refetch()} className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors cursor-pointer">Try Again</button>
         </div>
       </div>
     );
@@ -388,7 +410,7 @@ export default function AdminTagsPage() {
         <button
           type="button"
           onClick={() => setBatchOpen(true)}
-          className="px-4 py-2.5 bg-card hover:bg-muted text-foreground-secondary hover:text-foreground border border-border rounded-xl font-medium transition-all shadow-sm active:scale-95 flex items-center gap-2 text-sm cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="px-4 py-2.5 bg-card hover:bg-muted text-foreground-secondary hover:text-foreground border border-border rounded-md font-medium transition-all shadow-sm active:scale-95 flex items-center gap-2 text-sm cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Layers size={16} className="text-foreground-secondary" />
           Batch Generate
@@ -396,7 +418,7 @@ export default function AdminTagsPage() {
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="px-4.5 py-2.5 bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] rounded-lg font-medium shadow-sm transition-all active:scale-95 flex items-center gap-2 text-sm cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+          className="px-4.5 py-2.5 bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] rounded-md font-medium shadow-sm transition-all active:scale-95 flex items-center gap-2 text-sm cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
         >
           <Plus size={16} />
           Create Tag
@@ -411,7 +433,7 @@ export default function AdminTagsPage() {
         <button
           type="button"
           onClick={() => setActiveTab('all')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${
             activeTab === 'all'
               ? 'bg-primary text-primary-foreground shadow-sm'
               : 'text-foreground-secondary hover:text-foreground hover:bg-muted'
@@ -422,7 +444,7 @@ export default function AdminTagsPage() {
         <button
           type="button"
           onClick={() => setActiveTab('batches')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === 'batches'
               ? 'bg-primary text-primary-foreground shadow-sm'
               : 'text-foreground-secondary hover:text-foreground hover:bg-muted'
@@ -503,7 +525,7 @@ export default function AdminTagsPage() {
               type="button"
               onClick={handleExportSelectedCsv}
               disabled={bulkExportCsvLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-all cursor-pointer disabled:opacity-50"
             >
               {bulkExportCsvLoading ? <Loader2 size={13} className="animate-spin" /> : <FileText size={13} />}
               Export CSV
@@ -513,7 +535,7 @@ export default function AdminTagsPage() {
               type="button"
               onClick={handleExportSelectedZip}
               disabled={bulkExportZipLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 bg-primary/10 hover:bg-primary/20 text-xs font-medium text-primary transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-primary/30 bg-primary/10 hover:bg-primary/20 text-xs font-medium text-primary transition-all cursor-pointer disabled:opacity-50"
             >
               {bulkExportZipLoading ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
               Download ZIP
@@ -523,7 +545,7 @@ export default function AdminTagsPage() {
               type="button"
               onClick={() => setBulkDeleteOpen(true)}
               disabled={bulkDeleteLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-xs font-medium text-destructive transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-xs font-medium text-destructive transition-all cursor-pointer disabled:opacity-50"
             >
               {bulkDeleteLoading ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
               Delete Selected
@@ -555,6 +577,7 @@ export default function AdminTagsPage() {
             onDownload={handleDownload}
             onAssign={handleAssignToOrder}
             onToggleStatus={handleToggleStatus}
+            onResetToUnused={handleResetToUnused}
             onDelete={handleDelete}
           />
         </div>
@@ -569,6 +592,7 @@ export default function AdminTagsPage() {
           onSelectAll={handleSelectAll}
           onShowQR={handleShowQR}
           onToggleStatus={handleToggleStatus}
+          onResetToUnused={handleResetToUnused}
           onDelete={handleDelete}
         />
       )}
@@ -639,6 +663,20 @@ export default function AdminTagsPage() {
         confirmLabel={toggleTag?.isActive ? 'Disable Tag' : 'Enable Tag'}
         onConfirm={handleToggleConfirm}
         isLoading={updateTag.isPending}
+      />
+      <ConfirmDialog
+        open={resetOpen}
+        onOpenChange={(open) => {
+          setResetOpen(open);
+          if (!open) setTagToReset(null);
+        }}
+        variant="suspend"
+        userName={tagToReset?.tagCode || ''}
+        title="Reset QR Tag to Unused"
+        description="This will remove the previous customer association, clear category, gift, and quote assignments, and return the tag to an unused resellable state. The physical QR code and historical order/scan records will be preserved."
+        confirmLabel="Reset to Unused"
+        onConfirm={handleResetConfirm}
+        isLoading={resetTagMutation.isPending}
       />
       <ConfirmDialog
         open={deleteOpen}

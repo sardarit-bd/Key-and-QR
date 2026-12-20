@@ -117,7 +117,7 @@ export default function Toolbar() {
                 <PopoverTrigger asChild>
                   <button
                     disabled={disabled}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    className="w-8 h-8 flex items-center justify-center rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     title={action.label}
                   >
                     <action.icon size={15} />
@@ -220,7 +220,7 @@ export default function Toolbar() {
               key={action.key}
               onClick={() => handleAction(action.key)}
               disabled={disabled}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
               title={action.label}
             >
               <action.icon size={15} />

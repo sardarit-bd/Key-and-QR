@@ -42,7 +42,7 @@ export default function OrderSelectTable({ orders = [], selectedOrderId, selecte
                 key={order._id}
                 type="button"
                 onClick={() => onSelect(order)}
-                className={`relative group w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl text-left cursor-pointer transition-all duration-200 select-none ${
+                className={`relative group w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-md text-left cursor-pointer transition-all duration-200 select-none ${
                   isSelected
                     ? 'bg-amber-50/70 dark:bg-neutral-900/80 dark:bg-amber-400/[0.04] border-2 border-[#E5C158]/50 dark:border-[#E5C378]/50 shadow-sm ring-1 ring-[#E5C378]/25'
                     : 'bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-200 hover:border-neutral-300 dark:hover:border-neutral-700'

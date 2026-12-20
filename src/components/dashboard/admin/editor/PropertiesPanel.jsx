@@ -115,7 +115,7 @@ export default function PropertiesPanel({ selectedEl }) {
                     <button
                       type="button"
                       onClick={() => duplicateElements(selectedElementIds)}
-                      className="h-9 flex items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-medium text-foreground cursor-pointer transition-colors"
+                      className="h-9 flex items-center justify-center gap-1.5 rounded-md border border-border bg-muted/40 hover:bg-muted text-xs font-medium text-foreground cursor-pointer transition-colors"
                     >
                       <Copy size={13} />
                       <span>Duplicate</span>
@@ -124,7 +124,7 @@ export default function PropertiesPanel({ selectedEl }) {
                     <button
                       type="button"
                       onClick={() => removeElements(selectedElementIds)}
-                      className="h-9 flex items-center justify-center gap-1.5 rounded-xl border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-xs font-medium text-red-600 dark:text-red-400 cursor-pointer transition-colors"
+                      className="h-9 flex items-center justify-center gap-1.5 rounded-md border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-xs font-medium text-red-600 dark:text-red-400 cursor-pointer transition-colors"
                     >
                       <Trash2 size={13} />
                       <span>Delete All</span>
@@ -135,7 +135,7 @@ export default function PropertiesPanel({ selectedEl }) {
                     <button
                       type="button"
                       onClick={() => handleBulkLock(true)}
-                      className="h-8 flex items-center justify-center gap-1.5 rounded-lg border border-border bg-background hover:bg-muted text-[11px] font-medium text-foreground-secondary cursor-pointer transition-colors"
+                      className="h-8 flex items-center justify-center gap-1.5 rounded-md border border-border bg-background hover:bg-muted text-[11px] font-medium text-foreground-secondary cursor-pointer transition-colors"
                     >
                       <Lock size={12} />
                       <span>Lock All</span>
@@ -144,7 +144,7 @@ export default function PropertiesPanel({ selectedEl }) {
                     <button
                       type="button"
                       onClick={() => handleBulkLock(false)}
-                      className="h-8 flex items-center justify-center gap-1.5 rounded-lg border border-border bg-background hover:bg-muted text-[11px] font-medium text-foreground-secondary cursor-pointer transition-colors"
+                      className="h-8 flex items-center justify-center gap-1.5 rounded-md border border-border bg-background hover:bg-muted text-[11px] font-medium text-foreground-secondary cursor-pointer transition-colors"
                     >
                       <Unlock size={12} />
                       <span>Unlock All</span>
@@ -156,7 +156,7 @@ export default function PropertiesPanel({ selectedEl }) {
                   <button
                     type="button"
                     onClick={() => setActiveSidebarTab('layers')}
-                    className="w-full py-2 px-3 rounded-xl bg-muted/60 hover:bg-muted text-xs font-medium text-primary flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full py-2 px-3 rounded-md bg-muted/60 hover:bg-muted text-xs font-medium text-primary flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Layers size={13} />
                     <span>Manage in Layers Panel →</span>
@@ -212,7 +212,7 @@ export default function PropertiesPanel({ selectedEl }) {
                   <button
                     type="button"
                     onClick={() => setActiveSidebarTab('layers')}
-                    className="w-full py-2 px-3 rounded-xl bg-muted/60 hover:bg-muted text-xs font-medium text-primary flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full py-2 px-3 rounded-md bg-muted/60 hover:bg-muted text-xs font-medium text-primary flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Layers size={13} />
                     <span>View Canvas Layers ({elements.length}) →</span>
