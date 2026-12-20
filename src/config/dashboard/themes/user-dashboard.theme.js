@@ -78,38 +78,38 @@ export const USER_DASHBOARD_THEME = {
     
     // Spacing - Generous
     spacing: {
-      radius: '0.75rem',
-      radiusSm: 'calc(var(--radius) * 0.6)',
-      radiusMd: 'calc(var(--radius) * 0.8)',
-      radiusLg: 'var(--radius)',
-      radiusXl: 'calc(var(--radius) * 1.6)',
-      radius2xl: 'calc(var(--radius) * 2.2)',
-      radius3xl: 'calc(var(--radius) * 2.8)',
+      radius: '0.5rem',
+      radiusSm: '6px',
+      radiusMd: '8px',
+      radiusLg: '12px',
+      radiusXl: '12px',
+      radius2xl: '12px',
+      radius3xl: '12px',
     },
     
     // Component Styles - Premium
     components: {
       button: {
         variant: 'gradient',
-        radius: 'rounded-full',
+        radius: 'rounded-md',
         shadow: 'shadow-md hover:shadow-lg',
       },
       card: {
         variant: 'glass',
-        radius: 'rounded-2xl',
+        radius: 'rounded-xl',
         shadow: 'shadow-lg hover:shadow-xl',
         border: 'border border-white/20',
         background: 'backdrop-blur-sm bg-white/80',
       },
       input: {
         variant: 'premium',
-        radius: 'rounded-xl',
+        radius: 'rounded-md',
         border: 'border border-gray-200/80 focus:border-primary',
         background: 'bg-white/60 backdrop-blur-sm',
       },
       badge: {
         variant: 'premium',
-        radius: 'rounded-full',
+        radius: 'rounded-sm',
       },
       sidebar: {
         variant: 'glass',

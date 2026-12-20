@@ -15,7 +15,7 @@ export default function ScanRouteError({ error, reset }) {
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-sm rounded-3xl border border-white/20 bg-neutral-950/80 backdrop-blur-2xl p-6 sm:p-8 text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_16px_48px_rgba(0,0,0,0.8)] text-white">
+      <div className="relative z-10 w-full max-w-sm rounded-xl border border-white/20 bg-neutral-950/80 backdrop-blur-2xl p-6 sm:p-8 text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_16px_48px_rgba(0,0,0,0.8)] text-white">
         <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto mb-5 text-amber-400 shadow-inner">
           <AlertTriangle size={28} />
         </div>
@@ -31,7 +31,7 @@ export default function ScanRouteError({ error, reset }) {
         <button
           type="button"
           onClick={() => reset()}
-          className="inline-flex w-full items-center justify-center gap-2 h-11 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 text-black text-xs font-bold shadow-lg transition-all active:scale-[0.98] cursor-pointer"
+          className="inline-flex w-full items-center justify-center gap-2 h-11 rounded-md bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 text-black text-xs font-bold shadow-lg transition-all active:scale-[0.98] cursor-pointer"
         >
           <RotateCcw size={14} />
           <span>Reload Inspiration</span>

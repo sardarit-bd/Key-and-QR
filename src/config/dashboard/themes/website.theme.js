@@ -77,12 +77,12 @@ export const WEBSITE_THEME = {
     
     // Spacing
     spacing: {
-      radius: '0.625rem',
-      radiusSm: 'calc(var(--radius) * 0.6)',
-      radiusMd: 'calc(var(--radius) * 0.8)',
-      radiusLg: 'var(--radius)',
-      radiusXl: 'calc(var(--radius) * 1.4)',
-      radius2xl: 'calc(var(--radius) * 1.8)',
+      radius: '0.5rem',
+      radiusSm: '6px',
+      radiusMd: '8px',
+      radiusLg: '12px',
+      radiusXl: '12px',
+      radius2xl: '12px',
     },
     
     // Component Styles
@@ -105,7 +105,7 @@ export const WEBSITE_THEME = {
       },
       badge: {
         variant: 'default',
-        radius: 'rounded-full',
+        radius: 'rounded-sm',
       },
       sidebar: {
         variant: 'default',

@@ -30,7 +30,7 @@ export default function FeatureHighlights() {
               whileHover={reduceMotion ? undefined : { y: -3 }}
               className="group flex items-center gap-3.5 rounded-2xl border border-[#EDE4D0] bg-white p-4 shadow-[0_2px_12px_-4px_rgb(60_45_15/0.06)] transition-[border-color,box-shadow] duration-300 hover:border-[#C6922D]/30 hover:shadow-[0_16px_32px_-16px_rgb(60_45_15/0.25)]"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F5EDDC] text-[#A6782B] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-4deg]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#F5EDDC] text-[#A6782B] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-4deg]">
                 <Icon size={19} />
               </span>
               <div className="min-w-0">

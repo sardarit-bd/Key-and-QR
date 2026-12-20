@@ -147,7 +147,7 @@ export default function AdminProductsPage() {
           </div>
           <p className="text-destructive text-sm mb-2 font-medium">Failed to load products</p>
           <p className="text-foreground-tertiary text-xs mb-6">{error?.message || 'An unexpected error occurred.'}</p>
-          <button onClick={() => refetch()} className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors cursor-pointer">Try Again</button>
+          <button onClick={() => refetch()} className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors cursor-pointer">Try Again</button>
         </div>
       </div>
     );
@@ -165,7 +165,7 @@ export default function AdminProductsPage() {
                 setIsTrashView((prev) => !prev);
                 setPage(1);
               }}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border transition-colors cursor-pointer shadow-sm select-none shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border transition-colors cursor-pointer shadow-sm select-none shrink-0 ${
                 isTrashView
                   ? 'border-destructive/40 bg-destructive/10 text-destructive'
                   : 'border-border bg-card hover:bg-muted text-foreground-secondary hover:text-destructive'
@@ -184,7 +184,7 @@ export default function AdminProductsPage() {
             {!isTrashView && (
               <Link
                 href="/dashboard/admin/products/create"
-                className="px-4.5 py-2.5 bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium rounded-lg shadow-sm transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer select-none text-sm shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+                className="px-4.5 py-2.5 bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium rounded-md shadow-sm transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 cursor-pointer select-none text-sm shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
               >
                 <Plus size={16} />
                 Add Product
@@ -225,7 +225,7 @@ export default function AdminProductsPage() {
               setIsTrashView(false);
               setPage(1);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer shadow-sm shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer shadow-sm shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Return to Active Products

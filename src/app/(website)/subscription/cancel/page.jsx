@@ -11,7 +11,7 @@ export default function SubscriptionCancelPage() {
         initial={{ opacity: 0, scale: 0.95, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative max-w-md w-full overflow-hidden rounded-[28px] border border-white/10 bg-card p-8 sm:p-10 shadow-2xl text-center"
+        className="relative max-w-md w-full overflow-hidden rounded-xl border border-white/10 bg-card p-8 sm:p-10 shadow-2xl text-center"
       >
         {/* Glow Effects */}
         <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-amber-500/10 blur-3xl" />
@@ -48,4 +48,4 @@ export default function SubscriptionCancelPage() {
       </motion.div>
     </div>
   );
-}
+}

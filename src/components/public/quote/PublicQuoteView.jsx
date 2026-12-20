@@ -43,7 +43,7 @@ export default function PublicQuoteView({ quote, quoteId }) {
   return (
     <div className="relative w-full max-w-xl mx-auto flex flex-col items-center">
       {/* Visual Quote Card */}
-      <div className="relative w-full overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/90 shadow-2xl backdrop-blur-xl p-5 sm:p-7">
+      <div className="relative w-full overflow-hidden rounded-xl border border-white/15 bg-neutral-950/90 shadow-2xl backdrop-blur-xl p-5 sm:p-7">
         
         {/* Category Pill */}
         <div className="flex items-center justify-between mb-4">
@@ -99,7 +99,7 @@ export default function PublicQuoteView({ quote, quoteId }) {
         <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
           <button
             onClick={handleShareClick}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 py-3 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-[0.98]"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-white/10 hover:bg-white/20 border border-white/15 py-3 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-[0.98]"
             aria-label="Share this inspiration"
           >
             <Share2 className="h-4 w-4 text-amber-400" />
@@ -108,7 +108,7 @@ export default function PublicQuoteView({ quote, quoteId }) {
 
           <Link
             href="/shop"
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 py-3 px-4 text-xs font-bold text-black shadow-lg transition active:scale-[0.98]"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 py-3 px-4 text-xs font-bold text-black shadow-lg transition active:scale-[0.98]"
           >
             <ShoppingBag className="h-4 w-4" />
             <span>Get My Tag</span>
@@ -117,9 +117,9 @@ export default function PublicQuoteView({ quote, quoteId }) {
       </div>
 
       {/* Prominent CTA Card: "Get your own MyInspireTag" */}
-      <div className="w-full mt-5 rounded-3xl border border-amber-400/30 bg-gradient-to-b from-neutral-900/90 to-neutral-950/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left animate-in fade-in duration-300">
+      <div className="w-full mt-5 rounded-xl border border-amber-400/30 bg-gradient-to-b from-neutral-900/90 to-neutral-950/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left animate-in fade-in duration-300">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-500/10 border border-amber-400/40 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-amber-400/20 to-amber-500/10 border border-amber-400/40 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
             <Sparkles className="h-6 w-6" />
           </div>
           <div>
@@ -134,7 +134,7 @@ export default function PublicQuoteView({ quote, quoteId }) {
 
         <Link
           href="/shop"
-          className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 px-5 py-3 text-xs font-bold text-black shadow-[0_0_25px_rgba(245,158,11,0.35)] transition-all duration-150 active:scale-[0.98]"
+          className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 px-5 py-3 text-xs font-bold text-black shadow-[0_0_25px_rgba(245,158,11,0.35)] transition-all duration-150 active:scale-[0.98]"
         >
           <ShoppingBag className="h-4 w-4" />
           <span>Get Your Own Tag</span>

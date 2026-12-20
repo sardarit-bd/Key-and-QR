@@ -67,7 +67,7 @@ export default function CollectionSection() {
             <p className="text-red-600 mb-4">Failed to load products</p>
             <button
               onClick={() => refetch()}
-              className="px-6 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition disabled:opacity-50"
+              className="px-6 py-2 bg-black text-white rounded-md hover:bg-gray-800 transition disabled:opacity-50"
               disabled={isRefetching}
             >
               {isRefetching ? "Loading..." : "Retry"}
@@ -108,7 +108,7 @@ export default function CollectionSection() {
 
               <Link
                 href="/shop"
-                className="mt-8 inline-flex w-fit items-center justify-center rounded-xl bg-black px-8 py-4 text-sm text-white font-medium shadow-md transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                className="mt-8 inline-flex w-fit items-center justify-center rounded-md bg-black px-8 py-4 text-sm text-white font-medium shadow-md transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
               >
                 Explore Collection
               </Link>

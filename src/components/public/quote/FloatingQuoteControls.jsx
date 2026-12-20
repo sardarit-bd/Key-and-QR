@@ -268,7 +268,7 @@ export default function FloatingQuoteControls({
               disabled={isRemoving}
               aria-label="Remove Quote"
               title="Remove"
-              className="flex min-w-[44px] sm:min-w-[54px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 sm:px-2 py-1 sm:py-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 active:scale-95 transition-all cursor-pointer select-none disabled:opacity-50"
+              className="flex min-w-[44px] sm:min-w-[54px] flex-col items-center justify-center gap-0.5 rounded-md px-1 sm:px-2 py-1 sm:py-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 active:scale-95 transition-all cursor-pointer select-none disabled:opacity-50"
             >
               {isRemoving ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-rose-400/30 border-t-rose-400" />

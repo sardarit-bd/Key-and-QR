@@ -31,7 +31,7 @@ function ActivityRow({ activity }) {
 
   return (
     <div className="flex items-start gap-3 py-2.5 px-1 hover:bg-muted/30 rounded-lg transition-colors">
-      <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${config.bg}`}>
+      <div className={`w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0 ${config.bg}`}>
         <Icon size={15} className={config.color} />
       </div>
       <div className="min-w-0 flex-1">

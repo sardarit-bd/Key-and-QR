@@ -109,7 +109,7 @@ function AnnouncementIconPicker({ value, onChange }) {
           type="button"
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="w-full h-9 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground cursor-pointer flex items-center justify-between gap-2 hover:bg-muted/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full h-9 rounded-md border border-border bg-background px-2.5 text-xs text-foreground cursor-pointer flex items-center justify-between gap-2 hover:bg-muted/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span className="flex items-center gap-2 truncate">
             <SelectedIcon size={15} className="text-yellow-500 flex-shrink-0" />
@@ -124,7 +124,7 @@ function AnnouncementIconPicker({ value, onChange }) {
         side="bottom"
         sideOffset={4}
         collisionPadding={12}
-        className="w-[240px] p-2 flex flex-col gap-2 rounded-xl shadow-xl border border-border bg-popover text-popover-foreground z-50 max-h-[280px]"
+        className="w-[240px] p-2 flex flex-col gap-2 rounded-md shadow-xl border border-border bg-popover text-popover-foreground z-50 max-h-[280px]"
         onKeyDown={(e) => {
           if (e.key === 'Escape') setOpen(false);
         }}
@@ -159,7 +159,7 @@ function AnnouncementIconPicker({ value, onChange }) {
                     setSearch('');
                   }}
                   className={cn(
-                    'w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer text-left',
+                    'w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs transition-colors cursor-pointer text-left',
                     isSelected
                       ? 'bg-primary/10 text-primary font-medium'
                       : 'text-foreground hover:bg-muted/60'
@@ -402,7 +402,7 @@ export default function AdminAnnouncementBannerPage() {
           <button
             type="button"
             onClick={() => refetch()}
-            className="px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors text-sm cursor-pointer"
+            className="px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors text-sm cursor-pointer"
           >
             Retry Loading
           </button>
@@ -427,7 +427,7 @@ export default function AdminAnnouncementBannerPage() {
             type="button"
             onClick={handleSave}
             disabled={isSaving || updateBanner.isPending || (!hasChanged && !bannerData)}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isSaving || updateBanner.isPending ? (
               <>
@@ -623,7 +623,7 @@ export default function AdminAnnouncementBannerPage() {
             type="button"
             onClick={handleAddMessage}
             disabled={messages.length >= 10}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary font-semibold text-xs transition-colors cursor-pointer border border-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-primary/10 hover:bg-primary/20 text-primary font-semibold text-xs transition-colors cursor-pointer border border-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus size={14} /> Add Message
           </button>
@@ -666,7 +666,7 @@ export default function AdminAnnouncementBannerPage() {
                       title="Move up"
                       disabled={index === 0}
                       onClick={() => handleMoveUp(index)}
-                      className="p-1.5 rounded-lg border border-border/60 text-foreground-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1.5 rounded-md border border-border/60 text-foreground-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       <ArrowUp size={13} />
                     </button>
@@ -677,7 +677,7 @@ export default function AdminAnnouncementBannerPage() {
                       title="Move down"
                       disabled={index === messages.length - 1}
                       onClick={() => handleMoveDown(index)}
-                      className="p-1.5 rounded-lg border border-border/60 text-foreground-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1.5 rounded-md border border-border/60 text-foreground-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       <ArrowDown size={13} />
                     </button>
@@ -687,7 +687,7 @@ export default function AdminAnnouncementBannerPage() {
                       type="button"
                       title={message.enabled ? 'Disable message' : 'Enable message'}
                       onClick={() => handleUpdateMessage(index, 'enabled', !message.enabled)}
-                      className={`p-1.5 rounded-lg border transition-colors cursor-pointer ml-1 ${
+                      className={`p-1.5 rounded-md border transition-colors cursor-pointer ml-1 ${
                         message.enabled
                           ? 'border-emerald-500/30 text-emerald-600 bg-emerald-500/10'
                           : 'border-border/60 text-foreground-tertiary hover:bg-muted'
@@ -701,7 +701,7 @@ export default function AdminAnnouncementBannerPage() {
                       type="button"
                       title="Delete message"
                       onClick={() => handleRemoveMessage(index)}
-                      className="p-1.5 rounded-lg border border-border/60 text-destructive/80 hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer ml-1"
+                      className="p-1.5 rounded-md border border-border/60 text-destructive/80 hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer ml-1"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -860,7 +860,7 @@ export default function AdminAnnouncementBannerPage() {
                   setRotationSpeed(Number(e.target.value));
                   setHasChanged(true);
                 }}
-                className="h-8 rounded-lg border border-border bg-background px-2 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
+                className="h-8 rounded-md border border-border bg-background px-2 text-xs font-bold text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 <option value={3}>3 sec</option>
                 <option value={4}>4 sec</option>
@@ -888,7 +888,7 @@ export default function AdminAnnouncementBannerPage() {
                   setBackgroundColor(e.target.value);
                   setHasChanged(true);
                 }}
-                className="w-10 h-10 rounded-xl border border-border cursor-pointer p-0.5 bg-transparent"
+                className="w-10 h-10 rounded-md border border-border cursor-pointer p-0.5 bg-transparent"
                 aria-label="Background color picker"
               />
               <Input
@@ -935,7 +935,7 @@ export default function AdminAnnouncementBannerPage() {
                   setTextColor(e.target.value);
                   setHasChanged(true);
                 }}
-                className="w-10 h-10 rounded-xl border border-border cursor-pointer p-0.5 bg-transparent"
+                className="w-10 h-10 rounded-md border border-border cursor-pointer p-0.5 bg-transparent"
                 aria-label="Text color picker"
               />
               <Input
@@ -975,7 +975,7 @@ export default function AdminAnnouncementBannerPage() {
           <button
             type="button"
             onClick={handleResetToDefault}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-border text-foreground-secondary font-medium text-xs hover:bg-muted transition-colors cursor-pointer w-full sm:w-auto"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md border border-border text-foreground-secondary font-medium text-xs hover:bg-muted transition-colors cursor-pointer w-full sm:w-auto"
           >
             <RotateCcw size={13} /> Reset to Default
           </button>

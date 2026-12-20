@@ -131,7 +131,7 @@ export default function ForgotPasswordPage() {
                                 </div>
                                 <Link
                                     href="/login"
-                                    className="inline-block bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors duration-200"
+                                    className="inline-block bg-black text-white px-6 py-3 rounded-md hover:bg-gray-800 transition-colors duration-200"
                                 >
                                     Back to Login
                                 </Link>
@@ -140,7 +140,7 @@ export default function ForgotPasswordPage() {
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <input
                                     type="email"
-                                    className="w-full border border-gray-300/60 bg-white/80 px-4 py-3 rounded-lg 
+                                    className="w-full border border-gray-300/60 bg-white/80 px-4 py-3 rounded-md 
                                                focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-transparent
                                                transition-all duration-200 placeholder:text-gray-400"
                                     placeholder="Email address"
@@ -156,7 +156,7 @@ export default function ForgotPasswordPage() {
                                     disabled={isSubmitting || loading}
                                     whileHover={!(isSubmitting || loading) ? { scale: 1.02 } : {}}
                                     whileTap={!(isSubmitting || loading) ? { scale: 0.98 } : {}}
-                                    className={`w-full bg-black text-white py-3.5 rounded-lg 
+                                    className={`w-full bg-black text-white py-3.5 rounded-md 
                                                transition-all duration-300 hover:shadow-lg
                                                text-base font-medium
                                                ${(isSubmitting || loading) 

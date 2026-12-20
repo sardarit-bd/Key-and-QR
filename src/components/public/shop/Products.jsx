@@ -171,7 +171,7 @@ function CheckItem({ label, checked, count, onToggle }) {
       type="button"
       onClick={onToggle}
       aria-pressed={checked}
-      className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition-colors duration-200 hover:bg-[#F5EDDC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/40"
+      className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors duration-200 hover:bg-[#F5EDDC]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/40"
     >
       <span className="flex items-center gap-2.5">
         <span
@@ -295,7 +295,7 @@ export default function ShopGrid() {
             <p className="text-red-600 mb-4">Failed to load products</p>
             <button
               onClick={() => refetch()}
-              className="px-6 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition disabled:opacity-50 cursor-pointer"
+              className="px-6 py-2 bg-black text-white rounded-md hover:bg-gray-800 transition disabled:opacity-50 cursor-pointer"
               disabled={isRefetching}
             >
               {isRefetching ? "Loading..." : "Retry"}
@@ -410,7 +410,7 @@ export default function ShopGrid() {
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#EDE4D0] bg-white px-4 py-2.5 text-sm font-semibold text-[#2E2A24] transition-all duration-200 active:scale-95"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#EDE4D0] bg-white px-4 py-2.5 text-sm font-semibold text-[#2E2A24] transition-all duration-200 active:scale-95"
                 aria-label="Open filters"
               >
                 <SlidersHorizontal size={15} className="text-[#C6922D]" />
@@ -455,7 +455,7 @@ export default function ShopGrid() {
                       onClick={() => setView("grid")}
                       aria-label="Grid view"
                       aria-pressed={view === "grid"}
-                      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-all duration-200 ${view === "grid" ? "bg-[#2E2A24] text-white shadow-sm" : "text-[#A99B7F] hover:bg-[#F5EDDC]"
+                      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-all duration-200 ${view === "grid" ? "bg-[#2E2A24] text-white shadow-sm" : "text-[#A99B7F] hover:bg-[#F5EDDC]"
                         }`}
                     >
                       <LayoutGrid size={15} />
@@ -465,7 +465,7 @@ export default function ShopGrid() {
                       onClick={() => setView("list")}
                       aria-label="List view"
                       aria-pressed={view === "list"}
-                      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-all duration-200 ${view === "list" ? "bg-[#2E2A24] text-white shadow-sm" : "text-[#A99B7F] hover:bg-[#F5EDDC]"
+                      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-all duration-200 ${view === "list" ? "bg-[#2E2A24] text-white shadow-sm" : "text-[#A99B7F] hover:bg-[#F5EDDC]"
                         }`}
                     >
                       <List size={15} />
@@ -484,7 +484,7 @@ export default function ShopGrid() {
                     placeholder="Search keychains, cards, tags..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-[#E5DCC8] bg-white pl-10 pr-10 text-sm text-[#2E2A24] placeholder:text-[#A99B7F] transition-all duration-300 focus:border-[#C6922D]/60 focus:outline-none focus:ring-2 focus:ring-[#C6922D]/15"
+                    className="h-10 w-full rounded-md border border-[#E5DCC8] bg-white pl-10 pr-10 text-sm text-[#2E2A24] placeholder:text-[#A99B7F] transition-all duration-300 focus:border-[#C6922D]/60 focus:outline-none focus:ring-2 focus:ring-[#C6922D]/15"
                     aria-label="Search products"
                   />
                   {/* Loading indicator while fetching */}
@@ -681,7 +681,7 @@ export default function ShopGrid() {
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="mt-6 w-full cursor-pointer rounded-xl bg-[#2E2A24] py-3 text-sm font-semibold text-white transition-all duration-300 active:scale-[0.98]"
+                className="mt-6 w-full cursor-pointer rounded-md bg-[#2E2A24] py-3 text-sm font-semibold text-white transition-all duration-300 active:scale-[0.98]"
               >
                 View Results
               </button>
@@ -715,7 +715,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
       <button
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
         disabled={currentPage === 1}
-        className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border transition-all ${currentPage === 1 ? "border-[#EDE4D0] text-[#C4B99F] cursor-not-allowed" : "border-[#E5DCC8] text-[#5C5346] hover:bg-[#F5EDDC] active:scale-95"
+        className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border transition-all ${currentPage === 1 ? "border-[#EDE4D0] text-[#C4B99F] cursor-not-allowed" : "border-[#E5DCC8] text-[#5C5346] hover:bg-[#F5EDDC] active:scale-95"
           }`}
         aria-label="Previous page"
       >
@@ -729,7 +729,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
           ) : (
             <button
               onClick={() => onPageChange(page)}
-              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium transition-all ${currentPage === page
+              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border text-sm font-medium transition-all ${currentPage === page
                 ? "border-[#2E2A24] bg-[#2E2A24] text-white shadow-sm"
                 : "border-[#E5DCC8] text-[#5C5346] hover:bg-[#F5EDDC] active:scale-95"
                 }`}
@@ -745,7 +745,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
       <button
         onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
         disabled={currentPage === totalPages}
-        className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border transition-all ${currentPage === totalPages ? "border-[#EDE4D0] text-[#C4B99F] cursor-not-allowed" : "border-[#E5DCC8] text-[#5C5346] hover:bg-[#F5EDDC] active:scale-95"
+        className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border transition-all ${currentPage === totalPages ? "border-[#EDE4D0] text-[#C4B99F] cursor-not-allowed" : "border-[#E5DCC8] text-[#5C5346] hover:bg-[#F5EDDC] active:scale-95"
           }`}
         aria-label="Next page"
       >

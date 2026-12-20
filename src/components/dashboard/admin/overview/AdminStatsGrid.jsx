@@ -116,7 +116,7 @@ export default function AdminStatsGrid({ stats = {}, actionRequired = {} }) {
               <span className="text-xs font-semibold text-foreground-secondary tracking-wide truncate">
                 {kpi.label}
               </span>
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${color.bg} ${color.border} ${color.glow}`}>
+              <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${color.bg} ${color.border} ${color.glow}`}>
                 <Icon size={18} className={color.icon} />
               </div>
             </div>

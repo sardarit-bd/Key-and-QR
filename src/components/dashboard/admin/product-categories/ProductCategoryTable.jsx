@@ -34,7 +34,7 @@ function ProductCategoryRow({ category, onEdit, onToggle, onDelete }) {
     <div className="group grid grid-cols-[minmax(0,2.5fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,60px)] items-center gap-2 py-3 px-2 hover:bg-muted/30 rounded-lg transition-colors cursor-pointer">
       {/* Category Name */}
       <div className="min-w-0 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-muted/60 border border-border flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-md bg-muted/60 border border-border flex items-center justify-center shrink-0">
           <Tag className="w-4 h-4 text-foreground-secondary group-hover:text-foreground transition-colors" />
         </div>
         <div className="min-w-0">

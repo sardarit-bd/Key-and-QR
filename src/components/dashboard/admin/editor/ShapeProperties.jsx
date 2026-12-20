@@ -85,7 +85,7 @@ export default function ShapeProperties({ selectedEl }) {
               type="color"
               value={fillColor}
               onChange={(e) => applyShapeProp('fillColor', e.target.value)}
-              className="w-8 h-8 rounded-lg border border-border cursor-pointer bg-background p-0.5"
+              className="w-8 h-8 rounded-md border border-border cursor-pointer bg-background p-0.5"
             />
             <span className="text-xs text-foreground-tertiary font-mono">{fillColor}</span>
           </div>
@@ -120,7 +120,7 @@ export default function ShapeProperties({ selectedEl }) {
               type="color"
               value={strokeColor}
               onChange={(e) => applyShapeProp('strokeColor', e.target.value)}
-              className="w-8 h-8 rounded-lg border border-border cursor-pointer bg-background p-0.5"
+              className="w-8 h-8 rounded-md border border-border cursor-pointer bg-background p-0.5"
             />
             <span className="text-xs text-foreground-tertiary font-mono">{strokeColor}</span>
           </div>
@@ -132,7 +132,7 @@ export default function ShapeProperties({ selectedEl }) {
         <div>
           <FieldLabel>Stroke Dash Style</FieldLabel>
           <Select value={borderStyle} onValueChange={(v) => applyShapeProp('borderStyle', v)}>
-            <SelectTrigger className="h-9 text-xs rounded-lg w-full">
+            <SelectTrigger className="h-9 text-xs rounded-md w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

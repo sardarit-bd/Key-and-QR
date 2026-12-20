@@ -156,7 +156,7 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 12 }}
           transition={{ duration: 0.25 }}
-          className="relative w-full max-w-md max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain flex flex-col rounded-3xl border border-white/15 bg-neutral-900 text-white shadow-2xl cursor-default my-auto"
+          className="relative w-full max-w-md max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain flex flex-col rounded-xl border border-white/15 bg-neutral-900 text-white shadow-2xl cursor-default my-auto"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -209,7 +209,7 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
               {/* WhatsApp */}
               <button
                 onClick={handleWhatsApp}
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/30 py-3.5 text-xs font-semibold text-[#25D366] transition cursor-pointer active:scale-95"
+                className="flex flex-col items-center justify-center gap-2 rounded-md bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/30 py-3.5 text-xs font-semibold text-[#25D366] transition cursor-pointer active:scale-95"
                 aria-label="Share via WhatsApp"
               >
                 <FaWhatsapp className="h-5 w-5" />
@@ -219,7 +219,7 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
               {/* Facebook */}
               <button
                 onClick={handleFacebook}
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#1877F2]/15 hover:bg-[#1877F2]/25 border border-[#1877F2]/30 py-3.5 text-xs font-semibold text-[#1877F2] transition cursor-pointer active:scale-95"
+                className="flex flex-col items-center justify-center gap-2 rounded-md bg-[#1877F2]/15 hover:bg-[#1877F2]/25 border border-[#1877F2]/30 py-3.5 text-xs font-semibold text-[#1877F2] transition cursor-pointer active:scale-95"
                 aria-label="Share via Facebook"
               >
                 <FaFacebookF className="h-5 w-5" />
@@ -229,7 +229,7 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
               {/* X / Twitter */}
               <button
                 onClick={handleTwitter}
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 py-3.5 text-xs font-semibold text-white transition cursor-pointer active:scale-95"
+                className="flex flex-col items-center justify-center gap-2 rounded-md bg-white/10 hover:bg-white/15 border border-white/15 py-3.5 text-xs font-semibold text-white transition cursor-pointer active:scale-95"
                 aria-label="Share via X"
               >
                 <FaXTwitter className="h-5 w-5" />
@@ -243,7 +243,7 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
                 type="button"
                 onClick={handleShareImage}
                 disabled={sharingImage || !artworkUrl}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-xl border border-white/15 py-2.5 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-95 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-md border border-white/15 py-2.5 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-95 ${
                   artworkUrl
                     ? "bg-white/10 hover:bg-white/15"
                     : "bg-white/5 text-white/50 cursor-not-allowed"
@@ -258,7 +258,7 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
                 type="button"
                 onClick={handleDownload}
                 disabled={downloading || !artworkUrl}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-xl border border-white/15 py-2.5 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-95 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-md border border-white/15 py-2.5 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-95 ${
                   artworkUrl
                     ? "bg-white/10 hover:bg-white/15"
                     : "bg-white/5 text-white/50 cursor-not-allowed"
@@ -274,7 +274,7 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
             <button
               type="button"
               onClick={handleCopyLink}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#E5B842] hover:bg-[#d8ab36] py-2.5 px-4 text-xs font-semibold text-neutral-950 shadow-sm transition cursor-pointer active:scale-95"
+              className="w-full flex items-center justify-center gap-2 rounded-md bg-[#E5B842] hover:bg-[#d8ab36] py-2.5 px-4 text-xs font-semibold text-neutral-950 shadow-sm transition cursor-pointer active:scale-95"
               aria-label="Copy public link"
             >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -289,7 +289,7 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
             {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
               <button
                 onClick={handleNativeShare}
-                className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 py-2 text-xs font-medium text-white/80 transition cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 hover:bg-white/10 py-2 text-xs font-medium text-white/80 transition cursor-pointer"
                 aria-label="More share options"
               >
                 <Share2 className="h-3.5 w-3.5" />

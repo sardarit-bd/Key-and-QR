@@ -92,7 +92,7 @@ export default function AssignDialog({
             type="button"
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
-            className="h-10 px-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-medium text-sm transition-colors cursor-pointer select-none disabled:opacity-50"
+            className="h-10 px-4 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-medium text-sm transition-colors cursor-pointer select-none disabled:opacity-50"
           >
             Cancel
           </button>
@@ -100,7 +100,7 @@ export default function AssignDialog({
             type="button"
             onClick={() => onAssign(selectedTag, selectedOrder)}
             disabled={!canAssign || isLoading}
-            className="h-10 px-5 rounded-xl bg-gradient-to-r from-[#E5C378] to-[#d8b564] hover:from-[#ebd292] hover:to-[#dfbe6e] text-neutral-950 font-semibold text-sm shadow-md shadow-[#E5C378]/20 border border-[#E5C378]/50 transition-all cursor-pointer select-none flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C378] disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]"
+            className="h-10 px-5 rounded-md bg-gradient-to-r from-[#E5C378] to-[#d8b564] hover:from-[#ebd292] hover:to-[#dfbe6e] text-neutral-950 font-semibold text-sm shadow-md shadow-[#E5C378]/20 border border-[#E5C378]/50 transition-all cursor-pointer select-none flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C378] disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]"
           >
             {isLoading ? (
               'Assigning...'

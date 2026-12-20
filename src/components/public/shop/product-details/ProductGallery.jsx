@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lockBodyScroll } from "@/lib/scrollLock";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ProductImage } from "@/components/ui/ProductImage";
@@ -78,11 +79,10 @@ export const ProductGallery = ({ product }) => {
       if (e.key === "ArrowLeft") setSelectedIndex((i) => (i - 1 + gallery.length) % gallery.length);
     };
     document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = lockBodyScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
     };
   }, [isFullscreen, gallery.length]);
 
@@ -207,7 +207,7 @@ export const ProductGallery = ({ product }) => {
               type="button"
               onClick={() => setSelectedIndex(index)}
               className={cn(
-                "relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/50 focus-visible:ring-offset-2",
+                "relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-md transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/50 focus-visible:ring-offset-2",
                 selectedIndex === index
                   ? "ring-2 ring-[#C6922D] ring-offset-2"
                   : "opacity-70 hover:opacity-100"
@@ -383,7 +383,7 @@ function LightboxPortal({
                   type="button"
                   onClick={() => setSelectedIndex(index)}
                   className={cn(
-                    "h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/60",
+                    "h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-md transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922D]/60",
                     selectedIndex === index
                       ? "ring-2 ring-[#C6922D]"
                       : "opacity-50 hover:opacity-90"

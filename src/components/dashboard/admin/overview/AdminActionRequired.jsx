@@ -18,7 +18,7 @@ export default function AdminActionRequired({ actionRequired = {} }) {
     return (
       <Card className="p-4 sm:p-5 border-emerald-500/20 bg-emerald-500/5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+          <div className="w-9 h-9 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
             <CheckCircle2 size={18} />
           </div>
           <div>
@@ -94,7 +94,7 @@ export default function AdminActionRequired({ actionRequired = {} }) {
             >
               <Card className={`p-4 border ${style.border} ${style.bg} flex flex-col justify-between h-full`}>
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-background/50 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-md bg-background/50 flex items-center justify-center shrink-0">
                     <Icon size={16} className={style.icon} />
                   </div>
                   <div className="min-w-0">
@@ -106,7 +106,7 @@ export default function AdminActionRequired({ actionRequired = {} }) {
                 <div className="mt-3.5 pt-2.5 border-t border-border/40 flex items-center justify-end">
                   <Link
                     href={alert.href}
-                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer shadow-sm ${style.btn}`}
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer shadow-sm ${style.btn}`}
                   >
                     {alert.btnText} <ArrowRight size={12} />
                   </Link>

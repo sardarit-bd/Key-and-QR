@@ -74,7 +74,7 @@ export default function UserEditDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <div className="w-12 h-12 rounded-2xl bg-secondary border border-border flex items-center justify-center mb-2">
+          <div className="w-12 h-12 rounded-md bg-secondary border border-border flex items-center justify-center mb-2">
             <span className="text-sm font-semibold text-foreground">{initials}</span>
           </div>
           <DialogTitle>Edit User</DialogTitle>
@@ -143,7 +143,7 @@ export default function UserEditDialog({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
-            className="h-10 px-4 rounded-lg border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium transition-colors cursor-pointer select-none"
+            className="h-10 px-4 rounded-md border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium transition-colors cursor-pointer select-none"
           >
             Cancel
           </Button>
@@ -151,7 +151,7 @@ export default function UserEditDialog({
             type="button"
             onClick={handleSave}
             disabled={isLoading}
-            className="h-10 px-5 rounded-lg bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium shadow-sm transition-all cursor-pointer select-none flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+            className="h-10 px-5 rounded-md bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium shadow-sm transition-all cursor-pointer select-none flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
           >
             {isLoading ? (
               'Saving...'

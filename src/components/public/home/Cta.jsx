@@ -11,7 +11,7 @@ export default function Cta() {
             <Link
                 href="/signup"
                 onClick={() => setIsModalOpen(false)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-800 transition"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-md font-medium hover:bg-gray-800 transition"
             >
                 Start Your Story Now
                 <Sparkles size={16} />

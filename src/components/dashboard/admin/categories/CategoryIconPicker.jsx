@@ -109,7 +109,7 @@ const IconButton = memo(function IconButton({ name, Icon, selected, color, onSel
           : undefined
       }
       className={cn(
-        'group relative flex flex-col items-center justify-center gap-1 rounded-lg border p-1.5 cursor-pointer transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary min-w-0 aspect-square select-none',
+        'group relative flex flex-col items-center justify-center gap-1 rounded-md border p-1.5 cursor-pointer transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary min-w-0 aspect-square select-none',
         selected
           ? 'font-medium shadow-xs ring-1'
           : 'border-neutral-200 dark:border-neutral-800 bg-transparent text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white',
@@ -176,7 +176,7 @@ function CustomSvgPane({ onUploaded, uploading = false }) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="w-full flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/40 py-6 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/40 py-6 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Upload size={22} className="text-neutral-400" />
           <span className="text-xs font-medium">{uploading ? 'Uploading…' : 'Upload custom SVG'}</span>
@@ -314,7 +314,7 @@ export default function CategoryIconPicker({
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label="Choose icon"
-          className="flex w-full h-9 items-center justify-between gap-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-background px-3 text-sm text-foreground cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex w-full h-9 items-center justify-between gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-background px-3 text-sm text-foreground cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span className="flex items-center gap-2 min-w-0">
             {parentIconType === 'custom' && iconUrl ? (
@@ -337,7 +337,7 @@ export default function CategoryIconPicker({
         collisionPadding={16}
         onWheel={(e) => e.stopPropagation()}
         onTouchMove={(e) => e.stopPropagation()}
-        className="w-[340px] sm:w-[380px] max-h-[360px] p-3 flex flex-col shadow-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 rounded-xl z-[60] overflow-hidden"
+        className="w-[340px] sm:w-[380px] max-h-[360px] p-3 flex flex-col shadow-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 rounded-md z-[60] overflow-hidden"
         onKeyDown={(e) => {
           if (e.key === 'Escape') setOpen(false);
         }}
@@ -448,7 +448,7 @@ export default function CategoryIconPicker({
                   <button
                     type="button"
                     onClick={() => setShowAllAlphabetical(true)}
-                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-primary text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-primary transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-md border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-primary text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-primary transition-colors cursor-pointer"
                   >
                     <span>Browse all 1,000+ icons (A–Z)</span>
                     <ChevronRight size={14} />

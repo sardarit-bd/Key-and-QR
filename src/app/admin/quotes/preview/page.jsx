@@ -284,7 +284,7 @@ function QuotePreviewContent() {
           <button
             type="button"
             onClick={() => setPreviewMode('desktop')}
-            className={`h-7 px-3 flex items-center gap-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+            className={`h-7 px-3 flex items-center gap-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
               previewMode === 'desktop'
                 ? 'bg-primary text-white shadow-xs font-semibold'
                 : 'text-white/60 hover:text-white'
@@ -296,7 +296,7 @@ function QuotePreviewContent() {
           <button
             type="button"
             onClick={() => setPreviewMode('mobile')}
-            className={`h-7 px-3 flex items-center gap-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+            className={`h-7 px-3 flex items-center gap-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
               previewMode === 'mobile'
                 ? 'bg-primary text-white shadow-xs font-semibold'
                 : 'text-white/60 hover:text-white'
@@ -310,7 +310,7 @@ function QuotePreviewContent() {
         <button
           type="button"
           onClick={() => window.close()}
-          className="flex items-center gap-1.5 text-white/60 hover:text-white text-xs font-medium cursor-pointer transition-colors px-2 py-1 rounded-lg hover:bg-white/5"
+          className="flex items-center gap-1.5 text-white/60 hover:text-white text-xs font-medium cursor-pointer transition-colors px-2 py-1 rounded-md hover:bg-white/5"
         >
           <X size={14} />
           <span>Close</span>
@@ -362,7 +362,7 @@ function QuotePreviewContent() {
 
             <div className="flex items-center justify-between text-white text-xs font-medium">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-md bg-primary/20 flex items-center justify-center shrink-0">
                   <Music size={14} className="text-primary" />
                 </div>
                 <span className="truncate">

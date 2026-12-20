@@ -347,7 +347,7 @@ export default function QuoteDetailsModal({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="px-4 py-2.5 text-xs sm:text-sm font-medium rounded-xl border border-border bg-card hover:bg-muted text-foreground-secondary hover:text-foreground transition-colors"
+            className="px-4 py-2.5 text-xs sm:text-sm font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground-secondary hover:text-foreground transition-colors"
           >
             Close
           </button>
@@ -356,7 +356,7 @@ export default function QuoteDetailsModal({
             <button
               type="button"
               onClick={openPreview}
-              className="px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl border border-border bg-card hover:bg-muted text-foreground flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground flex items-center gap-1.5 transition-colors"
             >
               <Eye className="w-4 h-4" />
               <span>Preview</span>
@@ -364,7 +364,7 @@ export default function QuoteDetailsModal({
 
             <Link
               href={`/dashboard/admin/quotes/${quote._id}/edit-visual`}
-              className="px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl border border-border bg-card hover:bg-muted text-foreground flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-md border border-border bg-card hover:bg-muted text-foreground flex items-center gap-1.5 transition-colors"
             >
               <PenSquare className="w-4 h-4" />
               <span>Edit Visual</span>
@@ -373,7 +373,7 @@ export default function QuoteDetailsModal({
             <button
               type="button"
               onClick={handleManageClick}
-              className="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-primary text-white hover:bg-primary/90 shadow-sm transition-all flex items-center gap-1.5"
+              className="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-md bg-primary text-white hover:bg-primary/90 shadow-sm transition-all flex items-center gap-1.5"
             >
               <Link2 className="w-4 h-4" />
               <span>Manage / Assign</span>

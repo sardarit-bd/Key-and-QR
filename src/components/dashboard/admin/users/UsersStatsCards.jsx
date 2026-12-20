@@ -52,7 +52,7 @@ export default function UsersStatsCards({ stats = {} }) {
             <Card className="p-3.5 sm:p-4">
               <div className="flex items-center justify-between gap-2.5">
                 <div
-                  className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 ${color.bg} ${color.border} ${color.glow}`}
+                  className={`w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0 ${color.bg} ${color.border} ${color.glow}`}
                 >
                   <Icon size={18} className={`${color.icon}`} />
                 </div>

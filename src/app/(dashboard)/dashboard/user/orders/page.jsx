@@ -177,7 +177,7 @@ export default function OrdersPage() {
             <div className="relative"><div className="absolute inset-0 rounded-full bg-red-500/15 blur-2xl" /><div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-red-400/25 bg-red-500/10"><span className="text-2xl">&#9888;&#65039;</span></div></div>
             <h3 className="mt-5 text-lg font-semibold text-foreground">Oops! Something went wrong</h3>
             <p className="mt-2 text-sm text-foreground-tertiary">{error?.message || 'Failed to load orders.'}</p>
-            <button onClick={() => window.location.reload()} className="mt-6 h-10 cursor-pointer rounded-xl border border-white/6 bg-muted px-5 text-foreground hover:-translate-y-0.5 hover:bg-muted hover:shadow-md transition-all duration-300 light:border-[#E8DFCE]/80">Try Again</button>
+            <button onClick={() => window.location.reload()} className="mt-6 h-10 cursor-pointer rounded-md border border-white/6 bg-muted px-5 text-foreground hover:-translate-y-0.5 hover:bg-muted hover:shadow-md transition-all duration-300 light:border-[#E8DFCE]/80">Try Again</button>
           </div>
         </div>
       </div>
@@ -295,7 +295,7 @@ export default function OrdersPage() {
                                 onClick={() => handleCheckPaymentStatus(order)}
                                 disabled={isChecking}
                                 title="Check Payment Status"
-                                className="inline-flex items-center gap-1 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2 py-1 text-[11px] font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-md border border-blue-500/30 bg-blue-500/10 px-2 py-1 text-[11px] font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors cursor-pointer disabled:opacity-50"
                               >
                                 <RefreshCw size={11} className={isChecking ? 'animate-spin' : ''} />
                                 {isChecking ? 'Checking...' : 'Check Payment Status'}
@@ -303,12 +303,12 @@ export default function OrdersPage() {
                             )}
                             {retryable && (
                               <button onClick={() => handleRetryPayment(order)} title="Retry Payment"
-                                className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer">
+                                className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer">
                                 <CreditCard size={11} /> Retry Payment
                               </button>
                             )}
-                            <button onClick={() => setDetailId(order._id)} className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center hover:bg-primary/20 transition-colors cursor-pointer" title="View Details"><Eye size={13} className="text-primary" /></button>
-                            <button onClick={() => { navigator.clipboard?.writeText(order._id); toast.success('Order ID copied!'); }} className="w-7 h-7 rounded-lg bg-muted/50 border border-white/10 flex items-center justify-center hover:bg-muted transition-colors cursor-pointer" title="Copy ID"><Copy size={12} className="text-foreground-tertiary" /></button>
+                            <button onClick={() => setDetailId(order._id)} className="w-7 h-7 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center hover:bg-primary/20 transition-colors cursor-pointer" title="View Details"><Eye size={13} className="text-primary" /></button>
+                            <button onClick={() => { navigator.clipboard?.writeText(order._id); toast.success('Order ID copied!'); }} className="w-7 h-7 rounded-md bg-muted/50 border border-white/10 flex items-center justify-center hover:bg-muted transition-colors cursor-pointer" title="Copy ID"><Copy size={12} className="text-foreground-tertiary" /></button>
                           </div>
                         </motion.div>
                       );
@@ -353,7 +353,7 @@ export default function OrdersPage() {
                           <button
                             onClick={() => handleCheckPaymentStatus(order)}
                             disabled={isChecking}
-                            className="inline-flex items-center gap-1 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-md border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors cursor-pointer disabled:opacity-50"
                           >
                             <RefreshCw size={11} className={isChecking ? 'animate-spin' : ''} />
                             {isChecking ? 'Checking...' : 'Check Payment Status'}
@@ -361,7 +361,7 @@ export default function OrdersPage() {
                         )}
                         {retryable && (
                           <button onClick={() => handleRetryPayment(order)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer">
+                            className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer">
                             <CreditCard size={11} /> Retry Payment
                           </button>
                         )}
@@ -446,7 +446,7 @@ function OrdersStats({ stats }) {
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/8 to-transparent" />
             <div className="relative z-10 flex items-center justify-between gap-4 sm:gap-5">
               <div
-                className={`flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl border ${s.border} ${s.color} ${s.glow} ring-1 ${s.ring} transition-transform duration-300 group-hover:scale-105`}
+                className={`flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-md border ${s.border} ${s.color} ${s.glow} ring-1 ${s.ring} transition-transform duration-300 group-hover:scale-105`}
               >
                 <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${s.iconColor}`} strokeWidth={1.9} />
               </div>
@@ -528,7 +528,7 @@ function AddressForm({ initialAddress, onSubmit, isSubmitting }) {
       </div>
       <input className={inp} placeholder="Country *" value={form.country} onChange={set('country')} required />
       <button type="submit" disabled={isSubmitting}
-        className="w-full flex items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent/20 py-2.5 text-sm font-semibold text-accent hover:bg-accent/30 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+        className="w-full flex items-center justify-center gap-2 rounded-md border border-accent/30 bg-accent/20 py-2.5 text-sm font-semibold text-accent hover:bg-accent/30 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
         {isSubmitting
           ? <><Loader2 size={15} className="animate-spin" /> Saving...</>
           : <><CheckCircle2 size={15} /> Save Address</>}
@@ -588,11 +588,11 @@ function OrderDetailModal({ orderId, onClose, onRetryPayment, onCheckPaymentStat
         <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-sm px-4"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
           onClick={onClose}>
-          <motion.div className="relative max-w-xl w-full rounded-[24px] border border-blue-500/20 bg-card shadow-2xl light:border-[#E8DFCE]/80 max-h-[90vh] overflow-y-auto"
+          <motion.div className="relative max-w-xl w-full rounded-xl border border-blue-500/20 bg-card shadow-2xl light:border-[#E8DFCE]/80 max-h-[90vh] overflow-y-auto"
             initial={{ scale: 0.9, opacity: 0, y: 16 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 120, damping: 18 }} onClick={(e) => e.stopPropagation()}>
             <button onClick={onClose} className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background-secondary/80 text-foreground-secondary backdrop-blur-sm hover:text-foreground transition-colors cursor-pointer"><X size={16} /></button>
-            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px]">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
               <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl" />
               <div className="absolute -bottom-20 -right-16 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
             </div>
@@ -622,7 +622,7 @@ function OrderDetailModal({ orderId, onClose, onRetryPayment, onCheckPaymentStat
                       <button
                         onClick={() => onCheckPaymentStatus(order)}
                         disabled={isChecking}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/20 px-3 py-1.5 text-[12px] font-semibold text-blue-300 light:text-blue-800 hover:bg-blue-500/30 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-md border border-blue-500/40 bg-blue-500/20 px-3 py-1.5 text-[12px] font-semibold text-blue-300 light:text-blue-800 hover:bg-blue-500/30 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                       >
                         <RefreshCw size={12} className={isChecking ? 'animate-spin' : ''} />
                         {isChecking ? 'Checking...' : 'Check Payment Status'}
@@ -638,7 +638,7 @@ function OrderDetailModal({ orderId, onClose, onRetryPayment, onCheckPaymentStat
                         <p className="text-[13px] text-amber-300 font-medium truncate">Payment did not complete — retry safely</p>
                       </div>
                       <button onClick={() => { onClose(); onRetryPayment(order); }}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/20 px-3 py-1.5 text-[12px] font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer shrink-0">
+                        className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/20 px-3 py-1.5 text-[12px] font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer shrink-0">
                         <CreditCard size={12} /> Retry Payment <ChevronsRight size={12} />
                       </button>
                     </div>
@@ -648,7 +648,7 @@ function OrderDetailModal({ orderId, onClose, onRetryPayment, onCheckPaymentStat
                   <div className="space-y-3">
                     {(order.items || []).map((item, idx) => (
                       <div key={idx} className="flex items-center gap-3 rounded-xl bg-muted/30 p-3">
-                        {item.product?.image?.url ? <img src={item.product.image.url} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center"><Package size={18} className="text-foreground-tertiary" /></div>}
+                        {item.product?.image?.url ? <img src={item.product.image.url} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <div className="h-12 w-12 rounded-md bg-muted flex items-center justify-center"><Package size={18} className="text-foreground-tertiary" /></div>}
                         <div className="flex-1 min-w-0">
                           <p className="text-sm text-foreground truncate">{item.product?.name || 'Item'}</p>
                           <p className="text-[12px] text-foreground-tertiary">x{item.quantity} · ${Number(item.unitPrice || 0).toFixed(2)} each</p>
@@ -670,7 +670,7 @@ function OrderDetailModal({ orderId, onClose, onRetryPayment, onCheckPaymentStat
                       <p className="text-[11px] font-medium text-foreground-tertiary uppercase tracking-wider flex items-center gap-1.5"><MapPin size={11} /> Shipping Address</p>
                       {canEditAddress ? (
                         <button onClick={() => setShowAddressForm((v) => !v)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-muted/50 px-2.5 py-1 text-[11px] text-foreground-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
+                          className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-muted/50 px-2.5 py-1 text-[11px] text-foreground-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer">
                           <Pencil size={11} /> {showAddressForm ? 'Cancel' : 'Edit'}
                         </button>
                       ) : (

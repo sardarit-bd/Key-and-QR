@@ -32,7 +32,7 @@ function NumberInput({ label, value, onChange, min, max }) {
           const clamped = Math.max(min, Math.min(max, v));
           onChange(clamped);
         }}
-        className="w-full px-2.5 py-1.5 text-xs border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30"
+        className="w-full px-2.5 py-1.5 text-xs border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30"
       />
     </div>
   );
@@ -131,7 +131,7 @@ export default function IconProperties({ selectedEl }) {
             type="color"
             value={iconColor}
             onChange={(e) => applyIconProp('color', e.target.value)}
-            className="w-8 h-8 rounded-lg border border-border cursor-pointer bg-background p-0.5"
+            className="w-8 h-8 rounded-md border border-border cursor-pointer bg-background p-0.5"
           />
           <span className="text-xs text-foreground-tertiary font-mono">{iconColor}</span>
         </div>

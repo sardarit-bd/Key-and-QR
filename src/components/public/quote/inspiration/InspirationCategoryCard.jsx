@@ -92,7 +92,7 @@ export default function InspirationCategoryCard({ category, index = 0 }) {
         ease: [0.22, 1, 0.36, 1],
       }}
       whileHover={!reduceMotion ? { y: -4, transition: { duration: 0.2 } } : undefined}
-      className={`group relative flex flex-col justify-between w-full rounded-3xl border border-gray-100 dark:border-gray-800 bg-white/70 dark:bg-gray-900/50 backdrop-blur-md p-4.5 sm:p-5 md:p-6 transition-all duration-300 shadow-sm hover:shadow-xl hover:border-primary/40 dark:hover:border-primary/40 cursor-pointer ${isExclusive ? 'pt-7 sm:pt-8' : ''}`}
+      className={`group relative flex flex-col justify-between w-full rounded-xl border border-gray-100 dark:border-gray-800 bg-white/70 dark:bg-gray-900/50 backdrop-blur-md p-4.5 sm:p-5 md:p-6 transition-all duration-300 shadow-sm hover:shadow-xl hover:border-primary/40 dark:hover:border-primary/40 cursor-pointer ${isExclusive ? 'pt-7 sm:pt-8' : ''}`}
     >
       {/* MyInspireTag+ Subscriber Exclusive Luxury Pill */}
       {isExclusive && (
@@ -105,7 +105,7 @@ export default function InspirationCategoryCard({ category, index = 0 }) {
       )}
 
       {/* Background soft ambient glow (contained) */}
-      <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 rounded-xl overflow-hidden">
         <div
           className="absolute -right-8 -top-8 h-24 w-24 sm:h-28 sm:w-28 rounded-full blur-2xl opacity-15 group-hover:opacity-30 transition-opacity duration-300"
           style={{ backgroundColor: theme.accentColor }}
@@ -116,7 +116,7 @@ export default function InspirationCategoryCard({ category, index = 0 }) {
         {/* Main Content Area: Perfectly Aligned Icon & Category Name */}
         <div className="flex items-center gap-3.5 sm:gap-4">
           <div
-            className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 shadow-2xs"
+            className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-md transition-transform duration-300 group-hover:scale-105 shadow-2xs"
             style={{
               backgroundColor: theme.iconBg,
               color: theme.accentColor,

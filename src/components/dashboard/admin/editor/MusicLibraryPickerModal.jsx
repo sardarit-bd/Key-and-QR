@@ -119,7 +119,7 @@ export default function MusicLibraryPickerModal({
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search tracks by title or category..."
-              className="w-full h-9 pl-8 pr-3 rounded-xl border border-border bg-background text-xs text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-primary"
+              className="w-full h-9 pl-8 pr-3 rounded-md border border-border bg-background text-xs text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-primary"
             />
           </div>
           <select
@@ -129,7 +129,7 @@ export default function MusicLibraryPickerModal({
               setPage(1);
             }}
             aria-label="Filter music by category"
-            className="h-9 px-3 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:border-primary"
+            className="h-9 px-3 rounded-md border border-border bg-background text-xs text-foreground focus:outline-none focus:border-primary"
           >
             <option value="all">All Categories</option>
             {categories.map((cat) => (
@@ -153,7 +153,7 @@ export default function MusicLibraryPickerModal({
             <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center space-y-2">
               <AlertCircle size={22} className="mx-auto text-destructive" />
               <p className="text-xs font-medium text-destructive">Failed to load Music Library.</p>
-              <Button variant="outline" size="sm" onClick={() => refetch()} className="rounded-lg text-xs cursor-pointer">
+              <Button variant="outline" size="sm" onClick={() => refetch()} className="rounded-md text-xs cursor-pointer">
                 Retry
               </Button>
             </div>
@@ -206,7 +206,7 @@ export default function MusicLibraryPickerModal({
                     size="sm"
                     variant={isSelected ? 'outline' : 'default'}
                     onClick={() => handleChoose(asset)}
-                    className="h-8 px-3 rounded-lg text-xs font-medium cursor-pointer shrink-0"
+                    className="h-8 px-3 rounded-md text-xs font-medium cursor-pointer shrink-0"
                   >
                     {isSelected ? 'Keep' : 'Select'}
                   </Button>
@@ -230,7 +230,7 @@ export default function MusicLibraryPickerModal({
                   size="sm"
                   disabled={meta.page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="h-8 px-2.5 rounded-lg text-xs cursor-pointer"
+                  className="h-8 px-2.5 rounded-md text-xs cursor-pointer"
                 >
                   <ChevronLeft size={13} />
                 </Button>
@@ -240,7 +240,7 @@ export default function MusicLibraryPickerModal({
                   size="sm"
                   disabled={meta.page >= meta.totalPages}
                   onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
-                  className="h-8 px-2.5 rounded-lg text-xs cursor-pointer"
+                  className="h-8 px-2.5 rounded-md text-xs cursor-pointer"
                 >
                   <ChevronRight size={13} />
                 </Button>
@@ -251,7 +251,7 @@ export default function MusicLibraryPickerModal({
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className="h-8 px-3 rounded-lg text-xs cursor-pointer"
+              className="h-8 px-3 rounded-md text-xs cursor-pointer"
             >
               Close
             </Button>

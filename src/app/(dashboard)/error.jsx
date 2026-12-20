@@ -20,7 +20,7 @@ export default function DashboardError({ error, reset }) {
         <div className="flex gap-3 justify-center">
           <button
             onClick={reset}
-            className="px-6 py-3 bg-[#e3ba85] text-black font-medium rounded-xl hover:bg-[#d4a976] transition-colors"
+            className="px-6 py-3 bg-[#e3ba85] text-black font-medium rounded-md hover:bg-[#d4a976] transition-colors"
           >
             Try Again
           </button>

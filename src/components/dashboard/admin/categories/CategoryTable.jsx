@@ -39,7 +39,7 @@ function CategoryRow({ category, count, onEdit, onToggle, onDelete }) {
       <div className="min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <span
-            className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 border"
+            className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 border"
             style={{ backgroundColor: `${iconColor}1A`, borderColor: `${iconColor}33` }}
             aria-hidden="true"
           >

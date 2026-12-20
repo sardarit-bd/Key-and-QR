@@ -267,7 +267,7 @@ function LoginPageContent() {
                 disabled={isSubmitting || loginMutation.isPending}
                 whileHover={!(isSubmitting || loginMutation.isPending) ? { scale: 1.02 } : {}}
                 whileTap={!(isSubmitting || loginMutation.isPending) ? { scale: 0.98 } : {}}
-                className={`w-full bg-black text-white py-3.5 rounded-lg 
+                className={`w-full bg-black text-white py-3.5 rounded-md 
                            transition-all duration-300 hover:shadow-lg
                            text-base font-medium
                            ${(isSubmitting || loginMutation.isPending)

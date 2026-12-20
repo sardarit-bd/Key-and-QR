@@ -177,7 +177,7 @@ export default function LayersPanel() {
                 type="button"
                 onClick={() => bringToFront(selectedElementIds)}
                 disabled={!hasSelection}
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Bring To Front"
               >
                 <ChevronsUp size={13} />
@@ -186,7 +186,7 @@ export default function LayersPanel() {
                 type="button"
                 onClick={() => bringForward(selectedElementIds)}
                 disabled={!hasSelection}
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Bring Forward"
               >
                 <ArrowUp size={13} />
@@ -195,7 +195,7 @@ export default function LayersPanel() {
                 type="button"
                 onClick={() => sendBackward(selectedElementIds)}
                 disabled={!hasSelection}
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Send Backward"
               >
                 <ArrowDown size={13} />
@@ -204,7 +204,7 @@ export default function LayersPanel() {
                 type="button"
                 onClick={() => sendToBack(selectedElementIds)}
                 disabled={!hasSelection}
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Send To Back"
               >
                 <ChevronsDown size={13} />
@@ -216,7 +216,7 @@ export default function LayersPanel() {
                 type="button"
                 onClick={() => duplicateElements(selectedElementIds)}
                 disabled={!hasSelection}
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Duplicate Selected"
               >
                 <Copy size={13} />
@@ -225,7 +225,7 @@ export default function LayersPanel() {
                 type="button"
                 onClick={() => removeElements(selectedElementIds)}
                 disabled={!hasSelection}
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-foreground-tertiary hover:text-red-500 hover:bg-red-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center rounded-md text-foreground-tertiary hover:text-red-500 hover:bg-red-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Delete Selected"
               >
                 <Trash2 size={13} />
@@ -239,7 +239,7 @@ export default function LayersPanel() {
       <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
         {elements.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-            <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center text-foreground-tertiary mb-3">
+            <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center text-foreground-tertiary mb-3">
               <Layers size={18} />
             </div>
             <p className="text-xs font-semibold text-foreground">No Layers Yet</p>

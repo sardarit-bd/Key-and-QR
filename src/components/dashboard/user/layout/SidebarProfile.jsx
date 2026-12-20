@@ -25,7 +25,7 @@ export default function SidebarProfile({ profile, isCollapsed, isCompact = false
       <div className="flex justify-center px-4 mb-4">
         <Link
           href={profileHref}
-          className="relative w-11 h-11 rounded-xl bg-accent/10 flex items-center justify-center text-accent text-sm font-bold shadow-xs border border-accent/20 overflow-hidden hover:shadow-sm hover:border-accent/40 transition-all cursor-pointer"
+          className="relative w-11 h-11 rounded-md bg-accent/10 flex items-center justify-center text-accent text-sm font-bold shadow-xs border border-accent/20 overflow-hidden hover:shadow-sm hover:border-accent/40 transition-all cursor-pointer"
           title={`${profile?.name || 'Profile'}`}
         >
           {hasAvatar ? (
@@ -56,7 +56,7 @@ export default function SidebarProfile({ profile, isCollapsed, isCompact = false
         <div className="relative flex items-center gap-3 p-3 rounded-2xl bg-card/60 backdrop-blur-md border border-border shadow-xs transition-all hover:border-accent/30">
           {/* Avatar on the Left */}
           <Link href={profileHref} className="group relative shrink-0">
-            <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center overflow-hidden text-accent font-bold text-base shadow-2xs group-hover:scale-105 transition-all duration-300">
+            <div className="w-12 h-12 rounded-md bg-accent/10 border border-accent/20 flex items-center justify-center overflow-hidden text-accent font-bold text-base shadow-2xs group-hover:scale-105 transition-all duration-300">
               {hasAvatar ? (
                 <img
                   src={avatarUrl}

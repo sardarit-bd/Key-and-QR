@@ -76,7 +76,7 @@ export const BuyNowButton = ({
             <Button
                 variant="outline"
                 disabled
-                className={cn("h-12 px-6 py-3 rounded-xl opacity-50 cursor-not-allowed", className)}
+                className={cn("h-12 px-6 py-3 rounded-md opacity-50 cursor-not-allowed", className)}
             >
                 <ShieldBan size={14} className="mr-1.5" />
                 Purchases Disabled
@@ -90,7 +90,7 @@ export const BuyNowButton = ({
             onClick={handleBuyNow}
             disabled={product.stock <= 0 || isProcessing}
             className={cn(
-                "h-12 px-7 py-3 rounded-xl bg-[#C6922D] hover:bg-[#A6782B] text-white shadow-[0_8px_24px_-8px_rgba(198,146,45,0.6)] transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer font-medium",
+                "h-12 px-7 py-3 rounded-md bg-[#C6922D] hover:bg-[#A6782B] text-white shadow-[0_8px_24px_-8px_rgba(198,146,45,0.6)] transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer font-medium",
                 className
             )}
         >

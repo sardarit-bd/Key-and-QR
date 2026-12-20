@@ -16,7 +16,7 @@ import premiumService from '@/services/premium-service/premium.service';
 import { subscriptionService } from '@/services/subscription.service';
 
 const GLASS_CARD =
-  'rounded-[22px] border border-white/6 bg-card shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)] ' +
+  'rounded-xl border border-white/6 bg-card shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)] ' +
   'light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55 light:shadow-[0_20px_50px_-20px_rgba(100,72,24,0.28),0_10px_30px_-18px_rgba(100,72,24,0.16)]';
 
 function CardGlow() {
@@ -214,7 +214,7 @@ export default function SubscriptionPage() {
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               {/* Left: title + badge + description */}
               <div className="flex items-start gap-4">
-                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/20 to-accent/5 shadow-[0_0_24px_-4px_rgba(253,182,92,0.25)] ring-1 ring-accent/20">
+                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-accent/25 bg-gradient-to-br from-accent/20 to-accent/5 shadow-[0_0_24px_-4px_rgba(253,182,92,0.25)] ring-1 ring-accent/20">
                   <Crown size={20} className="text-accent" />
                 </span>
                 <div>
@@ -315,7 +315,7 @@ export default function SubscriptionPage() {
                 const Icon = b.icon;
                 return (
                   <div key={b.title} className="group relative cursor-default rounded-2xl border border-white/6 bg-background-secondary/30 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:bg-background-secondary/50 light:border-[#E8DFCE]/60 light:bg-white/50">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-accent/10 border border-accent/25 transition-transform duration-300 group-hover:scale-105">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-accent/10 border border-accent/25 transition-transform duration-300 group-hover:scale-105">
                       <Icon size={16} className="text-accent" />
                     </span>
                     <h3 className="mt-2.5 text-[13px] font-semibold text-foreground">{b.title}</h3>
@@ -329,7 +329,7 @@ export default function SubscriptionPage() {
             {!isPremium && !isResolving && (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl border border-accent/25 bg-gradient-to-r from-accent/15 via-accent/5 to-transparent backdrop-blur-sm">
                 <div className="flex items-center gap-3 text-left">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/20 border border-accent/30 text-accent">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent/20 border border-accent/30 text-accent">
                     <Crown size={20} />
                   </span>
                   <div>
@@ -433,7 +433,7 @@ export default function SubscriptionPage() {
 function InsightMetric({ icon: Icon, label, value, color }) {
   return (
     <div className="flex items-center gap-3">
-      <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg bg-background-tertiary/60`}>
+      <span className={`inline-flex h-8 w-8 items-center justify-center rounded-md bg-background-tertiary/60`}>
         <Icon size={14} className={color} />
       </span>
       <div>

@@ -412,11 +412,11 @@ export default function DashboardHome({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="w-full bg-white dark:bg-[#0c121e]/80 border border-neutral-100 dark:border-neutral-800/80 shadow-sm rounded-2xl sm:rounded-3xl p-4 sm:p-6 transition-colors space-y-4"
+          className="w-full bg-white dark:bg-[#0c121e]/80 border border-neutral-100 dark:border-neutral-800/80 shadow-sm rounded-xl p-4 sm:p-6 transition-colors space-y-4"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-md sm:rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Tag className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -452,7 +452,7 @@ export default function DashboardHome({
                 <Link
                   key={tag.id || tag._id || tag.tagCode || `tag-${idx}`}
                   href={`/t/${encodeURIComponent(tag.tagCode)}`}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-neutral-150 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 hover:border-amber-300/70 dark:hover:border-amber-700/60 px-3.5 py-2.5 transition-all"
+                  className="group flex items-center justify-between gap-3 rounded-md border border-neutral-150 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 hover:border-amber-300/70 dark:hover:border-amber-700/60 px-3.5 py-2.5 transition-all"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
@@ -497,7 +497,7 @@ export default function DashboardHome({
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+              <div className="w-9 h-9 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                 <Tag className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -631,14 +631,14 @@ export default function DashboardHome({
               <button
                 type="button"
                 onClick={() => executeExplicitReveal(pendingRevealCategory)}
-                className="flex-1 h-11 rounded-xl bg-foreground text-background text-xs sm:text-sm font-semibold hover:opacity-90 transition cursor-pointer"
+                className="flex-1 h-11 rounded-md bg-foreground text-background text-xs sm:text-sm font-semibold hover:opacity-90 transition cursor-pointer"
               >
                 Reveal New Quote
               </button>
               <button
                 type="button"
                 onClick={() => setPendingRevealCategory(null)}
-                className="h-11 px-4 rounded-xl border border-border bg-background text-xs sm:text-sm font-medium text-foreground-secondary hover:text-foreground transition cursor-pointer"
+                className="h-11 px-4 rounded-md border border-border bg-background text-xs sm:text-sm font-medium text-foreground-secondary hover:text-foreground transition cursor-pointer"
               >
                 View Current Quote
               </button>
@@ -667,14 +667,14 @@ export default function DashboardHome({
               <Link
                 href="/dashboard/user/premium"
                 onClick={() => setShowTrialModal(false)}
-                className="flex h-11 items-center justify-center rounded-xl bg-foreground text-background text-xs sm:text-sm font-semibold hover:opacity-90 transition"
+                className="flex h-11 items-center justify-center rounded-md bg-foreground text-background text-xs sm:text-sm font-semibold hover:opacity-90 transition"
               >
                 Continue with MyInspireTag+
               </Link>
               <Link
                 href="/shop"
                 onClick={() => setShowTrialModal(false)}
-                className="flex h-11 items-center justify-center rounded-xl border border-border bg-background text-xs sm:text-sm font-semibold text-foreground hover:bg-muted transition"
+                className="flex h-11 items-center justify-center rounded-md border border-border bg-background text-xs sm:text-sm font-semibold text-foreground hover:bg-muted transition"
               >
                 Get a Physical Tag
               </Link>

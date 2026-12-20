@@ -24,7 +24,7 @@ function StatusRow({ serviceKey, data }) {
   return (
     <div className="flex items-center justify-between py-2.5 px-1">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-xl bg-muted flex items-center justify-center">
+        <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center">
           <Icon size={15} className="text-foreground-tertiary" />
         </div>
         <div>

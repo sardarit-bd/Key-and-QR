@@ -143,7 +143,7 @@ export default function PremiumSection({ selectedCategory }) {
             </p>
             <button
               onClick={() => router.push("/dashboard/user/subscription")}
-              className="w-full rounded-lg bg-gray-900 text-white py-3 font-medium hover:bg-gray-800 transition cursor-pointer"
+              className="w-full rounded-md bg-gray-900 text-white py-3 font-medium hover:bg-gray-800 transition cursor-pointer"
             >
               Manage Subscription
             </button>
@@ -271,7 +271,7 @@ export default function PremiumSection({ selectedCategory }) {
             <button
               onClick={handleSubscribe}
               disabled={subscribing || loadingTags || userTags.length === 0}
-              className="w-full rounded-xl bg-gray-900 text-white py-3 font-medium hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full rounded-md bg-gray-900 text-white py-3 font-medium hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             >
               {subscribing ? (
                 <>

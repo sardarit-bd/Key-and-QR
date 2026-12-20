@@ -20,6 +20,8 @@ import useShareQuote from "@/hooks/useShareQuote";
 import dynamic from "next/dynamic";
 import GiftDedicationCard from "@/components/common/GiftDedicationCard";
 import RevealTransition from "@/components/public/quote/RevealTransition";
+import { shouldRestoreRevealedQuote } from "./quoteRevealPersistence.utils";
+import { lockBodyScroll } from "@/lib/scrollLock";
 
 const ShareQuoteModal = dynamic(() => import("@/components/public/quote/ShareQuoteModal"), { ssr: false });
 const HowItWorksModal = dynamic(() => import("@/components/public/quote/HowItWorksModal"), { ssr: false });
@@ -112,12 +114,9 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   );
 
   // Initialize isRevealed dynamically: if gift ceremony is pending, show ceremony first;
-  // otherwise if already unlocked today or personal message, show quote immediately
-  const [isRevealed, setIsRevealed] = useState(() => {
-    if (quoteData?.giftCeremonyPending) return false;
-    if (isPersonalMessage) return true;
-    return Boolean(quoteData?.latestQuote && !quoteData?.canReveal);
-  });
+  // otherwise if a quote was already revealed in the current window (free OR subscriber)
+  // or it's a personal message, restore the revealed quote immediately on refresh.
+  const [isRevealed, setIsRevealed] = useState(() => shouldRestoreRevealedQuote(quoteData));
   const [isRevealing, setIsRevealing] = useState(false);
   const [isLimitReached, setIsLimitReached] = useState(
     () => Boolean(quoteData?.canReveal === false && (!quoteData?.latestQuote || quoteData?.dailyLimitReached))
@@ -147,7 +146,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   useEffect(() => {
     if (data) {
       setQuoteData(data);
-      if (data.latestQuote && !data.canReveal) {
+      if (shouldRestoreRevealedQuote(data)) {
         setIsRevealed(true);
       }
       if (data.canReveal === false && (!data.latestQuote || data.dailyLimitReached)) {
@@ -158,10 +157,10 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
   useEffect(() => {
     document.body.style.backgroundColor = '#000000';
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = lockBodyScroll();
     return () => {
       document.body.style.backgroundColor = '';
-      document.body.style.overflow = 'unset';
+      releaseScrollLock();
       document.body.style.pointerEvents = 'auto';
     };
   }, []);
@@ -1003,7 +1002,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={isRevealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col justify-center items-center max-w-xl mx-auto w-full px-5 py-6 sm:px-8 sm:py-8 rounded-3xl bg-neutral-950/25 backdrop-blur-xs border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.6)] pointer-events-auto"
+            className="flex flex-col justify-center items-center max-w-xl mx-auto w-full px-5 py-6 sm:px-8 sm:py-8 rounded-xl bg-neutral-950/25 backdrop-blur-xs border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.6)] pointer-events-auto"
           >
             {/* Elegant Golden Heart Separator */}
             <div className="mb-3.5 sm:mb-5 flex items-center justify-center opacity-90 shrink-0">
@@ -1042,7 +1041,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
           {isGiftClaimable && (
             <div className="w-full mb-2.5 rounded-2xl border border-amber-400/30 bg-neutral-950/70 backdrop-blur-xl saturate-150 p-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.6)] animate-in fade-in duration-300">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-inner">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-inner">
                   <Gift className="h-4 w-4" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -1056,7 +1055,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                 <button
                   onClick={handleClaimGift}
                   disabled={isClaiming}
-                  className="shrink-0 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 active:scale-95 text-black px-3 py-1.5 text-xs font-bold shadow-lg transition-all duration-150 cursor-pointer disabled:opacity-50"
+                  className="shrink-0 rounded-md bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 active:scale-95 text-black px-3 py-1.5 text-xs font-bold shadow-lg transition-all duration-150 cursor-pointer disabled:opacity-50"
                 >
                   {isClaiming ? "Claiming..." : user ? "Claim Gift" : "Sign In"}
                 </button>
@@ -1086,7 +1085,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
               {isClaimed && (
                 <button
                   onClick={() => router.push("/dashboard/user")}
-                  className="shrink-0 rounded-lg bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-400/40 text-emerald-100 px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
+                  className="shrink-0 rounded-md bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-400/40 text-emerald-100 px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
                 >
                   Dashboard →
                 </button>
@@ -1139,10 +1138,10 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => setShowDedicationModal(true)}
-              className="w-full mb-2.5 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-950/70 via-neutral-900/80 to-amber-950/70 backdrop-blur-xl px-4 py-2.5 shadow-[0_4px_20px_rgba(245,158,11,0.2)] flex items-center justify-between gap-3 text-left cursor-pointer group hover:border-amber-400/80 transition-all duration-200"
+              className="w-full mb-2.5 rounded-md border border-amber-400/40 bg-gradient-to-r from-amber-950/70 via-neutral-900/80 to-amber-950/70 backdrop-blur-xl px-4 py-2.5 shadow-[0_4px_20px_rgba(245,158,11,0.2)] flex items-center justify-between gap-3 text-left cursor-pointer group hover:border-amber-400/80 transition-all duration-200"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-inner group-hover:scale-105 transition-transform">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-inner group-hover:scale-105 transition-transform">
                   <Gift className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
@@ -1166,7 +1165,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
           )}
 
           {/* Liquid Glass Floating Action Card (Enhanced Glassmorphism & High Contrast) */}
-          <div className="mx-auto flex max-w-[340px] items-center justify-around rounded-[24px] border border-white/20 sm:border-white/25 bg-neutral-950/80 backdrop-blur-xl saturate-150 px-3.5 py-2.5 sm:max-w-sm sm:px-4 sm:py-3 shadow-[0_16px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] ring-1 ring-black/40">
+          <div className="mx-auto flex max-w-[340px] items-center justify-around rounded-xl border border-white/20 sm:border-white/25 bg-neutral-950/80 backdrop-blur-xl saturate-150 px-3.5 py-2.5 sm:max-w-sm sm:px-4 sm:py-3 shadow-[0_16px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] ring-1 ring-black/40">
             {/* Save button */}
             <button
               onClick={handleFavoriteClick}
@@ -1307,7 +1306,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
             <button
               onClick={() => goToAuth("register")}
-              className="w-full h-11 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 text-black text-sm font-bold shadow-lg active:scale-[0.98] transition-all duration-150 cursor-pointer"
+              className="w-full h-11 rounded-md bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 text-black text-sm font-bold shadow-lg active:scale-[0.98] transition-all duration-150 cursor-pointer"
             >
               Create Account — It&apos;s Free
             </button>

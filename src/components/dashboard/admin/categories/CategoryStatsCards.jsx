@@ -6,7 +6,7 @@ import Card from '@/components/dashboard/user/dashboard/Card';
 function StatCard({ icon: Icon, label, value, iconClass = 'text-primary', bgClass = 'bg-primary/10 border-primary/20' }) {
   return (
     <Card className="p-4 sm:p-5 flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5">
-      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 border ${bgClass}`}>
+      <div className={`w-11 h-11 rounded-md flex items-center justify-center flex-shrink-0 border ${bgClass}`}>
         <Icon size={19} className={iconClass} />
       </div>
       <div className="text-right min-w-0">

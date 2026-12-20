@@ -36,7 +36,7 @@ export default function SidebarUpgradeCard({
       <div className="flex justify-center px-4 mt-6">
         <Link 
           href={config.ctaHref || '/subscription'} 
-          className="w-10 h-10 rounded-lg bg-[#E5B842] hover:bg-[#d8ab36] text-neutral-950 flex items-center justify-center shadow-sm transition-all"
+          className="w-10 h-10 rounded-md bg-[#E5B842] hover:bg-[#d8ab36] text-neutral-950 flex items-center justify-center shadow-sm transition-all"
           aria-label={config.title}
         >
           <Icon size={18} className="text-neutral-950" />

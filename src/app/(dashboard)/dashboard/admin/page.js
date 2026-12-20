@@ -47,7 +47,7 @@ export default function AdminDashboardPage() {
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="text-center max-w-md mx-auto p-6 rounded-3xl bg-card border border-border shadow-xl">
+        <div className="text-center max-w-md mx-auto p-6 rounded-xl bg-card border border-border shadow-xl">
           <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center">
             <span className="text-2xl text-destructive font-bold">!</span>
           </div>
@@ -57,7 +57,7 @@ export default function AdminDashboardPage() {
           </p>
           <button
             onClick={() => refetch()}
-            className="px-5 py-2.5 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-colors text-xs cursor-pointer"
+            className="px-5 py-2.5 bg-primary text-primary-foreground font-semibold rounded-md hover:bg-primary/90 transition-colors text-xs cursor-pointer"
           >
             Try Again
           </button>

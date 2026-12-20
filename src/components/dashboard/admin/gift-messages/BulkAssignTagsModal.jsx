@@ -193,7 +193,7 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
                           [gift._id]: e.target.value,
                         }))
                       }
-                      className="h-9 rounded-lg border border-border bg-background px-2.5 text-xs font-mono text-foreground min-w-[200px]"
+                      className="h-9 rounded-md border border-border bg-background px-2.5 text-xs font-mono text-foreground min-w-[200px]"
                     >
                       <option value="">Select available QR Tag...</option>
                       {availableTags.map((tag) => {

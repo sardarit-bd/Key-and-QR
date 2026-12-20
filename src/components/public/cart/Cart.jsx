@@ -197,7 +197,7 @@ export default function Cart() {
                     initial={reduceMotion ? false : { opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex flex-col items-center justify-center rounded-3xl border border-[#EDE4D0]/70 bg-white px-6 py-20 text-center"
+                    className="flex flex-col items-center justify-center rounded-xl border border-[#EDE4D0]/70 bg-white px-6 py-20 text-center"
                 >
                     <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#F5EDDC] shadow-[0_8px_30px_-8px_rgba(60_45_15/0.12)]">
                         <ShoppingBag size={34} className="text-[#A6782B]" />
@@ -332,7 +332,7 @@ export default function Cart() {
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => setDraftGiftOption("same")}
-                                                                                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold cursor-pointer border ${
+                                                                                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold cursor-pointer border ${
                                                                                     draftGiftOption === "same"
                                                                                         ? "bg-[#2E2A24] text-white border-[#2E2A24]"
                                                                                         : "bg-white text-[#5C5346] border-[#DCD3C1]"
@@ -343,7 +343,7 @@ export default function Cart() {
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => setDraftGiftOption("different")}
-                                                                                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold cursor-pointer border ${
+                                                                                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold cursor-pointer border ${
                                                                                     draftGiftOption === "different"
                                                                                         ? "bg-[#2E2A24] text-white border-[#2E2A24]"
                                                                                         : "bg-white text-[#5C5346] border-[#DCD3C1]"
@@ -402,7 +402,7 @@ export default function Cart() {
                                                                                 rows={3}
                                                                                 maxLength={500}
                                                                                 placeholder="Write your personal gift message..."
-                                                                                className="w-full resize-none rounded-lg border border-[#DCD3C1] bg-white p-2 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
+                                                                                className="w-full resize-none rounded-md border border-[#DCD3C1] bg-white p-2 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
                                                                             />
                                                                         </div>
                                                                     )}
@@ -417,14 +417,14 @@ export default function Cart() {
                                                                             onChange={(e) => setDraftGiftSender(e.target.value)}
                                                                             maxLength={100}
                                                                             placeholder="e.g. Mom, Alex..."
-                                                                            className="w-full rounded-lg border border-[#DCD3C1] bg-white px-2.5 py-1.5 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
+                                                                            className="w-full rounded-md border border-[#DCD3C1] bg-white px-2.5 py-1.5 text-xs text-[#2E2A24] focus:border-[#C6922D] focus:outline-none"
                                                                         />
                                                                     </div>
                                                                     <div className="flex items-center gap-2">
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => saveEditingGift(item)}
-                                                                            className="inline-flex items-center gap-1 rounded-lg bg-[#2E2A24] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1F1C18] cursor-pointer"
+                                                                            className="inline-flex items-center gap-1 rounded-md bg-[#2E2A24] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1F1C18] cursor-pointer"
                                                                         >
                                                                             <Check size={12} />
                                                                             Save
@@ -432,7 +432,7 @@ export default function Cart() {
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => setEditingGiftId(null)}
-                                                                            className="inline-flex items-center gap-1 rounded-lg border border-[#E5DCC8] bg-white px-3 py-1.5 text-xs font-medium text-[#5C5346] hover:bg-[#F5EDDC]/40 cursor-pointer"
+                                                                            className="inline-flex items-center gap-1 rounded-md border border-[#E5DCC8] bg-white px-3 py-1.5 text-xs font-medium text-[#5C5346] hover:bg-[#F5EDDC]/40 cursor-pointer"
                                                                         >
                                                                             <X size={12} />
                                                                             Cancel
@@ -574,7 +574,7 @@ export default function Cart() {
                                     type="button"
                                     onClick={handleProceedToCheckout}
                                     disabled={isValidating || isLoading}
-                                    className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 px-6 text-sm font-semibold transition-all duration-300 ${
+                                    className={`w-full flex items-center justify-center gap-2 rounded-md py-3.5 px-6 text-sm font-semibold transition-all duration-300 ${
                                         isValidating || isLoading
                                             ? "bg-[#EDE4D0] text-[#A99B7F] cursor-not-allowed"
                                             : "bg-[#2E2A24] text-white hover:bg-[#1F1C18] active:scale-[0.99] cursor-pointer"

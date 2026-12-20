@@ -30,7 +30,7 @@ function OrderRow({ order }) {
   return (
     <div className="flex items-center justify-between py-3 px-1 hover:bg-muted/30 rounded-lg transition-colors">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
+        <div className="w-9 h-9 rounded-md bg-muted flex items-center justify-center flex-shrink-0">
           <ShoppingBag size={16} className="text-foreground-tertiary" />
         </div>
         <div className="min-w-0">

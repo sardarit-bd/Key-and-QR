@@ -44,7 +44,7 @@ export default function PasswordInput({
           autoComplete={autoComplete}
           placeholder={placeholder}
           aria-invalid={hasError || undefined}
-          className={`w-full rounded-xl border bg-background-secondary/50 py-2.5 pl-10 pr-11 text-sm text-foreground placeholder:text-foreground-tertiary transition-all duration-300 focus:outline-none focus:ring-2 ${
+          className={`w-full rounded-md border bg-background-secondary/50 py-2.5 pl-10 pr-11 text-sm text-foreground placeholder:text-foreground-tertiary transition-all duration-300 focus:outline-none focus:ring-2 ${
             hasError
               ? 'border-red-500/40 focus:border-red-500/50 focus:ring-red-500/20'
               : 'border-white/10 focus:border-accent/50 focus:ring-accent/20 light:border-[#E8DFCE]/80'

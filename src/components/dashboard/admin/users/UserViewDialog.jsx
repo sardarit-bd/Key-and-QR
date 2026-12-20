@@ -32,7 +32,7 @@ function formatDate(iso) {
 function DetailRow({ icon: Icon, label, value, className = '' }) {
   return (
     <div className="flex items-start gap-3 py-2.5 border-b border-border/50 last:border-0">
-      <div className="w-8 h-8 rounded-xl bg-muted flex items-center justify-center flex-shrink-0 mt-0.5">
+      <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center flex-shrink-0 mt-0.5">
         <Icon size={14} className="text-foreground-tertiary" />
       </div>
       <div className="min-w-0 flex-1">
@@ -79,7 +79,7 @@ export default function UserViewDialog({ open, onOpenChange, user, isLoading = f
           <div className="py-2">
             {/* User identity header */}
             <div className="flex items-center gap-4 pb-4 border-b border-border/50 mb-2">
-              <div className="w-12 h-12 rounded-xl bg-secondary border border-border flex items-center justify-center flex-shrink-0">
+              <div className="w-12 h-12 rounded-md bg-secondary border border-border flex items-center justify-center flex-shrink-0">
                 <span className="text-sm font-semibold text-foreground">{initials}</span>
               </div>
               <div className="min-w-0">

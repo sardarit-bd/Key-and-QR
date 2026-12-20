@@ -114,7 +114,7 @@ export default function ViewProductPage({ productId }) {
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/admin/products"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-foreground-secondary hover:text-foreground hover:bg-muted/60 transition-colors"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-foreground-secondary hover:text-foreground hover:bg-muted/60 transition-colors"
             aria-label="Back to products"
           >
             <ArrowLeft size={16} />
@@ -131,7 +131,7 @@ export default function ViewProductPage({ productId }) {
 
         <Link
           href={`/dashboard/admin/products/${product._id || productId}/edit`}
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] px-4 text-xs sm:text-sm font-medium shadow-xs transition-colors shrink-0"
+          className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] px-4 text-xs sm:text-sm font-medium shadow-xs transition-colors shrink-0"
         >
           <Edit3 size={14} />
           Edit Product
@@ -219,7 +219,7 @@ export default function ViewProductPage({ productId }) {
           {/* Product Information */}
           <section className={`${PRODUCT_SECTION_CARD_CLASS} sm:p-6 space-y-5`}>
             <div className="flex items-center gap-2.5 border-b border-border/60 pb-3.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Package size={16} />
               </div>
               <div>

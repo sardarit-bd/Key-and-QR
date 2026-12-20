@@ -109,7 +109,7 @@ export default function AdminShopHeroPage() {
           <button
             type="button"
             onClick={() => refetch()}
-            className="px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors text-sm cursor-pointer"
+            className="px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors text-sm cursor-pointer"
           >
             Retry Loading
           </button>
@@ -131,7 +131,7 @@ export default function AdminShopHeroPage() {
             type="button"
             onClick={handleSave}
             disabled={isSaving || updateShopHero.isPending || (!hasChanged && imageUrl === (shopData?.imageUrl || ''))}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isSaving || updateShopHero.isPending ? (
               <>
@@ -231,7 +231,7 @@ export default function AdminShopHeroPage() {
               <button
                 type="button"
                 onClick={handleResetToDefault}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-border text-foreground-secondary font-medium text-xs hover:bg-muted transition-colors cursor-pointer w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md border border-border text-foreground-secondary font-medium text-xs hover:bg-muted transition-colors cursor-pointer w-full sm:w-auto"
               >
                 <RotateCcw size={13} /> Reset to Default
               </button>

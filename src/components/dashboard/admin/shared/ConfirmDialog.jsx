@@ -70,7 +70,7 @@ export default function ConfirmDialog({
     >
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-2 ${config.bgClass}`}>
+          <div className={`w-12 h-12 rounded-md flex items-center justify-center mb-2 ${config.bgClass}`}>
             <Icon size={24} className={config.iconClass} />
           </div>
           <DialogTitle>{config.title}</DialogTitle>
@@ -89,7 +89,7 @@ export default function ConfirmDialog({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
-            className="h-10 px-4 rounded-lg border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium transition-colors cursor-pointer select-none"
+            className="h-10 px-4 rounded-md border border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground font-medium transition-colors cursor-pointer select-none"
           >
             Cancel
           </Button>
@@ -100,8 +100,8 @@ export default function ConfirmDialog({
             disabled={isLoading}
             className={
               config.confirmVariant === 'destructive'
-                ? "h-10 px-4 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-destructive"
-                : "h-10 px-4 rounded-lg bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+                ? "h-10 px-4 rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-destructive"
+                : "h-10 px-4 rounded-md bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium shadow-sm transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
             }
           >
             {isLoading ? 'Processing...' : config.confirmLabel}

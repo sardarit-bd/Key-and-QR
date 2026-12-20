@@ -35,7 +35,7 @@ export default function MobileTopNavbar({ onMenuClick }) {
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation menu"
-          className="p-2.5 rounded-xl text-foreground hover:bg-muted/70 active:scale-95 transition-all duration-200 cursor-pointer border border-border/60 bg-card/60 shadow-2xs"
+          className="p-2.5 rounded-md text-foreground hover:bg-muted/70 active:scale-95 transition-all duration-200 cursor-pointer border border-border/60 bg-card/60 shadow-2xs"
         >
           <Menu size={20} strokeWidth={2.2} />
         </button>

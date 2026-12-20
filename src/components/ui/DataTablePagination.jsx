@@ -122,7 +122,7 @@ export default function DataTablePagination({
           type="button"
           onClick={handlePrevious}
           disabled={activePage <= 1}
-          className="h-8.5 px-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs select-none"
+          className="h-8.5 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs select-none"
           aria-label="Previous page"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -146,7 +146,7 @@ export default function DataTablePagination({
               key={`page-${p}`}
               type="button"
               onClick={() => handlePageChange?.(p)}
-              className={`h-8.5 min-w-8.5 px-2.5 rounded-xl text-xs transition-all flex items-center justify-center select-none ${
+              className={`h-8.5 min-w-8.5 px-2.5 rounded-md text-xs transition-all flex items-center justify-center select-none ${
                 isCurrent
                   ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold shadow-2xs'
                   : 'bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-medium cursor-pointer shadow-2xs'
@@ -163,7 +163,7 @@ export default function DataTablePagination({
           type="button"
           onClick={handleNext}
           disabled={activePage >= totalPagesCount}
-          className="h-8.5 px-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs select-none"
+          className="h-8.5 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs select-none"
           aria-label="Next page"
         >
           <ChevronRight className="w-4 h-4" />
@@ -203,7 +203,7 @@ export default function DataTablePagination({
           type="button"
           disabled={activePage <= 1}
           onClick={handlePrevious}
-          className="h-8.5 px-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs"
+          className="h-8.5 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs"
           aria-label="Previous Page"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -227,7 +227,7 @@ export default function DataTablePagination({
               key={`page-${pNum}`}
               type="button"
               onClick={() => handlePageChange?.(pNum)}
-              className={`h-8.5 min-w-8.5 px-2.5 rounded-xl text-xs transition-all flex items-center justify-center ${
+              className={`h-8.5 min-w-8.5 px-2.5 rounded-md text-xs transition-all flex items-center justify-center ${
                 isCurrent
                   ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold shadow-2xs'
                   : 'bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-medium cursor-pointer shadow-2xs'
@@ -244,7 +244,7 @@ export default function DataTablePagination({
           type="button"
           disabled={activePage >= totalPagesCount}
           onClick={handleNext}
-          className="h-8.5 px-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs"
+          className="h-8.5 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs"
           aria-label="Next Page"
         >
           <ChevronRight className="w-4 h-4" />

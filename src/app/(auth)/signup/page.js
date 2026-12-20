@@ -236,7 +236,7 @@ function SignUpPageContent() {
               <div>
                 <input
                   type="text"
-                  className="w-full border border-gray-300/60 bg-white/80 px-4 py-3 rounded-lg 
+                  className="w-full border border-gray-300/60 bg-white/80 px-4 py-3 rounded-md 
                              focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-transparent
                              transition-all duration-200 placeholder:text-gray-400 text-sm"
                   placeholder="Your Name"
@@ -253,7 +253,7 @@ function SignUpPageContent() {
               <div>
                 <input
                   type="email"
-                  className="w-full border border-gray-300/60 bg-white/80 px-4 py-3 rounded-lg 
+                  className="w-full border border-gray-300/60 bg-white/80 px-4 py-3 rounded-md 
                              focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-transparent
                              transition-all duration-200 placeholder:text-gray-400 text-sm"
                   placeholder="Email address"
@@ -270,7 +270,7 @@ function SignUpPageContent() {
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
-                    className="w-full border border-gray-300/60 bg-white/80 pl-4 pr-11 py-3 rounded-lg 
+                    className="w-full border border-gray-300/60 bg-white/80 pl-4 pr-11 py-3 rounded-md 
                                focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-transparent
                                transition-all duration-200 placeholder:text-gray-400 text-sm"
                     placeholder="Password"
@@ -323,7 +323,7 @@ function SignUpPageContent() {
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? "text" : "password"}
-                    className={`w-full border bg-white/80 pl-4 pr-11 py-3 rounded-lg 
+                    className={`w-full border bg-white/80 pl-4 pr-11 py-3 rounded-md 
                                focus:outline-none focus:ring-2 transition-all duration-200 placeholder:text-gray-400 text-sm ${
                                  isPasswordMismatched
                                    ? "border-red-300 focus:ring-red-200 focus:border-red-400"
@@ -378,7 +378,7 @@ function SignUpPageContent() {
                 disabled={isSubmitting || registerMutation.isPending}
                 whileHover={!(isSubmitting || registerMutation.isPending) ? { scale: 1.01 } : {}}
                 whileTap={!(isSubmitting || registerMutation.isPending) ? { scale: 0.98 } : {}}
-                className={`w-full bg-black text-white py-3.5 rounded-lg 
+                className={`w-full bg-black text-white py-3.5 rounded-md 
                            transition-all duration-300 hover:shadow-lg
                            text-base font-medium mt-2
                            ${(isSubmitting || registerMutation.isPending) 

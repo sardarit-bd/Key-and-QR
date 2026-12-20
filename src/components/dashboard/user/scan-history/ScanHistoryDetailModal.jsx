@@ -16,6 +16,7 @@ import useShareQuote from '@/hooks/useShareQuote';
 import ShareQuoteModal from '@/components/public/quote/ShareQuoteModal';
 import VisualQuoteAudioPlayer from '@/components/public/quote/VisualQuoteAudioPlayer';
 import { stopAllAudio } from '@/lib/audioCoordinator';
+import { lockBodyScroll } from '@/lib/scrollLock';
 import {
   resolveQuoteArtwork,
   resolveQuoteDisplayAuthor,
@@ -75,16 +76,17 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
       }
     };
 
+    let releaseScrollLock = null;
     if (isOpen) {
       stopAllAudio();
       document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
+      releaseScrollLock = lockBodyScroll();
     }
 
     return () => {
       stopAllAudio();
       document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
+      releaseScrollLock?.();
     };
   }, [isOpen, handleClose]);
 
@@ -256,7 +258,7 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
             >
               <div className="absolute inset-0 bg-black/55" />
               <div className="relative z-10 text-center max-w-md mx-auto">
-                <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/15 shadow-[0_0_20px_-4px_rgba(52,211,153,0.3)] backdrop-blur-sm">
+                <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-md border border-emerald-500/25 bg-emerald-500/15 shadow-[0_0_20px_-4px_rgba(52,211,153,0.3)] backdrop-blur-sm">
                   <QuoteIcon className="h-5 w-5 text-emerald-400" />
                 </div>
                 <p className="text-xl leading-[1.55] font-medium text-white sm:text-[22px]">

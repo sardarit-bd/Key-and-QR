@@ -156,6 +156,12 @@ export const adminTagsService = {
     return response.data;
   },
 
+  /** Reset a returned/used tag back to canonical unused state */
+  resetTagToUnused: async (id) => {
+    const response = await api.post(`/tags/${id}/reset-unused`);
+    return response.data;
+  },
+
   /** Permanently delete an unassigned tag */
   deleteTag: async (id) => {
     const response = await api.delete(`/tags/${id}`);

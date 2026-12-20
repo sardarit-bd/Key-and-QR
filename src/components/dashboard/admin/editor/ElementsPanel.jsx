@@ -291,7 +291,7 @@ export default function ElementsPanel() {
             onValueChange={(val) => setQuoteCategory(val)}
             disabled={isCategoriesLoading || isError || categoryOptions.length === 0}
           >
-            <SelectTrigger className="w-full h-8 text-xs rounded-lg border-border bg-background px-2">
+            <SelectTrigger className="w-full h-8 text-xs rounded-md border-border bg-background px-2">
               <SelectValue
                 placeholder={
                   isCategoriesLoading
@@ -328,7 +328,7 @@ export default function ElementsPanel() {
             value={quoteAuthor || ''}
             onChange={(e) => setQuoteAuthor(e.target.value)}
             placeholder="Author Name"
-            className="w-full h-8 px-2 rounded-lg border border-border bg-background text-xs text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all"
+            className="w-full h-8 px-2 rounded-md border border-border bg-background text-xs text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all"
           />
         </div>
       </div>

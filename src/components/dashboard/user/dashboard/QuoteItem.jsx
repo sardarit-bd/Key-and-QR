@@ -7,7 +7,7 @@ export default function QuoteItem({ quote }) {
 
   return (
     <div className="group flex items-center gap-3 sm:gap-4 p-3 sm:p-3.5 rounded-2xl bg-background-secondary/40 border border-white/6 hover:border-white/12 hover:bg-background-secondary/70 transition-all duration-300 hover:shadow-[0_8px_24px_-8px_rgb(0_0_0/0.5)]">
-      <div className={`w-10 sm:w-11 h-10 sm:h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105 ${bgClass}`}>
+      <div className={`w-10 sm:w-11 h-10 sm:h-11 rounded-md flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105 ${bgClass}`}>
         {Icon ? (
           <Icon size={18} className={`w-[16px] h-[16px] sm:w-[18px] sm:h-[18px] ${colorClass}`} fill="currentColor" />
         ) : (

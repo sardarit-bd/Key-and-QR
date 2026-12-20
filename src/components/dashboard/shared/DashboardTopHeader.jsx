@@ -268,7 +268,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
               type="button"
               onClick={onMenuClick}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-xl text-sidebar-foreground/80 hover:text-sidebar-primary hover:bg-sidebar-accent/60 transition-colors cursor-pointer shrink-0"
+              className="lg:hidden p-2 rounded-md text-sidebar-foreground/80 hover:text-sidebar-primary hover:bg-sidebar-accent/60 transition-colors cursor-pointer shrink-0"
             >
               <Menu size={20} />
             </button>
@@ -294,7 +294,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
             onClick={() => setMobileSearchOpen((prev) => !prev)}
             aria-label={mobileSearchOpen ? 'Close search' : 'Open search'}
             aria-expanded={mobileSearchOpen}
-            className="md:hidden p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
+            className="md:hidden p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
           >
             {mobileSearchOpen ? <X size={19} /> : <Search size={19} />}
           </button>
@@ -305,7 +305,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
             onClick={handleThemeToggle}
             aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
             title={`Switch to ${isDark ? 'Light' : 'Dark'} Mode`}
-            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
+            className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
           >
             {isMounted && isDark ? <Sun size={19} /> : <Moon size={19} />}
           </button>
@@ -319,7 +319,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
               href="/dashboard/admin/profile"
               aria-label="Admin account settings"
               title="Account Settings"
-              className="hidden sm:inline-flex p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
+              className="hidden sm:inline-flex p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
             >
               <Settings size={19} active={pathname === '/dashboard/admin/profile'} />
             </Link>
@@ -365,7 +365,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
                 <div className="py-1 space-y-0.5">
                   <Link
                     href={profileHref}
-                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-muted/70 transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm hover:bg-muted/70 transition-colors"
                   >
                     <UserCircle size={17} />
                     <span>Profile</span>
@@ -375,14 +375,14 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
                     <>
                       <Link
                         href="/dashboard/admin"
-                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-muted/70 transition-colors"
+                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm hover:bg-muted/70 transition-colors"
                       >
                         <LayoutDashboard size={17} />
                         <span>Overview</span>
                       </Link>
                       <Link
                         href="/dashboard/admin/orders"
-                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-muted/70 transition-colors"
+                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm hover:bg-muted/70 transition-colors"
                       >
                         <Package size={17} />
                         <span>Orders</span>
@@ -392,21 +392,21 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
                     <>
                       <Link
                         href="/dashboard/user/orders"
-                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-muted/70 transition-colors"
+                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm hover:bg-muted/70 transition-colors"
                       >
                         <Package size={17} />
                         <span>My Orders</span>
                       </Link>
                       <Link
                         href="/dashboard/user/premium"
-                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-muted/70 transition-colors"
+                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm hover:bg-muted/70 transition-colors"
                       >
                         <CreditCard size={17} />
                         <span>Subscription</span>
                       </Link>
                       <Link
                         href="/dashboard/user/profile/preferences"
-                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-muted/70 transition-colors"
+                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm hover:bg-muted/70 transition-colors"
                       >
                         <Settings size={17} />
                         <span>Preferences</span>
@@ -419,7 +419,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                   >
                     <LogOut size={17} />
                     <span>Logout</span>
@@ -447,7 +447,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
                   onFocus={() => setSearchFocused(true)}
                   placeholder="Search..."
                   aria-label="Quick search dashboard sections"
-                  className="h-9 w-40 lg:w-56 pl-9 pr-3 rounded-xl border border-border/70 bg-muted/40 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-background transition-all"
+                  className="h-9 w-40 lg:w-56 pl-9 pr-3 rounded-md border border-border/70 bg-muted/40 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-background transition-all"
                 />
               </div>
             </form>
@@ -461,7 +461,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
                       <Link
                         key={item.id}
                         href={item.href}
-                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-muted/70 transition-colors"
+                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm hover:bg-muted/70 transition-colors"
                       >
                         {ItemIcon && <ItemIcon size={16} className="text-muted-foreground" />}
                         <div className="min-w-0 flex-1">
@@ -498,7 +498,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search sections..."
                 aria-label="Search dashboard sections"
-                className="h-9 w-full pl-9 pr-3 rounded-xl border border-border/70 bg-muted/40 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-background"
+                className="h-9 w-full pl-9 pr-3 rounded-md border border-border/70 bg-muted/40 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-background"
               />
             </div>
           </form>
@@ -511,7 +511,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
                     <Link
                       key={item.id}
                       href={item.href}
-                      className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm hover:bg-muted/70 transition-colors"
+                      className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm hover:bg-muted/70 transition-colors"
                     >
                       {ItemIcon && <ItemIcon size={16} className="text-muted-foreground" />}
                       <span className="truncate font-medium text-foreground">{item.title}</span>

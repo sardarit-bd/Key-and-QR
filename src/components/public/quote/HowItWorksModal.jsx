@@ -71,7 +71,7 @@ export default function HowItWorksModal({ isOpen, onClose }) {
         <div className="space-y-3.5">
           {ITEMS.map(({ icon: Icon, title, body }) => (
             <div key={title} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/10 text-white">
                 <Icon size={14} />
               </span>
               <div>
@@ -85,7 +85,7 @@ export default function HowItWorksModal({ isOpen, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-5 w-full h-10 rounded-xl bg-white text-black text-xs font-semibold hover:bg-white/90 transition cursor-pointer"
+          className="mt-5 w-full h-10 rounded-md bg-white text-black text-xs font-semibold hover:bg-white/90 transition cursor-pointer"
         >
           Got it
         </button>

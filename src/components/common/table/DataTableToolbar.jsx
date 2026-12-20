@@ -41,8 +41,8 @@ export default function DataTableToolbar({
 
   // Surface classes based on variant
   const triggerBaseClass = isUser
-    ? 'h-10 sm:h-11 rounded-xl border border-white/6 bg-background-secondary/50 backdrop-blur-md text-xs sm:text-sm text-foreground-secondary hover:border-white/12 hover:bg-background-secondary/70 focus:border-accent/50 focus:ring-2 focus:ring-accent/20 light:border-[#E8DFCE]/80 light:bg-white/70 transition-all duration-200'
-    : 'h-10 rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/80 backdrop-blur-md text-xs sm:text-sm text-neutral-900 dark:text-neutral-200 hover:border-neutral-300 dark:hover:border-white/20 focus:border-amber-500/50 focus:ring-2 focus:ring-amber-500/20 shadow-sm transition-all duration-200';
+    ? 'h-10 sm:h-11 rounded-md border border-white/6 bg-background-secondary/50 backdrop-blur-md text-xs sm:text-sm text-foreground-secondary hover:border-white/12 hover:bg-background-secondary/70 focus:border-accent/50 focus:ring-2 focus:ring-accent/20 light:border-[#E8DFCE]/80 light:bg-white/70 transition-all duration-200'
+    : 'h-10 rounded-md border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/80 backdrop-blur-md text-xs sm:text-sm text-neutral-900 dark:text-neutral-200 hover:border-neutral-300 dark:hover:border-white/20 focus:border-amber-500/50 focus:ring-2 focus:ring-amber-500/20 shadow-sm transition-all duration-200';
 
   const triggerActiveClass = isUser
     ? 'border-accent/50 bg-accent/10 text-accent font-medium shadow-[0_0_15px_-3px_rgba(253,182,92,0.25)] dark:text-amber-200'
@@ -197,7 +197,7 @@ export default function DataTableToolbar({
               size="sm"
               onClick={onReset}
               className={cn(
-                'h-10 sm:h-11 cursor-pointer gap-1.5 rounded-xl px-3.5 text-xs sm:text-sm transition-all duration-200 border border-dashed',
+                'h-10 sm:h-11 cursor-pointer gap-1.5 rounded-md px-3.5 text-xs sm:text-sm transition-all duration-200 border border-dashed',
                 isUser
                   ? 'border-white/10 text-foreground-tertiary hover:bg-background-secondary/70 hover:text-foreground hover:border-white/20 light:border-[#E8DFCE]'
                   : 'border-neutral-300 dark:border-white/15 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-400 dark:hover:border-white/30'
@@ -249,7 +249,7 @@ export default function DataTableToolbar({
                   aria-label="Grid view"
                   aria-pressed={viewMode.current === 'grid'}
                   className={cn(
-                    'h-8 w-8 cursor-pointer rounded-lg flex items-center justify-center transition-all duration-200',
+                    'h-8 w-8 cursor-pointer rounded-md flex items-center justify-center transition-all duration-200',
                     viewMode.current === 'grid'
                       ? 'bg-amber-500/20 text-amber-400 shadow-[0_0_12px_-2px_rgba(245,158,11,0.3)] dark:text-amber-300'
                       : 'text-foreground-tertiary hover:text-foreground hover:bg-white/5'
@@ -263,7 +263,7 @@ export default function DataTableToolbar({
                   aria-label="List view"
                   aria-pressed={viewMode.current === 'list'}
                   className={cn(
-                    'h-8 w-8 cursor-pointer rounded-lg flex items-center justify-center transition-all duration-200',
+                    'h-8 w-8 cursor-pointer rounded-md flex items-center justify-center transition-all duration-200',
                     viewMode.current === 'list'
                       ? 'bg-amber-500/20 text-amber-400 shadow-[0_0_12px_-2px_rgba(245,158,11,0.3)] dark:text-amber-300'
                       : 'text-foreground-tertiary hover:text-foreground hover:bg-white/5'

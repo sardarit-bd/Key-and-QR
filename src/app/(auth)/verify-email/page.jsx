@@ -168,7 +168,7 @@ function VerifyEmailContent() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="w-full h-11 px-3.5 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:border-accent"
+                  className="w-full h-11 px-3.5 rounded-md border border-border bg-background text-foreground text-sm focus:outline-none focus:border-accent"
                 />
               </div>
             )}
@@ -185,14 +185,14 @@ function VerifyEmailContent() {
                 value={otp}
                 onChange={handleOtpChange}
                 placeholder="000000"
-                className="w-full h-14 text-center text-2xl font-mono font-bold tracking-[0.5em] rounded-xl border border-border bg-background text-foreground focus:outline-none focus:border-accent"
+                className="w-full h-14 text-center text-2xl font-mono font-bold tracking-[0.5em] rounded-md border border-border bg-background text-foreground focus:outline-none focus:border-accent"
               />
             </div>
 
             <button
               type="submit"
               disabled={isVerifying || otp.length !== 6}
-              className="w-full h-12 rounded-xl bg-accent text-accent-foreground font-semibold text-sm flex items-center justify-center gap-2 hover:bg-accent/90 transition disabled:opacity-50 cursor-pointer"
+              className="w-full h-12 rounded-md bg-accent text-accent-foreground font-semibold text-sm flex items-center justify-center gap-2 hover:bg-accent/90 transition disabled:opacity-50 cursor-pointer"
             >
               <ShieldCheck size={16} />
               {isVerifying ? "Verifying..." : "Verify Email"}

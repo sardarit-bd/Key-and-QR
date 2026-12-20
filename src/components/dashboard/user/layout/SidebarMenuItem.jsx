@@ -23,7 +23,7 @@ export default function SidebarMenuItem({
       onMouseEnter={() => prefetchAdminRouteData(queryClient, href)}
       onFocus={() => prefetchAdminRouteData(queryClient, href)}
       className={`
-        group relative flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[14px] font-medium
+        group relative flex items-center gap-3.5 px-4 py-2.5 rounded-md text-[14px] font-medium
         transition-all duration-200 cursor-pointer
         ${isActive
           ? 'bg-sidebar-accent text-sidebar-primary'

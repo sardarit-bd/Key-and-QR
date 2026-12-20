@@ -14,7 +14,7 @@ export default function WelcomeCard({ userName = 'there', onReceive, isReceiving
       className="relative w-full overflow-hidden rounded-2xl bg-white/75 dark:bg-neutral-900/70 backdrop-blur-md dark:backdrop-blur-xl border border-white/80 dark:border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.6),0_4px_20px_-4px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_32px_rgba(0,0,0,0.35)]"
     >
       <div className="flex flex-col items-start p-6 sm:p-8 md:p-10 lg:p-12">
-        <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-accent/10 mb-5">
+        <span className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent/10 mb-5">
           <Sparkles size={18} className="text-accent" />
         </span>
 

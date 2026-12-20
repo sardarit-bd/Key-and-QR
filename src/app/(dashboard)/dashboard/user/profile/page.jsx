@@ -527,7 +527,7 @@ export default function ProfilePage() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="relative overflow-hidden rounded-[24px] border border-white/6 bg-gradient-to-r from-card to-card/60 p-6 sm:p-8 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)] backdrop-blur-sm light:border-[#E8DFCE]/80 light:bg-gradient-to-r light:from-[#FBF7EF]/75 light:to-[#FBF7EF]/40 light:shadow-[0_20px_50px_-20px_rgba(100,72,24,0.28),0_10px_30px_-18px_rgba(100,72,24,0.16)]"
+          className="relative overflow-hidden rounded-xl border border-white/6 bg-gradient-to-r from-card to-card/60 p-6 sm:p-8 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)] backdrop-blur-sm light:border-[#E8DFCE]/80 light:bg-gradient-to-r light:from-[#FBF7EF]/75 light:to-[#FBF7EF]/40 light:shadow-[0_20px_50px_-20px_rgba(100,72,24,0.28),0_10px_30px_-18px_rgba(100,72,24,0.16)]"
         >
           {/* Ambient glows */}
           <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-accent/[0.07] blur-3xl" />
@@ -562,7 +562,7 @@ export default function ProfilePage() {
                     maxLength={50}
                     placeholder="Your name"
                     aria-label="Full name"
-                    className={`w-full rounded-xl border border-white/10 py-2.5 pl-9 pr-4 text-left text-lg font-semibold text-foreground placeholder:text-foreground-tertiary transition-all duration-300 focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/20 light:border-[#E8DFCE]/80 ${nameCooldownInfo.isLocked
+                    className={`w-full rounded-md border border-white/10 py-2.5 pl-9 pr-4 text-left text-lg font-semibold text-foreground placeholder:text-foreground-tertiary transition-all duration-300 focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/20 light:border-[#E8DFCE]/80 ${nameCooldownInfo.isLocked
                       ? 'bg-muted/40 cursor-not-allowed opacity-80 select-none'
                       : 'bg-background-secondary/50 light:bg-white/70'
                       }`}
@@ -632,7 +632,7 @@ export default function ProfilePage() {
                       disabled={nameCooldownInfo.isLocked}
                       maxLength={50}
                       aria-label="Full name"
-                      className={`w-full max-w-[220px] rounded-lg border border-white/10 px-3 py-1.5 text-right text-[13px] text-foreground focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/20 ${nameCooldownInfo.isLocked
+                      className={`w-full max-w-[220px] rounded-md border border-white/10 px-3 py-1.5 text-right text-[13px] text-foreground focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/20 ${nameCooldownInfo.isLocked
                         ? 'bg-muted/40 cursor-not-allowed opacity-80 select-none'
                         : 'bg-background-secondary/50'
                         }`}
@@ -864,9 +864,9 @@ export default function ProfilePage() {
               <Link
                 key={link.id}
                 href={link.href}
-                className="group flex items-center gap-3 rounded-[18px] border border-white/6 bg-card p-4 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-[0_16px_36px_-12px_rgb(0_0_0/0.5)] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55"
+                className="group flex items-center gap-3 rounded-xl border border-white/6 bg-card p-4 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-[0_16px_36px_-12px_rgb(0_0_0/0.5)] light:border-[#E8DFCE]/80 light:bg-[#FBF7EF]/55"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/8 bg-background-secondary/50 text-foreground-secondary transition-all duration-300 group-hover:border-accent/25 group-hover:bg-accent/10 group-hover:text-accent">
+                <span className="flex h-10 w-10 items-center justify-center rounded-md border border-white/8 bg-background-secondary/50 text-foreground-secondary transition-all duration-300 group-hover:border-accent/25 group-hover:bg-accent/10 group-hover:text-accent">
                   <Icon size={18} className="w-[18px] h-[18px]" />
                 </span>
                 <div className="flex-1 min-w-0">
@@ -896,7 +896,7 @@ export default function ProfilePage() {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 120, damping: 18 }}
-              className="relative w-full max-w-md overflow-hidden rounded-[24px] border border-accent/20 bg-card p-6 sm:p-8 shadow-2xl light:border-[#E8DFCE]/80"
+              className="relative w-full max-w-md overflow-hidden rounded-xl border border-accent/20 bg-card p-6 sm:p-8 shadow-2xl light:border-[#E8DFCE]/80"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Ambient glows */}
@@ -989,7 +989,7 @@ export default function ProfilePage() {
                         type="button"
                         onClick={handleChangePassword}
                         disabled={pwChanging}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition-all duration-300 hover:bg-accent/90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition-all duration-300 hover:bg-accent/90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                       >
                         {pwChanging ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -1002,7 +1002,7 @@ export default function ProfilePage() {
                         type="button"
                         onClick={() => setShowPasswordModal(false)}
                         disabled={pwChanging}
-                        className="flex-1 rounded-xl border border-white/10 bg-background-secondary/40 px-4 py-2.5 text-sm font-medium text-foreground-secondary transition-all duration-300 hover:border-white/20 hover:text-foreground disabled:opacity-50 cursor-pointer"
+                        className="flex-1 rounded-md border border-white/10 bg-background-secondary/40 px-4 py-2.5 text-sm font-medium text-foreground-secondary transition-all duration-300 hover:border-white/20 hover:text-foreground disabled:opacity-50 cursor-pointer"
                       >
                         Cancel
                       </button>

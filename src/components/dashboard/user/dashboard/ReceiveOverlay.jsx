@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Sparkles, X } from 'lucide-react';
 import VisualQuoteRenderer from '@/components/public/quote/VisualQuoteRenderer';
 import { stopAllAudio } from '@/lib/audioCoordinator';
+import { lockBodyScroll } from '@/lib/scrollLock';
 
 const LOADING_MESSAGES = [
   "Crafting today's personalized message...",
@@ -31,11 +32,11 @@ export default function ReceiveOverlay({ isOpen, quote, categoryName, onClose })
       return;
     }
 
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = lockBodyScroll();
 
     return () => {
       stopAllAudio();
-      document.body.style.overflow = 'unset';
+      releaseScrollLock();
       document.body.style.pointerEvents = 'auto';
     };
   }, [isOpen]);
@@ -83,7 +84,7 @@ export default function ReceiveOverlay({ isOpen, quote, categoryName, onClose })
             /* ---------- Reveal Modal Card ---------- */
             <motion.div
               key="reveal"
-              className="relative w-full max-w-md mx-auto h-[88dvh] max-h-[850px] flex flex-col rounded-3xl overflow-hidden bg-neutral-900/90 border border-white/10 shadow-2xl"
+              className="relative w-full max-w-md mx-auto h-[88dvh] max-h-[850px] flex flex-col rounded-xl overflow-hidden bg-neutral-900/90 border border-white/10 shadow-2xl"
               initial={{ scale: 0.94, opacity: 0, y: 14 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0, y: 10 }}
@@ -170,7 +171,7 @@ export default function ReceiveOverlay({ isOpen, quote, categoryName, onClose })
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -10 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-sm w-full mx-4 rounded-3xl bg-neutral-950/75 border border-white/10 backdrop-blur-2xl p-8 sm:p-10 shadow-2xl shadow-black/80 flex flex-col items-center text-center"
+              className="max-w-sm w-full mx-4 rounded-xl bg-neutral-950/75 border border-white/10 backdrop-blur-2xl p-8 sm:p-10 shadow-2xl shadow-black/80 flex flex-col items-center text-center"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Dual-Layer Luxury Pulsing Loader */}
@@ -185,7 +186,7 @@ export default function ReceiveOverlay({ isOpen, quote, categoryName, onClose })
                 <div className="absolute inset-2 rounded-full border border-dashed border-[#F3CA68]/20 animate-spin [animation-duration:8s] [animation-direction:reverse]" />
 
                 {/* Center glowing warm gold sparkle icon */}
-                <div className="relative z-10 flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-900/90 border border-[#F3CA68]/30 shadow-lg shadow-black/60">
+                <div className="relative z-10 flex h-11 w-11 items-center justify-center rounded-md bg-neutral-900/90 border border-[#F3CA68]/30 shadow-lg shadow-black/60">
                   <Sparkles className="h-5 w-5 text-[#F3CA68] animate-pulse" fill="currentColor" />
                 </div>
               </div>

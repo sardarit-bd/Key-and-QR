@@ -462,7 +462,7 @@ export default function CreateProductPage({ mode = 'create', productId = null })
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/admin/products"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-foreground-secondary hover:text-foreground hover:bg-muted/60 transition-colors"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-foreground-secondary hover:text-foreground hover:bg-muted/60 transition-colors"
             aria-label="Back to products"
           >
             <ArrowLeft size={16} />
@@ -497,7 +497,7 @@ export default function CreateProductPage({ mode = 'create', productId = null })
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center text-center p-6 text-foreground-tertiary">
-                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted/60 border border-border/60">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-md bg-muted/60 border border-border/60">
                     <ImageIcon size={22} className="opacity-60" />
                   </div>
                   <p className="text-xs font-medium text-foreground-secondary">
@@ -573,7 +573,7 @@ export default function CreateProductPage({ mode = 'create', productId = null })
           {/* Section 1: Add Product Photo */}
           <section className={`${PRODUCT_SECTION_CARD_CLASS} sm:p-6 space-y-5`}>
             <div className="flex items-center gap-2.5 border-b border-border/60 pb-3.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Upload size={16} />
               </div>
               <div>
@@ -678,7 +678,7 @@ export default function CreateProductPage({ mode = 'create', productId = null })
                 <button
                   type="button"
                   onClick={() => galleryInputRef.current?.click()}
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border/80 bg-muted/10 px-4 py-5 text-xs font-medium text-foreground-secondary transition-colors hover:border-primary/50 hover:text-foreground"
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-dashed border-border/80 bg-muted/10 px-4 py-5 text-xs font-medium text-foreground-secondary transition-colors hover:border-primary/50 hover:text-foreground"
                 >
                   <Upload size={15} className="text-foreground-tertiary" />
                   <span>Click to add up to 5 gallery images (PNG, JPG, WEBP up to 5MB each)</span>
@@ -731,7 +731,7 @@ export default function CreateProductPage({ mode = 'create', productId = null })
                     <button
                       type="button"
                       onClick={() => galleryInputRef.current?.click()}
-                      className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border/80 bg-muted/10 text-xs font-medium text-foreground-tertiary transition-colors hover:border-primary/50 hover:text-foreground"
+                      className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-border/80 bg-muted/10 text-xs font-medium text-foreground-tertiary transition-colors hover:border-primary/50 hover:text-foreground"
                     >
                       <Plus size={16} />
                       <span>Add</span>
@@ -748,7 +748,7 @@ export default function CreateProductPage({ mode = 'create', productId = null })
           {/* Section 2: Product Information */}
           <section className={`${PRODUCT_SECTION_CARD_CLASS} sm:p-6 space-y-5`}>
             <div className="flex items-center gap-2.5 border-b border-border/60 pb-3.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <Package size={16} />
               </div>
               <div>
@@ -912,7 +912,7 @@ export default function CreateProductPage({ mode = 'create', productId = null })
             {isEdit ? (
               <Link
                 href="/dashboard/admin/products"
-                className="inline-flex h-9 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border bg-transparent px-4 text-sm font-medium text-foreground-secondary hover:bg-muted/60 hover:text-foreground transition-colors"
+                className="inline-flex h-9 w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-border bg-transparent px-4 text-sm font-medium text-foreground-secondary hover:bg-muted/60 hover:text-foreground transition-colors"
               >
                 Cancel
               </Link>

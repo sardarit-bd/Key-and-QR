@@ -208,7 +208,7 @@ export default function AdminAssignmentPage() {
               type="button"
               onClick={handleAssignClick}
               disabled={!canAssign || assignLoading}
-              className={`px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 select-none flex-shrink-0 ${
+              className={`px-5 py-2.5 rounded-md font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 select-none flex-shrink-0 ${
                 canAssign && !assignLoading
                   ? 'bg-gradient-to-r from-[#E5C378] to-[#d8b564] hover:from-[#ebd292] hover:to-[#dfbe6e] text-neutral-950 font-semibold shadow-md shadow-[#E5C378]/20 border border-[#E5C378]/50 active:scale-[0.99] cursor-pointer'
                   : 'bg-neutral-100 dark:bg-neutral-800/50 text-neutral-400 dark:text-neutral-500 border border-neutral-200 dark:border-neutral-800 cursor-not-allowed opacity-60'

@@ -98,7 +98,7 @@ export default function SubmissionHistoryPage() {
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-6 h-10 cursor-pointer rounded-xl border border-white/6 bg-muted px-5 text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:bg-muted hover:shadow-md light:border-[#E8DFCE]/80"
+              className="mt-6 h-10 cursor-pointer rounded-md border border-white/6 bg-muted px-5 text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:bg-muted hover:shadow-md light:border-[#E8DFCE]/80"
             >
               Try Again
             </button>

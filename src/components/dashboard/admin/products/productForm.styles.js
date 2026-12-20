@@ -4,12 +4,12 @@
  */
 
 export const PRODUCT_CONTROL_CLASS =
-  'h-9 rounded-lg border border-border/70 bg-background/60 text-sm transition-colors ' +
+  'h-9 rounded-md border border-border/70 bg-background/60 text-sm transition-colors ' +
   'focus-visible:border-ring/80 focus-visible:ring-2 focus-visible:ring-ring/20 ' +
   'dark:bg-input/25 dark:hover:bg-input/35';
 
 export const PRODUCT_TEXTAREA_CLASS =
-  'rounded-lg border border-border/70 bg-background/60 text-sm transition-colors ' +
+  'rounded-md border border-border/70 bg-background/60 text-sm transition-colors ' +
   'focus-visible:border-ring/80 focus-visible:ring-2 focus-visible:ring-ring/20 ' +
   'dark:bg-input/25';
 

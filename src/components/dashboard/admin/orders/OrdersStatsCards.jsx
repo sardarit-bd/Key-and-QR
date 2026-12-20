@@ -51,7 +51,7 @@ export default function OrdersStatsCards({ stats = {} }) {
           >
             <Card className="p-3">
               <div className="flex items-center justify-between gap-2">
-                <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-2xl flex items-center justify-center flex-shrink-0 ${color.bg} ${color.border} ${color.glow}`}>
+                <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-md flex items-center justify-center flex-shrink-0 ${color.bg} ${color.border} ${color.glow}`}>
                   <Icon size={16} className={color.icon} />
                 </div>
                 <div className="text-right min-w-0">

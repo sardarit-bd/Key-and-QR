@@ -44,7 +44,7 @@ export default function InspirationQuoteGrid({
             value={search}
             onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
             placeholder="Search quotes, authors, keywords..."
-            className="w-full h-10 pl-10 pr-4 rounded-xl border border-border bg-background/80 text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all shadow-sm"
+            className="w-full h-10 pl-10 pr-4 rounded-md border border-border bg-background/80 text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all shadow-sm"
           />
         </div>
 
@@ -52,10 +52,10 @@ export default function InspirationQuoteGrid({
         <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
           {/* Custom Select Sort Dropdown */}
           <Select value={sort} onValueChange={(val) => onSortChange && onSortChange(val)}>
-            <SelectTrigger className="w-[145px] sm:w-[165px] h-10 rounded-xl bg-background/80 border-border text-xs sm:text-sm font-medium text-foreground cursor-pointer shadow-sm">
+            <SelectTrigger className="w-[145px] sm:w-[165px] h-10 rounded-md bg-background/80 border-border text-xs sm:text-sm font-medium text-foreground cursor-pointer shadow-sm">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl border border-border bg-popover text-foreground shadow-xl">
+            <SelectContent className="rounded-md border border-border bg-popover text-foreground shadow-xl">
               <SelectItem value="newest">Newest First</SelectItem>
               <SelectItem value="oldest">Oldest First</SelectItem>
               <SelectItem value="alphabetical">Alphabetical (A-Z)</SelectItem>
@@ -69,7 +69,7 @@ export default function InspirationQuoteGrid({
               size="icon"
               onClick={() => setView('grid')}
               aria-label="Grid View"
-              className={`h-9 w-9 rounded-lg cursor-pointer ${view === 'grid' ? 'bg-muted text-foreground' : 'text-foreground-tertiary hover:text-foreground'}`}
+              className={`h-9 w-9 rounded-md cursor-pointer ${view === 'grid' ? 'bg-muted text-foreground' : 'text-foreground-tertiary hover:text-foreground'}`}
             >
               <LayoutGrid size={16} />
             </Button>
@@ -78,7 +78,7 @@ export default function InspirationQuoteGrid({
               size="icon"
               onClick={() => setView('list')}
               aria-label="List View"
-              className={`h-9 w-9 rounded-lg cursor-pointer ${view === 'list' ? 'bg-muted text-foreground' : 'text-foreground-tertiary hover:text-foreground'}`}
+              className={`h-9 w-9 rounded-md cursor-pointer ${view === 'list' ? 'bg-muted text-foreground' : 'text-foreground-tertiary hover:text-foreground'}`}
             >
               <List size={16} />
             </Button>
@@ -123,7 +123,7 @@ export default function InspirationQuoteGrid({
               variant="outline"
               size="sm"
               onClick={() => onSearchChange('')}
-              className="mt-4 rounded-xl cursor-pointer"
+              className="mt-4 rounded-md cursor-pointer"
             >
               Clear Search
             </Button>

@@ -169,7 +169,7 @@ export default function AdminUsersPage({
           </p>
           <button
             onClick={() => refetch()}
-            className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors cursor-pointer"
+            className="px-6 py-3 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors cursor-pointer"
           >
             Try Again
           </button>

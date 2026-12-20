@@ -191,7 +191,7 @@ export default function HowItWorksPage() {
  <div className="mt-12 flex justify-center w-full px-2 sm:px-0">
  <Link
  href="/shop"
- className="group flex items-center justify-center gap-4 rounded-2xl bg-[#0D1B33] text-white font-medium transition hover:bg-[#13264A]
+ className="group flex items-center justify-center gap-4 rounded-md bg-[#0D1B33] text-white font-medium transition hover:bg-[#13264A]
  w-full sm:w-auto
  h-[58px] sm:h-[64px] lg:h-[68px]
  min-w-0 sm:min-w-[340px] lg:min-w-[380px]

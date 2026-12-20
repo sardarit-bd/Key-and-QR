@@ -479,7 +479,7 @@ export default function AdminMusicLibraryPage() {
           variant="outline"
           size="sm"
           onClick={() => refetch()}
-          className="rounded-xl border-border bg-card text-xs font-medium cursor-pointer"
+          className="rounded-md border-border bg-card text-xs font-medium cursor-pointer"
         >
           <RefreshCw size={13} className="mr-1.5" />
           Refresh
@@ -544,7 +544,7 @@ export default function AdminMusicLibraryPage() {
             size="sm"
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
-            className="rounded-xl cursor-pointer self-start sm:self-auto"
+            className="rounded-md cursor-pointer self-start sm:self-auto"
           >
             <Upload size={14} className="mr-1.5" />
             {uploadQueue.length > 0 ? 'Add More Audio Files' : 'Select Audio Files'}
@@ -565,7 +565,7 @@ export default function AdminMusicLibraryPage() {
                   onChange={(e) => setBatchCategory(e.target.value)}
                   placeholder="e.g. ambient, piano, faith"
                   disabled={isUploading}
-                  className="w-full h-9 px-3 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:border-primary"
+                  className="w-full h-9 px-3 rounded-md border border-border bg-background text-xs text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -574,7 +574,7 @@ export default function AdminMusicLibraryPage() {
                   <Button
                     type="submit"
                     disabled={isUploading}
-                    className="h-9 px-4 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold cursor-pointer"
+                    className="h-9 px-4 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold cursor-pointer"
                   >
                     {isUploading ? (
                       <>
@@ -592,7 +592,7 @@ export default function AdminMusicLibraryPage() {
                     type="button"
                     variant="outline"
                     onClick={handleRetryFailed}
-                    className="h-9 px-3 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 text-xs font-semibold cursor-pointer"
+                    className="h-9 px-3 rounded-md border-destructive/40 text-destructive hover:bg-destructive/10 text-xs font-semibold cursor-pointer"
                   >
                     <RefreshCw size={13} className="mr-1.5" />
                     Retry Failed ({retryableFailedCount})
@@ -607,7 +607,7 @@ export default function AdminMusicLibraryPage() {
                       setUploadQueue([]);
                       setUploadSummary(null);
                     }}
-                    className="h-9 px-3 rounded-xl text-xs cursor-pointer"
+                    className="h-9 px-3 rounded-md text-xs cursor-pointer"
                   >
                     Clear Queue
                   </Button>
@@ -631,7 +631,7 @@ export default function AdminMusicLibraryPage() {
                           onChange={(e) => updateQueueItemTitle(item.queueId, e.target.value)}
                           disabled={isUploading}
                           aria-label="Track title"
-                          className="h-7 px-2 rounded-lg border border-border bg-card text-xs font-medium text-foreground w-full max-w-[260px]"
+                          className="h-7 px-2 rounded-md border border-border bg-card text-xs font-medium text-foreground w-full max-w-[260px]"
                         />
                       ) : (
                         <span className="font-semibold text-foreground truncate">{item.title}</span>
@@ -685,7 +685,7 @@ export default function AdminMusicLibraryPage() {
                       type="button"
                       onClick={() => removeQueueItem(item.queueId)}
                       aria-label={`Remove ${item.title} from queue`}
-                      className="self-end sm:self-center p-1.5 rounded-lg text-foreground-tertiary hover:text-foreground hover:bg-muted cursor-pointer"
+                      className="self-end sm:self-center p-1.5 rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted cursor-pointer"
                     >
                       <X size={14} />
                     </button>
@@ -722,7 +722,7 @@ export default function AdminMusicLibraryPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search music by title or category..."
-            className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-primary"
+            className="w-full h-10 pl-9 pr-3.5 rounded-md border border-border bg-card text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:border-primary"
           />
         </div>
 
@@ -734,7 +734,7 @@ export default function AdminMusicLibraryPage() {
               setPage(1);
             }}
             aria-label="Filter by category"
-            className="h-10 px-3 rounded-xl border border-border bg-card text-xs font-medium text-foreground focus:outline-none focus:border-primary"
+            className="h-10 px-3 rounded-md border border-border bg-card text-xs font-medium text-foreground focus:outline-none focus:border-primary"
           >
             <option value="all">All Categories</option>
             {availableCategories.map((cat) => (
@@ -757,7 +757,7 @@ export default function AdminMusicLibraryPage() {
                   setStatusFilter(tab.id);
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   statusFilter === tab.id
                     ? 'bg-primary text-primary-foreground'
                     : 'text-foreground-secondary hover:text-foreground'
@@ -792,7 +792,7 @@ export default function AdminMusicLibraryPage() {
               variant="outline"
               size="sm"
               onClick={() => setUsageAssetId(null)}
-              className="self-start sm:self-auto rounded-xl text-xs cursor-pointer"
+              className="self-start sm:self-auto rounded-md text-xs cursor-pointer"
             >
               Close
             </Button>
@@ -825,7 +825,7 @@ export default function AdminMusicLibraryPage() {
                     </div>
                     <Link
                       href={`/dashboard/admin/quotes/${q._id}/edit-visual`}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border bg-card hover:bg-muted text-foreground font-medium text-[11px] shrink-0 self-start sm:self-center"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-card hover:bg-muted text-foreground font-medium text-[11px] shrink-0 self-start sm:self-center"
                     >
                       <span>Edit Quote</span>
                       <ExternalLink size={11} />
@@ -846,7 +846,7 @@ export default function AdminMusicLibraryPage() {
                       size="sm"
                       disabled={usageMeta.page <= 1}
                       onClick={() => setUsagePage((p) => Math.max(1, p - 1))}
-                      className="h-7 px-2 rounded-lg text-[11px] cursor-pointer"
+                      className="h-7 px-2 rounded-md text-[11px] cursor-pointer"
                     >
                       Prev
                     </Button>
@@ -856,7 +856,7 @@ export default function AdminMusicLibraryPage() {
                       size="sm"
                       disabled={usageMeta.page >= usageMeta.totalPages}
                       onClick={() => setUsagePage((p) => Math.min(usageMeta.totalPages, p + 1))}
-                      className="h-7 px-2 rounded-lg text-[11px] cursor-pointer"
+                      className="h-7 px-2 rounded-md text-[11px] cursor-pointer"
                     >
                       Next
                     </Button>
@@ -889,7 +889,7 @@ export default function AdminMusicLibraryPage() {
           <p className="text-xs text-foreground-secondary">
             {error?.response?.data?.message || error?.message || 'Unable to fetch music assets.'}
           </p>
-          <Button variant="outline" size="sm" onClick={() => refetch()} className="rounded-xl cursor-pointer">
+          <Button variant="outline" size="sm" onClick={() => refetch()} className="rounded-md cursor-pointer">
             Try Again
           </Button>
         </div>
@@ -926,7 +926,7 @@ export default function AdminMusicLibraryPage() {
                 >
                   {/* Left: Track Icon + Title + Metadata */}
                   <div className="flex items-center gap-3.5 min-w-0 lg:w-[34%] shrink-0">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/15 text-primary flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/15 text-primary flex items-center justify-center shrink-0">
                       <Music size={18} />
                     </div>
 
@@ -1100,7 +1100,7 @@ export default function AdminMusicLibraryPage() {
                   size="sm"
                   disabled={meta.page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-xl text-xs cursor-pointer"
+                  className="rounded-md text-xs cursor-pointer"
                 >
                   <ChevronLeft size={14} className="mr-1" />
                   Previous
@@ -1110,7 +1110,7 @@ export default function AdminMusicLibraryPage() {
                   size="sm"
                   disabled={meta.page >= meta.totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="rounded-xl text-xs cursor-pointer"
+                  className="rounded-md text-xs cursor-pointer"
                 >
                   Next
                   <ChevronRight size={14} className="ml-1" />

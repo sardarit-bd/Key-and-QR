@@ -288,7 +288,7 @@ export default function HowItWorksSection() {
  variants={iconVariants}
  whileHover="hover"
  whileTap={{ scale: 0.98 }}
- className="rounded-xl bg-black px-10 py-4 text-white shadow-lg"
+ className="rounded-md bg-black px-10 py-4 text-white shadow-lg"
  >
  Shop Collection
  </motion.button>

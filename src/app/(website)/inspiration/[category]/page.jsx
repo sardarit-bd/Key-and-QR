@@ -214,7 +214,7 @@ export default function CategoryInspirationPage({ params }) {
         </div>
 
         {/* Category Hero Banner */}
-        <section className={`relative overflow-hidden rounded-3xl border border-border/80 ${theme.bgTint} backdrop-blur-xl p-6 sm:p-8 shadow-sm`}>
+        <section className={`relative overflow-hidden rounded-xl border border-border/80 ${theme.bgTint} backdrop-blur-xl p-6 sm:p-8 shadow-sm`}>
           {/* Ambient Glow */}
           <div
             className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full blur-3xl opacity-20"
@@ -335,8 +335,8 @@ export default function CategoryInspirationPage({ params }) {
           /* NON-SUBSCRIBER VIEW: Locked Teaser State with Enforced Single Daily Reveal UX */
           <section className="space-y-6 sm:space-y-8">
             {/* Paywall & Daily Reveal Callout Box */}
-            <div className="rounded-3xl border border-border/70 bg-gradient-to-br from-card/90 via-card/60 to-background/80 p-6 sm:p-8 backdrop-blur-xl shadow-sm text-center max-w-3xl mx-auto space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center mx-auto shadow-xs">
+            <div className="rounded-xl border border-border/70 bg-gradient-to-br from-card/90 via-card/60 to-background/80 p-6 sm:p-8 backdrop-blur-xl shadow-sm text-center max-w-3xl mx-auto space-y-4">
+              <div className="w-12 h-12 rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center mx-auto shadow-xs">
                 <Lock size={22} />
               </div>
 

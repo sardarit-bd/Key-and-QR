@@ -29,6 +29,7 @@ import {
   getPaymentStatusStyle,
 } from '@/utils/statusFormatter';
 import { adminOrdersService } from '@/services/dashboard-service/admin-orders.service';
+import { isHistoricalOrderTagAssignment } from './orderTagOwnership.utils';
 import toast from 'react-hot-toast';
 
 const TAG_STATUS_STYLES = {
@@ -172,9 +173,17 @@ export default function OrderViewDialog({ open, onOpenChange, order, isLoading =
                     {assignedTagsList.map((item, idx) => {
                       const tagObj = item.tag?._id ? item.tag : item.tag;
                       const tagCode = tagObj?.tagCode || (typeof tagObj === 'string' ? tagObj : currentOrder?.assignedTag?.tagCode || 'Tag');
+                      const isHistorical = isHistoricalOrderTagAssignment(tagObj, currentOrder?._id);
                       return (
                         <div key={idx} className="bg-muted/30 rounded-lg p-2.5">
-                          <p className="text-sm font-medium text-foreground">{tagCode}</p>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-medium text-foreground">{tagCode}</p>
+                            {isHistorical && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full border bg-amber-500/10 text-amber-400 border-amber-500/20 font-medium whitespace-nowrap">
+                                Reset / Reassigned
+                              </span>
+                            )}
+                          </div>
                           {item.assignedBy && <p className="text-[10px] text-foreground-tertiary">Assigned by: {item.assignedBy}</p>}
                           {item.assignedAt && <p className="text-[10px] text-foreground-tertiary">{formatDate(item.assignedAt)}</p>}
                         </div>
@@ -240,7 +249,7 @@ export default function OrderViewDialog({ open, onOpenChange, order, isLoading =
                         type="button"
                         onClick={handleApproveMessage}
                         disabled={moderating}
-                        className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+                        className="flex-1 flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
                       >
                         {moderating ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
                         Approve Message
@@ -249,7 +258,7 @@ export default function OrderViewDialog({ open, onOpenChange, order, isLoading =
                         type="button"
                         onClick={handleRejectMessage}
                         disabled={moderating}
-                        className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white py-2 px-3 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+                        className="flex-1 flex items-center justify-center gap-1.5 rounded-md bg-red-600 hover:bg-red-700 text-white py-2 px-3 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
                       >
                         {moderating ? <Loader2 size={13} className="animate-spin" /> : <X size={13} />}
                         Reject Message

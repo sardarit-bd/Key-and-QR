@@ -29,9 +29,9 @@ import CategoryIconPicker from '@/components/dashboard/admin/categories/Category
 import { getCategoryIcon } from '@/components/public/quote/category';
 
 const INPUT_CLASS =
-  'w-full h-10 px-3.5 rounded-xl border border-border/80 bg-background/90 text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all';
+  'w-full h-10 px-3.5 rounded-md border border-border/80 bg-background/90 text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all';
 const TEXTAREA_CLASS =
-  'w-full px-3.5 py-2.5 rounded-xl border border-border/80 bg-background/90 text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all min-h-[90px]';
+  'w-full px-3.5 py-2.5 rounded-md border border-border/80 bg-background/90 text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all min-h-[90px]';
 const LABEL_CLASS =
   'block text-xs font-semibold uppercase tracking-wider text-foreground-secondary mb-1.5';
 const SECTION_TITLE_CLASS =
@@ -54,7 +54,7 @@ function FeatureItem({ feature, index, total, onChange, onRemove }) {
     <div className="rounded-2xl border border-border/70 bg-card/60 p-4 sm:p-5 space-y-4 transition-all hover:border-border">
       <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-xs font-bold text-primary">
             #{index + 1}
           </span>
           <span className="text-sm font-semibold text-foreground">
@@ -79,7 +79,7 @@ function FeatureItem({ feature, index, total, onChange, onRemove }) {
               type="button"
               onClick={() => onRemove(index)}
               title="Delete feature"
-              className="p-1.5 rounded-lg text-foreground-tertiary hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md text-foreground-tertiary hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
             >
               <Trash2 size={15} />
             </button>
@@ -320,7 +320,7 @@ export default function AdminHeroPage() {
           <button
             type="button"
             onClick={() => refetch()}
-            className="px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors text-sm cursor-pointer"
+            className="px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors text-sm cursor-pointer"
           >
             Retry Loading
           </button>
@@ -346,7 +346,7 @@ export default function AdminHeroPage() {
             type="button"
             onClick={handleSave}
             disabled={isSaving || updateHero.isPending}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isSaving || updateHero.isPending ? (
               <>
@@ -507,7 +507,7 @@ export default function AdminHeroPage() {
               <button
                 type="button"
                 onClick={addFeature}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Plus size={14} /> Add Feature
               </button>
@@ -590,7 +590,7 @@ export default function AdminHeroPage() {
                     <button
                       type="button"
                       onClick={handleResetToDefaultImage}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border text-foreground-secondary font-medium text-xs hover:bg-muted transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-border text-foreground-secondary font-medium text-xs hover:bg-muted transition-colors cursor-pointer"
                     >
                       <RotateCcw size={13} /> Reset Default
                     </button>
@@ -693,7 +693,7 @@ export default function AdminHeroPage() {
           type="button"
           onClick={handleSave}
           disabled={isSaving || updateHero.isPending}
-          className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-md cursor-pointer disabled:opacity-60"
+          className="px-5 py-2 rounded-md bg-primary text-primary-foreground text-xs font-semibold shadow-md cursor-pointer disabled:opacity-60"
         >
           {isSaving || updateHero.isPending ? 'Saving...' : 'Save Changes'}
         </button>

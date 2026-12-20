@@ -333,7 +333,7 @@ export default function AdminQuotesPage() {
       <div className="flex items-center justify-end">
         <Link
           href="/dashboard/admin/quotes/create-visual"
-          className="inline-flex items-center justify-center gap-2 px-4.5 py-2.5 rounded-lg bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium text-sm shadow-sm transition-all duration-200 active:scale-95 shrink-0 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
+          className="inline-flex items-center justify-center gap-2 px-4.5 py-2.5 rounded-md bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] font-medium text-sm shadow-sm transition-all duration-200 active:scale-95 shrink-0 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
         >
           <Plus size={16} />
           <span>Create Quote</span>
@@ -357,10 +357,10 @@ export default function AdminQuotesPage() {
           {/* Category Filter */}
           <div className="lg:col-span-2">
             <Select value={category} onValueChange={handleCategoryChange}>
-              <SelectTrigger className="w-full h-9.5 text-xs sm:text-sm rounded-xl border-border bg-background">
+              <SelectTrigger className="w-full h-9.5 text-xs sm:text-sm rounded-md border-border bg-background">
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl max-h-64">
+              <SelectContent className="rounded-md max-h-64">
                 {categoryOptions.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value} className="text-xs sm:text-sm">
                     {opt.label}
@@ -373,10 +373,10 @@ export default function AdminQuotesPage() {
           {/* Status Filter */}
           <div className="lg:col-span-2">
             <Select value={isActive} onValueChange={handleActiveChange}>
-              <SelectTrigger className="w-full h-9.5 text-xs sm:text-sm rounded-xl border-border bg-background">
+              <SelectTrigger className="w-full h-9.5 text-xs sm:text-sm rounded-md border-border bg-background">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl">
+              <SelectContent className="rounded-md">
                 {ACTIVE_FILTERS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value} className="text-xs sm:text-sm">
                     {opt.label}
@@ -389,10 +389,10 @@ export default function AdminQuotesPage() {
           {/* Assignment Filter */}
           <div className="lg:col-span-2">
             <Select value={assignmentFilter} onValueChange={handleAssignmentFilterChange}>
-              <SelectTrigger className="w-full h-9.5 text-xs sm:text-sm rounded-xl border-border bg-background">
+              <SelectTrigger className="w-full h-9.5 text-xs sm:text-sm rounded-md border-border bg-background">
                 <SelectValue placeholder="Assignment" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl">
+              <SelectContent className="rounded-md">
                 {ASSIGNMENT_FILTERS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value} className="text-xs sm:text-sm">
                     {opt.label}
@@ -433,7 +433,7 @@ export default function AdminQuotesPage() {
             <button
               type="button"
               onClick={() => refetch()}
-              className="mt-4 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-white hover:bg-primary/90 shadow-xs"
+              className="mt-4 px-4 py-2 text-xs font-semibold rounded-md bg-primary text-white hover:bg-primary/90 shadow-xs"
             >
               Retry
             </button>
@@ -455,7 +455,7 @@ export default function AdminQuotesPage() {
                   setAssignmentFilter('all');
                   setPage(1);
                 }}
-                className="mt-4 px-4 py-2 text-xs font-semibold rounded-xl border border-border bg-background hover:bg-muted text-foreground"
+                className="mt-4 px-4 py-2 text-xs font-semibold rounded-md border border-border bg-background hover:bg-muted text-foreground"
               >
                 Clear all filters
               </button>
@@ -595,7 +595,7 @@ export default function AdminQuotesPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedQuoteForAssign(quote)}
-                        className="flex-1 px-3 py-2 rounded-xl bg-primary text-white hover:bg-primary/90 font-semibold text-xs sm:text-sm shadow-2xs transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="flex-1 px-3 py-2 rounded-md bg-primary text-white hover:bg-primary/90 font-semibold text-xs sm:text-sm shadow-2xs transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Link2 className="w-3.5 h-3.5" />
                         <span>Assign</span>
@@ -603,7 +603,7 @@ export default function AdminQuotesPage() {
 
                       <Link
                         href={`/dashboard/admin/quotes/${quote._id}/edit-visual`}
-                        className="px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-medium text-xs sm:text-sm transition-colors text-center cursor-pointer"
+                        className="px-3 py-2 rounded-md border border-border bg-card hover:bg-muted text-foreground font-medium text-xs sm:text-sm transition-colors text-center cursor-pointer"
                       >
                         Edit
                       </Link>
@@ -611,7 +611,7 @@ export default function AdminQuotesPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedQuoteForView(quote)}
-                        className="px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-medium text-xs sm:text-sm transition-colors text-center cursor-pointer"
+                        className="px-3 py-2 rounded-md border border-border bg-card hover:bg-muted text-foreground font-medium text-xs sm:text-sm transition-colors text-center cursor-pointer"
                       >
                         View
                       </button>
@@ -621,12 +621,12 @@ export default function AdminQuotesPage() {
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground-secondary hover:text-foreground transition-colors cursor-pointer"
+                            className="p-2 rounded-md border border-border bg-card hover:bg-muted text-foreground-secondary hover:text-foreground transition-colors cursor-pointer"
                           >
                             <MoreVertical className="w-4 h-4" />
                           </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48 rounded-xl p-1.5 shadow-lg">
+                        <DropdownMenuContent align="end" className="w-48 rounded-md p-1.5 shadow-lg">
                           {/* <DropdownMenuItem
                             onClick={() => setSelectedQuoteForView(quote)}
                             className="text-xs sm:text-sm cursor-pointer rounded-lg flex items-center gap-2"
