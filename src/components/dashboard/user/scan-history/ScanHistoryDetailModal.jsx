@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Calendar, Share2, Copy, Quote as QuoteIcon } from 'lucide-react';
+import { X, Calendar, Share2, Copy, Quote as QuoteIcon, Monitor, Smartphone } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { toast } from 'react-hot-toast';
 import FavoriteButton from '@/components/ui/FavoriteButton';
@@ -53,7 +53,8 @@ const PANEL_VARIANTS = {
  * Optimized: cheap tween animations, lighter backdrop, memoized content.
  * Functionality preserved (Escape, focus trap, scroll lock, portal, actions).
  */
-function ScanHistoryDetailModal({ isOpen, onClose, data }) {
+function ScanHistoryDetailModal({ isOpen, onClose, data, variant = 'user' }) {
+  const isAdmin = variant === 'admin';
   const modalRef = useRef(null);
   const { isShareOpen, shareData, closeShare, shareQuote } = useShareQuote();
   const [mounted, setMounted] = useState(false);
@@ -105,22 +106,43 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
   const quoteText = quote?.text || (data?.category === 'personal' ? 'Personal Message' : 'Inspiration Quote');
   const displayAuthor = resolveQuoteDisplayAuthor(quote, categoryLabel);
   const {
+    mobileArtwork,
+    desktopArtwork,
     mobileSrc,
     desktopSrc,
     hasRenderedArtwork,
     knownOrientation,
   } = resolveQuoteArtwork(quote);
   const backgroundImage = desktopSrc || resolveBackgroundImage(category);
+  const hasBothVersions = Boolean(desktopArtwork && mobileArtwork);
 
   const [detectedOrientation, setDetectedOrientation] = useState(null);
   const [isCopying, setIsCopying] = useState(false);
+  const [adminViewMode, setAdminViewMode] = useState(desktopArtwork ? 'desktop' : 'mobile');
 
   useEffect(() => {
     setDetectedOrientation(null);
-  }, [desktopSrc, mobileSrc]);
+    setAdminViewMode(desktopArtwork ? 'desktop' : 'mobile');
+  }, [desktopSrc, mobileSrc, desktopArtwork, mobileArtwork]);
+
+  const effectiveAdminMode =
+    adminViewMode === 'mobile' && mobileArtwork
+      ? 'mobile'
+      : desktopArtwork
+      ? 'desktop'
+      : 'mobile';
+
+  const activeAdminSrc =
+    effectiveAdminMode === 'mobile'
+      ? mobileArtwork || desktopArtwork || mobileSrc
+      : desktopArtwork || mobileArtwork || desktopSrc;
 
   const isPortraitArtwork =
-    hasRenderedArtwork && (knownOrientation || detectedOrientation) === 'portrait';
+    hasRenderedArtwork &&
+    (isAdmin
+      ? effectiveAdminMode === 'mobile' ||
+        (effectiveAdminMode === 'desktop' && detectedOrientation === 'portrait')
+      : (knownOrientation || detectedOrientation) === 'portrait');
 
   const handleImageLoad = (e) => {
     const img = e.currentTarget;
@@ -237,15 +259,24 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
           {/* Immersive Centerstage Artwork (or legacy background + quote text) */}
           {hasRenderedArtwork ? (
             <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-              <picture className="block w-full">
-                {mobileSrc && <source media="(max-width: 639px)" srcSet={mobileSrc} />}
+              {isAdmin ? (
                 <img
-                  src={desktopSrc || mobileSrc}
+                  src={activeAdminSrc}
                   alt={quoteText}
                   onLoad={handleImageLoad}
                   className="block w-full h-auto sm:max-h-[82vh] object-contain select-none transition-transform duration-300"
                 />
-              </picture>
+              ) : (
+                <picture className="block w-full">
+                  {mobileSrc && <source media="(max-width: 639px)" srcSet={mobileSrc} />}
+                  <img
+                    src={desktopSrc || mobileSrc}
+                    alt={quoteText}
+                    onLoad={handleImageLoad}
+                    className="block w-full h-auto sm:max-h-[82vh] object-contain select-none transition-transform duration-300"
+                  />
+                </picture>
+              )}
             </div>
           ) : (
             <div
@@ -273,51 +304,90 @@ function ScanHistoryDetailModal({ isOpen, onClose, data }) {
             </div>
           )}
 
-          {/* Bottom Overlay: Glass Floating Actions — matches Collection modal */}
-          <div className="absolute bottom-0 inset-x-0 z-30 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 pointer-events-none bg-gradient-to-t from-black/90 via-black/50 to-transparent">
-            {/* Revealed Date Left */}
-            {formattedDate ? (
-              <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-xs text-white/80 backdrop-blur-md shadow-md">
-                <Calendar size={13} className="opacity-75" />
-                <span>Revealed {formattedDate}</span>
-              </div>
-            ) : (
-              <div />
-            )}
+          {/* Bottom Overlay: Glass Floating Actions — User Dashboard only */}
+          {!isAdmin && (
+            <div className="absolute bottom-0 inset-x-0 z-30 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 pointer-events-none bg-gradient-to-t from-black/90 via-black/50 to-transparent">
+              {/* Revealed Date Left */}
+              {formattedDate ? (
+                <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-xs text-white/80 backdrop-blur-md shadow-md">
+                  <Calendar size={13} className="opacity-75" />
+                  <span>Revealed {formattedDate}</span>
+                </div>
+              ) : (
+                <div />
+              )}
 
-            {/* Floating Glass Action Buttons Right */}
-            <div className="pointer-events-auto flex items-center gap-2">
-              <FavoriteButton
-                id={quote?._id}
-                type="quote"
-                size="sm"
-                showText={true}
-                activeText="Saved"
-                inactiveText="Save"
-                className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-              />
-              <button
-                type="button"
-                onClick={handleShare}
-                aria-label="Share"
-                className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-              >
-                <Share2 size={13} />
-                <span>Share</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleCopy}
-                disabled={isCopying}
-                aria-label="Copy"
-                className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg disabled:opacity-60 disabled:cursor-wait"
-              >
-                <Copy size={13} />
-                <span>{isCopying ? 'Extracting...' : 'Copy'}</span>
-              </button>
+              {/* Floating Glass Action Buttons Right */}
+              <div className="pointer-events-auto flex items-center gap-2">
+                <FavoriteButton
+                  id={quote?._id}
+                  type="quote"
+                  size="sm"
+                  showText={true}
+                  activeText="Saved"
+                  inactiveText="Save"
+                  className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+                />
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  aria-label="Share"
+                  className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+                >
+                  <Share2 size={13} />
+                  <span>Share</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  disabled={isCopying}
+                  aria-label="Copy"
+                  className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95 cursor-pointer shadow-lg disabled:opacity-60 disabled:cursor-wait"
+                >
+                  <Copy size={13} />
+                  <span>{isCopying ? 'Extracting...' : 'Copy'}</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </motion.div>
+
+        {/* Admin-only Desktop / Mobile Switcher (only when both artwork versions exist) */}
+        {isAdmin && hasBothVersions && (
+          <div
+            role="group"
+            aria-label="Switch artwork version"
+            onClick={(e) => e.stopPropagation()}
+            className="mt-3 inline-flex items-center rounded-full border border-white/20 bg-black/60 p-1 backdrop-blur-md shadow-lg"
+          >
+            <button
+              type="button"
+              onClick={() => setAdminViewMode('desktop')}
+              aria-pressed={effectiveAdminMode === 'desktop'}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                effectiveAdminMode === 'desktop'
+                  ? 'bg-white text-black shadow-sm'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              <Monitor size={13} />
+              <span>Desktop</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAdminViewMode('mobile')}
+              aria-pressed={effectiveAdminMode === 'mobile'}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                effectiveAdminMode === 'mobile'
+                  ? 'bg-white text-black shadow-sm'
+                  : 'text-white/80 hover:text-white'
+              }`}
+            >
+              <Smartphone size={13} />
+              <span>Mobile</span>
+            </button>
+          </div>
+        )}
       </motion.div>
 
       </AnimatePresence>

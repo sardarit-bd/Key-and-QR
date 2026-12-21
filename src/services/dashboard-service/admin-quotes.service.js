@@ -75,6 +75,12 @@ export const adminQuotesService = {
     return response.data;
   },
 
+  /** Create a standalone manual gift message without creating a fake order */
+  createManualGift: async (payload) => {
+    const response = await api.post('/gifts/manual', payload);
+    return response.data;
+  },
+
   /** Controlled bulk approval of reviewed pending gifts */
   bulkApproveGifts: async ({ giftIds, adminNote = '' }) => {
     const response = await api.post('/gifts/bulk-approve', { giftIds, adminNote });

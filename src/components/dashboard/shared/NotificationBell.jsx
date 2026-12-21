@@ -138,7 +138,7 @@ export function NotificationBell({ isAdmin = false }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl z-50 overflow-hidden"
+          className="fixed left-3 right-3 top-[68px] w-auto max-h-[calc(100dvh-84px)] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl z-50 overflow-hidden flex flex-col"
         >
           {/* Header */}
           <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2">
@@ -188,7 +188,7 @@ export function NotificationBell({ isAdmin = false }) {
           </div>
 
           {/* Body */}
-          <div className="max-h-96 overflow-y-auto divide-y divide-border/60">
+          <div className="flex-1 min-h-0 max-h-96 overflow-y-auto divide-y divide-border/60">
             {isLoading && notifications.length === 0 ? (
               <div className="px-4 py-8 text-center text-xs text-muted-foreground">
                 Loading notifications...

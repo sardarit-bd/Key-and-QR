@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   resolveAdminQuoteTitle,
   resolveAdminQuoteCardData,
+  resolveQuoteDetailsModalData,
 } from './adminQuoteCard.utils.js';
 
 test('resolveAdminQuoteTitle prioritizes structured quote.text', () => {
@@ -79,4 +80,74 @@ test('resolveAdminQuoteCardData resolves playable audio when attached and hides 
   const withoutAudio = resolveAdminQuoteCardData({ text: 'Keep going.' }, 'Motivation');
   assert.equal(withoutAudio.hasPlayableAudio, false);
   assert.equal(withoutAudio.audioUrl, null);
+});
+
+test('resolveQuoteDetailsModalData handles all 8 artwork & separate text scenarios', () => {
+  // 1. Desktop artwork only
+  const s1 = resolveQuoteDetailsModalData({
+    renderedImages: { desktop: { url: 'https://cdn.example.com/desktop.png' } },
+  });
+  assert.equal(s1.desktopUrl, 'https://cdn.example.com/desktop.png');
+  assert.equal(s1.mobileUrl, null);
+  assert.equal(s1.hasBothVersions, false);
+  assert.equal(s1.defaultMode, 'desktop');
+
+  // 2. Mobile artwork only
+  const s2 = resolveQuoteDetailsModalData({
+    renderedImages: { mobile: { url: 'https://cdn.example.com/mobile.png' } },
+  });
+  assert.equal(s2.desktopUrl, null);
+  assert.equal(s2.mobileUrl, 'https://cdn.example.com/mobile.png');
+  assert.equal(s2.hasBothVersions, false);
+  assert.equal(s2.defaultMode, 'mobile');
+
+  // 3. Both Desktop and Mobile artworks
+  const s3 = resolveQuoteDetailsModalData({
+    renderedImages: {
+      desktop: { url: 'https://cdn.example.com/desktop.png' },
+      mobile: { url: 'https://cdn.example.com/mobile.png' },
+    },
+  });
+  assert.equal(s3.hasBothVersions, true);
+  assert.equal(s3.defaultMode, 'desktop');
+
+  // 4. Legacy image only
+  const s4 = resolveQuoteDetailsModalData({
+    image: { url: 'https://cdn.example.com/legacy.jpg', public_id: 'legacy_1' },
+  });
+  assert.equal(s4.legacyUrl, 'https://cdn.example.com/legacy.jpg');
+  assert.equal(s4.hasBothVersions, false);
+  assert.equal(s4.defaultMode, 'legacy');
+
+  // 5. Separate quote text and author available
+  const s5 = resolveQuoteDetailsModalData({
+    text: 'Act as if what you do makes a difference.',
+    author: 'William James',
+  });
+  assert.equal(s5.separateQuoteText, 'Act as if what you do makes a difference.');
+  assert.equal(s5.authorName, 'William James');
+
+  // 6. Artwork with embedded text but no separate quote text (or generic "Image Quote")
+  const s6 = resolveQuoteDetailsModalData({
+    text: 'Image Quote',
+    renderedImages: { desktop: { url: 'https://cdn.example.com/embedded.png' } },
+  });
+  assert.equal(s6.separateQuoteText, '');
+  assert.equal(s6.defaultMode, 'desktop');
+
+  // 7. Artwork and separate quote text both available
+  const s7 = resolveQuoteDetailsModalData({
+    text: 'Be the change.',
+    author: 'Mahatma Gandhi',
+    renderedImages: { desktop: { url: 'https://cdn.example.com/both.png' } },
+  });
+  assert.equal(s7.desktopUrl, 'https://cdn.example.com/both.png');
+  assert.equal(s7.separateQuoteText, 'Be the change.');
+  assert.equal(s7.authorName, 'Mahatma Gandhi');
+
+  // 8. No artwork and no separate quote text
+  const s8 = resolveQuoteDetailsModalData({});
+  assert.equal(s8.defaultMode, 'none');
+  assert.equal(s8.separateQuoteText, '');
+  assert.equal(s8.authorName, '');
 });

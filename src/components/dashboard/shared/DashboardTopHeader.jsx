@@ -260,20 +260,24 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
       data-slot="dashboard-top-header"
       className="sticky top-0 z-30 w-full bg-sidebar border-b border-sidebar-border transition-colors"
     >
-      <div className="h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <div className="h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
         {/* LEFT SECTION: Mobile menu button + Dynamic Page Title + Animated Greeting */}
-        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
           {onMenuClick && (
             <button
               type="button"
-              onClick={onMenuClick}
+              onClick={() => {
+                setProfileOpen(false);
+                setMobileSearchOpen(false);
+                onMenuClick();
+              }}
               aria-label="Open navigation menu"
               className="lg:hidden p-2 rounded-md text-sidebar-foreground/80 hover:text-sidebar-primary hover:bg-sidebar-accent/60 transition-colors cursor-pointer shrink-0"
             >
               <Menu size={20} />
             </button>
           )}
-          <h1 className="text-sm sm:text-base md:text-[17px] font-semibold tracking-wide text-foreground truncate shrink-0 max-w-[140px] sm:max-w-[220px] md:max-w-none">
+          <h1 className="text-sm sm:text-base md:text-[17px] font-semibold tracking-wide text-foreground truncate min-w-0 sm:shrink-0 sm:max-w-[220px] md:max-w-none">
             {pageTitle}
           </h1>
           <span
@@ -282,19 +286,22 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
           />
           <AnimatedHeaderGreeting
             userName={user?.name}
-            className="flex-1 max-w-[130px] sm:max-w-[200px] lg:max-w-[260px]"
+            className="hidden sm:flex flex-1 max-w-[200px] lg:max-w-[260px]"
           />
         </div>
 
         {/* RIGHT SECTION: Theme Toggle, Notifications, Admin Settings, Profile Avatar, Search */}
-        <div className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 md:gap-2.5 shrink-0">
           {/* Mobile Search Trigger (< md) */}
           <button
             type="button"
-            onClick={() => setMobileSearchOpen((prev) => !prev)}
+            onClick={() => {
+              setProfileOpen(false);
+              setMobileSearchOpen((prev) => !prev);
+            }}
             aria-label={mobileSearchOpen ? 'Close search' : 'Open search'}
             aria-expanded={mobileSearchOpen}
-            className="md:hidden p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
+            className="md:hidden p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer shrink-0"
           >
             {mobileSearchOpen ? <X size={19} /> : <Search size={19} />}
           </button>
@@ -352,7 +359,7 @@ export default function DashboardTopHeader({ role = 'user', onMenuClick }) {
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-border bg-popover text-popover-foreground shadow-xl p-2 z-50">
+              <div className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-24px)] rounded-2xl border border-border bg-popover text-popover-foreground shadow-xl p-2 z-50">
                 <div className="px-2.5 py-2 border-b border-border/60">
                   <p className="text-sm font-semibold text-foreground truncate">
                     {user?.name || (isAdmin ? 'Administrator' : 'Member')}

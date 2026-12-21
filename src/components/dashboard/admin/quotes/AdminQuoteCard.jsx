@@ -171,7 +171,6 @@ function QuoteCardAudioPlayer({ quoteId, audioUrl, audioTitle }) {
 export default function AdminQuoteCard({
   quote,
   summary = { tagCount: 0, userCount: 0, totalCount: 0 },
-  onAssign,
   onView,
   onOpenPreview,
   onToggleHero,
@@ -303,14 +302,13 @@ export default function AdminQuoteCard({
 
         {/* Action Controls */}
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onAssign(quote)}
+          <Link
+            href={`/dashboard/admin/quotes/${quote._id}/assign`}
             className="flex-1 h-9 px-3 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-xs shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Link2 className="w-3.5 h-3.5" />
             <span>Assign</span>
-          </button>
+          </Link>
 
           <Link
             href={`/dashboard/admin/quotes/${quote._id}/edit-visual`}

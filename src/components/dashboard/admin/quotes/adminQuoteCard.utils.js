@@ -172,3 +172,75 @@ export function resolveAdminQuoteCardData(quote, categoryLabel = '') {
     hasPlayableAudio: Boolean(audioUrl),
   };
 }
+
+/**
+ * Resolves Desktop/Mobile/Legacy artwork and strictly separate quote.text
+ * for the Quote Details / View Modal.
+ * Never returns generic placeholders like "Image Quote" or "Inspirational Quote".
+ */
+export function resolveQuoteDetailsModalData(quote, categoryLabel = '') {
+  if (!quote || typeof quote !== 'object') {
+    return {
+      desktopUrl: null,
+      mobileUrl: null,
+      legacyUrl: null,
+      hasBothVersions: false,
+      defaultMode: 'none',
+      separateQuoteText: '',
+      authorName: '',
+    };
+  }
+
+  const artwork = resolveQuoteArtwork(quote);
+  const desktopUrl = isValidImageUrl(artwork.desktopArtwork) ? artwork.desktopArtwork : null;
+  const mobileUrl = isValidImageUrl(artwork.mobileArtwork) ? artwork.mobileArtwork : null;
+
+  const desktopElements = quote.editorData?.desktop?.elements || quote.editorData?.elements || [];
+  const mobileElements = quote.editorData?.mobile?.elements || [];
+  const editorImg =
+    desktopElements.find((e) => e.type === 'image' && isValidImageUrl(e.imageData?.source?.url))?.imageData?.source?.url ||
+    mobileElements.find((e) => e.type === 'image' && isValidImageUrl(e.imageData?.source?.url))?.imageData?.source?.url ||
+    null;
+  const visualBg = quote.editorData?.desktop?.background || quote.editorData?.mobile?.background;
+  const visualBgImg =
+    visualBg?.type === 'image' && isValidImageUrl(visualBg.source?.url)
+      ? visualBg.source.url
+      : null;
+
+  const legacyCandidate =
+    (isValidImageUrl(artwork.legacyImage) && artwork.legacyImage) ||
+    editorImg ||
+    visualBgImg ||
+    null;
+  const legacyUrl = !desktopUrl && !mobileUrl && isValidImageUrl(legacyCandidate) ? legacyCandidate : null;
+
+  const hasBothVersions = Boolean(desktopUrl && mobileUrl);
+  const defaultMode = desktopUrl
+    ? 'desktop'
+    : mobileUrl
+    ? 'mobile'
+    : legacyUrl
+    ? 'legacy'
+    : 'none';
+
+  // Strictly separate quote.text — never invent or return generic labels
+  const rawText = typeof quote.text === 'string' ? quote.text.trim() : '';
+  const catLower = (categoryLabel || '').trim().toLowerCase();
+  const isGenericOrCategory =
+    !rawText ||
+    IGNORED_TITLES.has(rawText.toLowerCase()) ||
+    (catLower && (rawText.toLowerCase() === catLower || rawText.toLowerCase() === `${catLower} quote`));
+
+  const separateQuoteText = isGenericOrCategory ? '' : rawText;
+  const authorName = resolveQuoteDisplayAuthor(quote, categoryLabel);
+
+  return {
+    desktopUrl,
+    mobileUrl,
+    legacyUrl,
+    hasBothVersions,
+    defaultMode,
+    separateQuoteText,
+    authorName,
+  };
+}

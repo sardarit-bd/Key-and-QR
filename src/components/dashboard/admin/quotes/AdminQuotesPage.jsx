@@ -27,15 +27,18 @@ import {
   Music,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAdminQuotes, useAdminQuoteActions } from '@/hooks/dashboard/useAdminQuotes';
 import { useQuoteAssignments } from '@/hooks/dashboard/useAdminQuoteAssignment';
 import dynamic from 'next/dynamic';
 import ConfirmDialog from '../shared/ConfirmDialog';
 import AdminSearchInput from '@/components/dashboard/admin/common/AdminSearchInput';
-import AssignQuoteModal from './AssignQuoteModal';
 import AdminQuoteCard from './AdminQuoteCard';
 
-const QuoteDetailsModal = dynamic(() => import('./QuoteDetailsModal'), { ssr: false });
+const ScanHistoryDetailModal = dynamic(
+  () => import('@/components/dashboard/user/scan-history/ScanHistoryDetailModal'),
+  { ssr: false }
+);
 import Pagination from '@/components/ui/Pagination';
 import {
   Select,
@@ -192,6 +195,7 @@ function generatePageNumbers(currentPage, totalPages) {
 }
 
 export default function AdminQuotesPage() {
+  const router = useRouter();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [isActive, setIsActive] = useState('all');
@@ -477,7 +481,6 @@ export default function AdminQuotesPage() {
                   key={qId}
                   quote={quote}
                   summary={summary}
-                  onAssign={setSelectedQuoteForAssign}
                   onView={setSelectedQuoteForView}
                   onOpenPreview={openPreview}
                   onToggleHero={async (targetQuote) => {
@@ -514,36 +517,22 @@ export default function AdminQuotesPage() {
         />
       </div>
 
-      {/* 5. Assign Quote Modal */}
-      {selectedQuoteForAssign && (
-        <AssignQuoteModal
-          open={Boolean(selectedQuoteForAssign)}
-          onOpenChange={(open) => {
-            if (!open) setSelectedQuoteForAssign(null);
-          }}
-          quote={selectedQuoteForAssign}
-          onSuccess={() => {
-            refetch();
-            refetchAssignments();
-          }}
-        />
-      )}
-
-      {/* 6. Quote Details Modal */}
-      {selectedQuoteForView && (
-        <QuoteDetailsModal
-          open={Boolean(selectedQuoteForView)}
-          onOpenChange={(open) => {
-            if (!open) setSelectedQuoteForView(null);
-          }}
-          quote={selectedQuoteForView}
-          assignments={assignments}
-          onOpenAssign={(quote) => {
-            setSelectedQuoteForView(null);
-            setSelectedQuoteForAssign(quote);
-          }}
-        />
-      )}
+      {/* 5. Artwork-Only Admin Quote Preview */}
+      <ScanHistoryDetailModal
+        variant="admin"
+        isOpen={Boolean(selectedQuoteForView)}
+        onClose={() => setSelectedQuoteForView(null)}
+        data={
+          selectedQuoteForView
+            ? {
+                _id: selectedQuoteForView._id || selectedQuoteForView.id,
+                quote: selectedQuoteForView,
+                category: selectedQuoteForView.category,
+                createdAt: selectedQuoteForView.createdAt,
+              }
+            : null
+        }
+      />
 
       {/* 7. Delete Confirmation Dialog */}
       <ConfirmDialog
