@@ -57,16 +57,22 @@ export const adminTagsService = {
     return response.data;
   },
 
-  /** Delete eligible tags in a batch */
+  /** Permanently delete a batch and its unused QR tags */
+  deleteBatch: async (batchId) => {
+    const response = await api.delete(`/tags/batches/${batchId}`);
+    return response.data;
+  },
+
+  /** Alias for permanent batch deletion */
   deleteBatchTags: async (batchId) => {
-    const response = await api.delete(`/tags/batches/${batchId}/tags`);
+    const response = await api.delete(`/tags/batches/${batchId}`);
     return response.data;
   },
 
   /** Get all batches */
-  getAllBatches: async ({ page = 1, limit = 10, includeArchived = false } = {}, { signal } = {}) => {
+  getAllBatches: async ({ page = 1, limit = 10 } = {}, { signal } = {}) => {
     const response = await api.get('/tags/batches', {
-      params: { page, limit, includeArchived: String(includeArchived) },
+      params: { page, limit },
       signal,
     });
     return response.data;

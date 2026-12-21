@@ -33,6 +33,7 @@ import dynamic from 'next/dynamic';
 import ConfirmDialog from '../shared/ConfirmDialog';
 import AdminSearchInput from '@/components/dashboard/admin/common/AdminSearchInput';
 import AssignQuoteModal from './AssignQuoteModal';
+import AdminQuoteCard from './AdminQuoteCard';
 
 const QuoteDetailsModal = dynamic(() => import('./QuoteDetailsModal'), { ssr: false });
 import Pagination from '@/components/ui/Pagination';
@@ -462,10 +463,9 @@ export default function AdminQuotesPage() {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {quotes.map((quote) => {
               const qId = (quote._id || quote.id)?.toString();
-              const cardData = getQuoteCardData(quote);
               const summary = quoteAssignmentsSummaryMap.get(qId) || {
                 tagCount: 0,
                 userCount: 0,
@@ -473,253 +473,26 @@ export default function AdminQuotesPage() {
               };
 
               return (
-                <div
+                <AdminQuoteCard
                   key={qId}
-                  className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col md:flex-row gap-5 items-start md:items-center justify-between"
-                >
-                  {/* LEFT: Artwork Thumbnail */}
-                  <div
-                    style={cardData.bgStyle}
-                    className="w-full md:w-36 h-32 rounded-xl shrink-0 border border-border/60 relative overflow-hidden shadow-2xs flex items-center justify-center p-3 text-center group"
-                  >
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors" />
-                    <div className="relative z-10 text-white">
-                      <Sparkles className="w-5 h-5 mx-auto mb-1 opacity-80" />
-                      <p className="text-xs font-semibold line-clamp-2 italic opacity-90">
-                        &ldquo;{cardData.displayTitle}&rdquo;
-                      </p>
-                      {cardData.authorName && (
-                        <p className="text-[11px] opacity-80 font-medium truncate mt-0.5">
-                          — {cardData.authorName}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* CENTER: Quote Information */}
-                  <div className="flex-1 min-w-0 space-y-2.5 w-full">
-                    <div>
-                      <h3 className="text-sm sm:text-base font-bold text-foreground leading-snug line-clamp-2">
-                        &ldquo;{cardData.quoteText || cardData.displayTitle}&rdquo;
-                      </h3>
-                      {cardData.authorName && (
-                        <p className="text-xs sm:text-sm text-foreground-secondary font-medium mt-0.5">
-                          — {cardData.authorName}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Meta Badges */}
-                    <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                      {quote.category && (
-                        <span
-                          className={`text-xs px-2.5 py-0.5 rounded-md font-medium capitalize border ${getCategoryBadgeClass(
-                            quote.category
-                          )}`}
-                        >
-                          {getCategoryLabel(quote.category)}
-                        </span>
-                      )}
-
-                      <span
-                        className={`text-xs px-2.5 py-0.5 rounded-md font-medium border ${quote.isActive !== false
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                          : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
-                          }`}
-                      >
-                        {quote.isActive !== false ? 'Active' : 'Inactive'}
-                      </span>
-
-                      {quote.isHero && (
-                        <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-md font-medium border bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30">
-                          <Sparkles className="w-3 h-3" />
-                          Hero Quote
-                        </span>
-                      )}
-
-                      {cardData.hasAudio && (
-                        <span
-                          title={cardData.audioTitle ? `Audio: ${cardData.audioTitle}` : 'Contains audio track'}
-                          className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-md font-medium border bg-primary/10 text-primary border-primary/25 max-w-[180px]"
-                        >
-                          <Music className="w-3 h-3 shrink-0" />
-                          <span className="truncate">{cardData.audioTitle || 'Audio'}</span>
-                        </span>
-                      )}
-
-                      <span className="text-xs text-foreground-secondary flex items-center gap-1 font-medium">
-                        <Calendar className="w-3.5 h-3.5 text-foreground-secondary/70" />
-                        <span>Created {formatDate(quote.createdAt)}</span>
-                      </span>
-
-                      {/* {quote._id && (
-                        <span className="text-xs font-semibold text-foreground-secondary/80 bg-muted/60 px-2 py-0.5 rounded-md">
-                          ID: {quote._id.slice(-6).toUpperCase()}
-                        </span>
-                      )} */}
-                    </div>
-                  </div>
-
-                  {/* RIGHT: Assignment Summary Card & Actions */}
-                  <div className="w-full md:w-72 shrink-0 flex flex-col gap-3 pt-3 md:pt-0 border-t md:border-t-0 md:border-l border-border/70 md:pl-5">
-                    {/* Assignment Summary Box */}
-                    <div className="bg-muted/30 border border-border/70 rounded-xl p-3 space-y-1.5 shadow-2xs">
-                      <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-foreground-secondary mb-1">
-                        <span>Assignment Summary</span>
-                      </div>
-
-                      <div className="flex items-center justify-between text-xs sm:text-sm text-foreground">
-                        <span className="flex items-center gap-1.5 text-foreground-secondary">
-                          <QrCode className="w-3.5 h-3.5" />
-                          <span>QR Tags</span>
-                        </span>
-                        <span className="font-bold">{summary.tagCount}</span>
-                      </div>
-
-                      <div className="flex items-center justify-between text-xs sm:text-sm text-foreground">
-                        <span className="flex items-center gap-1.5 text-foreground-secondary">
-                          <Users className="w-3.5 h-3.5" />
-                          <span>Customers</span>
-                        </span>
-                        <span className="font-bold">{summary.userCount}</span>
-                      </div>
-
-                      <div className="border-t border-border/60 pt-1.5 mt-1.5 flex items-center justify-between text-xs sm:text-sm font-bold text-foreground">
-                        <span>Total</span>
-                        <span className="text-primary font-bold">{summary.totalCount}</span>
-                      </div>
-                    </div>
-
-                    {/* Actions Bar - Single primary [ Assign ] button */}
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedQuoteForAssign(quote)}
-                        className="flex-1 px-3 py-2 rounded-md bg-primary text-white hover:bg-primary/90 font-semibold text-xs sm:text-sm shadow-2xs transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Link2 className="w-3.5 h-3.5" />
-                        <span>Assign</span>
-                      </button>
-
-                      <Link
-                        href={`/dashboard/admin/quotes/${quote._id}/edit-visual`}
-                        className="px-3 py-2 rounded-md border border-border bg-card hover:bg-muted text-foreground font-medium text-xs sm:text-sm transition-colors text-center cursor-pointer"
-                      >
-                        Edit
-                      </Link>
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedQuoteForView(quote)}
-                        className="px-3 py-2 rounded-md border border-border bg-card hover:bg-muted text-foreground font-medium text-xs sm:text-sm transition-colors text-center cursor-pointer"
-                      >
-                        View
-                      </button>
-
-                      {/* Three Dot Dropdown - No Assign action, Duplicate is only here */}
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            className="p-2 rounded-md border border-border bg-card hover:bg-muted text-foreground-secondary hover:text-foreground transition-colors cursor-pointer"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48 rounded-md p-1.5 shadow-lg">
-                          {/* <DropdownMenuItem
-                            onClick={() => setSelectedQuoteForView(quote)}
-                            className="text-xs sm:text-sm cursor-pointer rounded-lg flex items-center gap-2"
-                          >
-                            <Eye className="w-4 h-4 text-foreground-secondary" />
-                            <span>View Details</span>
-                          </DropdownMenuItem> */}
-
-                          <DropdownMenuItem
-                            onClick={() => openPreview(quote._id)}
-                            className="text-xs sm:text-sm cursor-pointer rounded-lg flex items-center gap-2"
-                          >
-                            <Sparkles className="w-4 h-4 text-foreground-secondary" />
-                            <span>Open Preview</span>
-                          </DropdownMenuItem>
-
-                          <DropdownMenuItem
-                            onClick={async () => {
-                              try {
-                                const res = await api.patch(`/quotes/${quote._id}/toggle-hero`);
-                                toast.success(res.data?.message || 'Hero Quote status updated');
-                                refetch?.();
-                              } catch (err) {
-                                toast.error(err.response?.data?.message || 'Failed to toggle Hero Quote');
-                              }
-                            }}
-                            className="text-xs sm:text-sm cursor-pointer rounded-lg flex items-center gap-2"
-                          >
-                            <Sparkles className="w-4 h-4 text-amber-500" />
-                            <span>{quote.isHero ? 'Unmark Hero Quote' : 'Mark as Hero Quote'}</span>
-                          </DropdownMenuItem>
-
-                          <DropdownMenuItem
-                            onClick={() => handleDuplicate(quote)}
-                            className="text-xs sm:text-sm cursor-pointer rounded-lg flex items-center gap-2"
-                          >
-                            <Copy className="w-4 h-4 text-foreground-secondary" />
-                            <span>Duplicate</span>
-                          </DropdownMenuItem>
-
-                          <DropdownMenuItem
-                            onClick={() => toggleQuoteActive.mutate(quote._id)}
-                            className="text-xs sm:text-sm cursor-pointer rounded-lg flex items-center gap-2"
-                          >
-                            {quote.isActive !== false ? (
-                              <>
-                                <ToggleLeft className="w-4 h-4 text-amber-500" />
-                                <span>Deactivate</span>
-                              </>
-                            ) : (
-                              <>
-                                <ToggleRight className="w-4 h-4 text-emerald-500" />
-                                <span>Activate</span>
-                              </>
-                            )}
-                          </DropdownMenuItem>
-
-                          <DropdownMenuSeparator />
-
-                          <DropdownMenuItem
-                            onClick={() => handleDelete(quote)}
-                            className="
-                                  flex items-center gap-2 rounded-lg
-                                  text-xs sm:text-sm
-                                  cursor-pointer
-
-                                  !text-rose-600
-
-                                  hover:!bg-rose-500/10
-                                  hover:!text-rose-600
-
-                                  focus:!bg-rose-500/10
-                                  focus:!text-rose-600
-
-                                  data-[highlighted]:!bg-rose-500/10
-                                  data-[highlighted]:!text-rose-600
-                                  data-[disabled]:!text-rose-600
-                                  data-[disabled]:!opacity-100
-                                "
-                          >
-                            <Trash2
-                              className="h-4 w-4 shrink-0 !text-rose-600 opacity-100"
-                              strokeWidth={2}
-                            />
-                            <span className="!text-rose-600">
-                              Delete Quote
-                            </span>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </div>
-                </div>
+                  quote={quote}
+                  summary={summary}
+                  onAssign={setSelectedQuoteForAssign}
+                  onView={setSelectedQuoteForView}
+                  onOpenPreview={openPreview}
+                  onToggleHero={async (targetQuote) => {
+                    try {
+                      const res = await api.patch(`/quotes/${targetQuote._id}/toggle-hero`);
+                      toast.success(res.data?.message || 'Hero Quote status updated');
+                      refetch?.();
+                    } catch (err) {
+                      toast.error(err.response?.data?.message || 'Failed to toggle Hero Quote');
+                    }
+                  }}
+                  onDuplicate={handleDuplicate}
+                  onToggleActive={(id) => toggleQuoteActive.mutate(id)}
+                  onDelete={handleDelete}
+                />
               );
             })}
           </div>
