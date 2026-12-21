@@ -7,7 +7,7 @@ export const ADMIN_TAGS_KEYS = {
   list: (filters) => ['admin-tags', 'list', filters],
   stats: ['admin-tags', 'stats'],
   batchesAll: () => ['admin-tags', 'batches'],
-  batches: (page, limit, includeArchived = false) => ['admin-tags', 'batches', { page, limit, includeArchived }],
+  batches: (page, limit) => ['admin-tags', 'batches', { page, limit }],
   detail: (code) => ['admin-tags', 'detail', code],
 };
 
@@ -39,11 +39,11 @@ export function useAdminTagStats() {
 }
 
 /** Fetch paginated batch history on demand */
-export function useAdminTagBatches({ page = 1, limit = 10, includeArchived = false, enabled = true } = {}) {
+export function useAdminTagBatches({ page = 1, limit = 10, enabled = true } = {}) {
   return useQuery({
-    queryKey: ADMIN_TAGS_KEYS.batches(page, limit, includeArchived),
+    queryKey: ADMIN_TAGS_KEYS.batches(page, limit),
     queryFn: async ({ signal }) => {
-      return adminTagsService.getAllBatches({ page, limit, includeArchived }, { signal });
+      return adminTagsService.getAllBatches({ page, limit }, { signal });
     },
     enabled,
     placeholderData: keepPreviousData,

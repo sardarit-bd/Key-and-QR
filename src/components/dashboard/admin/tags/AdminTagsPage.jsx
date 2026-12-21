@@ -59,7 +59,6 @@ export default function AdminTagsPage() {
 
   // Batch history state
   const [batchesPage, setBatchesPage] = useState(1);
-  const [includeArchived, setIncludeArchived] = useState(false);
   const [batchToDelete, setBatchToDelete] = useState(null);
   const [batchDeleteOpen, setBatchDeleteOpen] = useState(false);
   const [batchDeleteLoading, setBatchDeleteLoading] = useState(false);
@@ -101,7 +100,7 @@ export default function AdminTagsPage() {
     isLoading: batchesLoading,
     isError: batchesError,
     refetch: refetchBatches,
-  } = useAdminTagBatches({ page: batchesPage, limit: 10, includeArchived, enabled: activeTab === 'batches' });
+  } = useAdminTagBatches({ page: batchesPage, limit: 10, enabled: activeTab === 'batches' });
   const { createTag, updateTag, bulkGenerateTags, deleteTag: deleteTagMutation, resetTag: resetTagMutation } = useAdminTagActions();
 
   const tags = data?.data || [];
@@ -255,16 +254,21 @@ export default function AdminTagsPage() {
     if (!batchToDelete?.batchId) return;
     setBatchDeleteLoading(true);
     try {
-      const res = await adminTagsService.deleteBatchTags(batchToDelete.batchId);
+      const res = await adminTagsService.deleteBatch(batchToDelete.batchId);
       const data = res?.data || res;
-      if (data.deleted > 0) {
-        toast.success(`Deleted ${data.deleted} tag(s) from batch ${data.batchId}`);
-      }
-      if (data.skipped > 0) {
-        toast.error(`${data.skipped} tag(s) skipped (already claimed or ordered)`);
+      toast.success(
+        data.deleted > 0
+          ? `Batch ${data.batchId} and ${data.deleted} tag(s) permanently deleted`
+          : `Batch ${data.batchId} permanently deleted`
+      );
+      if (batchId === batchToDelete.batchId) {
+        setBatchId('');
       }
       setBatchDeleteOpen(false);
       setBatchToDelete(null);
+      if (batchesData.data.length === 1 && batchesPage > 1) {
+        setBatchesPage((prev) => Math.max(1, prev - 1));
+      }
       queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.lists() });
       queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.stats });
       queryClient.invalidateQueries({ queryKey: ADMIN_TAGS_KEYS.batchesAll() });
@@ -273,7 +277,7 @@ export default function AdminTagsPage() {
     } finally {
       setBatchDeleteLoading(false);
     }
-  }, [batchToDelete, queryClient]);
+  }, [batchToDelete, batchId, batchesData.data.length, batchesPage, queryClient]);
 
   const handleFilterByBatch = useCallback((selectedBatchId) => {
     setBatchId(selectedBatchId);
@@ -469,8 +473,6 @@ export default function AdminTagsPage() {
           onDownloadZip={handleDownloadZip}
           onDeleteBatch={handleDeleteBatchPrompt}
           onFilterByBatch={handleFilterByBatch}
-          includeArchived={includeArchived}
-          onToggleArchived={(val) => { setIncludeArchived(val); setBatchesPage(1); }}
           isLoading={batchesLoading}
           isError={batchesError}
           onRetry={refetchBatches}
@@ -705,13 +707,15 @@ export default function AdminTagsPage() {
         onOpenChange={setBatchDeleteOpen}
         variant="delete"
         userName={batchToDelete?.batchId || ''}
-        title={`Delete QR Batch: ${batchToDelete?.batchId || ''}`}
-        description={`Are you sure you want to delete this batch? All eligible unassigned/unclaimed tags (approx. ${
-          batchToDelete?.availableCount ?? batchToDelete?.createdQuantity ?? 0
-        }) will be permanently deleted. Any claimed or order-linked tags (${
-          batchToDelete?.claimedCount ?? 0
-        }) will remain strictly protected and preserved.`}
-        confirmLabel="Delete Eligible Batch Tags"
+        title={`Permanently Delete QR Batch: ${batchToDelete?.batchId || ''}`}
+        description={`This action is permanent and cannot be undone. Deleting this batch will permanently remove the batch record and all ${
+          batchToDelete?.remainingCount ?? batchToDelete?.createdQuantity ?? 0
+        } associated unused QR tag(s) from the database.${
+          (batchToDelete?.claimedCount ?? 0) > 0
+            ? ` Warning: this batch currently has ${batchToDelete.claimedCount} claimed/assigned tag(s) — deletion will be blocked until those tags are reset or unassigned.`
+            : ''
+        }`}
+        confirmLabel="Delete Batch Permanently"
         onConfirm={handleDeleteBatchConfirm}
         isLoading={batchDeleteLoading}
       />

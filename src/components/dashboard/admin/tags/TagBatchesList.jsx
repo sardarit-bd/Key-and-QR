@@ -25,8 +25,6 @@ export default function TagBatchesList({
   onDownloadZip,
   onDeleteBatch,
   onFilterByBatch,
-  includeArchived = false,
-  onToggleArchived,
   isLoading = false,
   isError = false,
   onRetry,
@@ -107,17 +105,6 @@ export default function TagBatchesList({
           </p>
         </div>
         <div className="flex items-center gap-3">
-          {onToggleArchived && (
-            <label className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={includeArchived}
-                onChange={(e) => onToggleArchived(e.target.checked)}
-                className="w-3.5 h-3.5 rounded border-border bg-background cursor-pointer accent-primary"
-              />
-              <span>Show Archived</span>
-            </label>
-          )}
           <span className="text-xs text-foreground-tertiary">{meta.total} total batch(es)</span>
         </div>
       </div>
@@ -189,11 +176,6 @@ export default function TagBatchesList({
                   {isComplete ? <CheckCircle2 size={11} /> : <Clock size={11} />}
                   <span className="capitalize">{batch.status}</span>
                 </span>
-                {(batch.isArchived || remaining === 0) && (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full border border-border bg-muted text-muted-foreground font-medium">
-                    Archived
-                  </span>
-                )}
               </div>
 
               {/* Quantities */}
@@ -246,9 +228,8 @@ export default function TagBatchesList({
                 <button
                   type="button"
                   onClick={() => onDeleteBatch && onDeleteBatch(batch)}
-                  disabled={remaining === 0}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-[11px] font-medium text-red-600 dark:text-red-400 transition-all cursor-pointer disabled:opacity-40"
-                  title="Delete all eligible tags in this batch"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-[11px] font-medium text-red-600 dark:text-red-400 transition-all cursor-pointer"
+                  title="Permanently delete this batch and its unused QR tags"
                 >
                   <Trash2 size={12} />
                   Delete Batch
