@@ -15,6 +15,7 @@ import { useReceiveQuoteMutation, useReadAgainMutation } from '@/hooks/received-
 import { useInvalidateDashboard } from '@/hooks/dashboard/useDashboardOverview';
 import useShareQuote from "@/hooks/useShareQuote";
 import RevealTransition from "@/components/public/quote/RevealTransition";
+import RevealPromptOverlay from "./RevealPromptOverlay";
 import { resolveLiveDailyUsage, getNextResetTimestamp } from '@/lib/utils/cooldown.utils';
 import toast from 'react-hot-toast';
 
@@ -631,81 +632,20 @@ export default function DashboardHome({
       {/* Branded ~2s Reveal Transition */}
       <RevealTransition isVisible={showRevealTransition} message="A moment for you" />
 
-      {/* Explicit Reveal Prompt (never auto-consumes on Inspire / Category tap) */}
-      {pendingRevealCategory && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
-          onClick={() => setPendingRevealCategory(null)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="text-lg font-semibold text-foreground mb-1">
-              Your inspiration is ready
-            </h3>
-            <p className="text-xs text-foreground-secondary mb-4">
-              {isSubscriber
-                ? `${dailyUsage?.remainingToday ?? 3} of ${dailyUsage?.dailyLimit ?? 3} reveals remaining today`
-                : dailyUsage?.isDigitalOnly
-                  ? `${dailyUsage?.digitalTrialRemaining ?? 0} of ${dailyUsage?.digitalTrialLimit ?? 3} free digital reveals remaining`
-                  : 'Reveal your next quote when you are ready.'}
-            </p>
-
-            {isSubscriber && Array.isArray(categories) && categories.length > 0 && (
-              <div className="mb-5">
-                <p className="text-[11px] font-medium text-foreground-secondary uppercase tracking-wider mb-2">
-                  Choose Category or Surprise Me
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPendingRevealCategory({ slug: 'surprise-me', name: 'Surprise Me' })}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
-                      pendingRevealCategory?.slug === 'surprise-me'
-                        ? 'bg-foreground text-background border-foreground'
-                        : 'bg-muted/50 text-foreground border-border hover:bg-muted'
-                    }`}
-                  >
-                    Surprise Me
-                  </button>
-                  {categories.map((cat, idx) => (
-                    <button
-                      key={cat._id || cat.id || cat.slug || `cat-${idx}`}
-                      type="button"
-                      onClick={() => setPendingRevealCategory(cat)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
-                        pendingRevealCategory?.slug === cat.slug
-                          ? 'bg-foreground text-background border-foreground'
-                          : 'bg-muted/50 text-foreground border-border hover:bg-muted'
-                      }`}
-                    >
-                      {cat.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row gap-2.5">
-              <button
-                type="button"
-                onClick={() => executeExplicitReveal(pendingRevealCategory)}
-                className="flex-1 h-11 rounded-md bg-foreground text-background text-xs sm:text-sm font-semibold hover:opacity-90 transition cursor-pointer"
-              >
-                Reveal New Quote
-              </button>
-              <button
-                type="button"
-                onClick={() => setPendingRevealCategory(null)}
-                className="h-11 px-4 rounded-md border border-border bg-background text-xs sm:text-sm font-medium text-foreground-secondary hover:text-foreground transition cursor-pointer"
-              >
-                View Current Quote
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Immersive Full-Screen Reveal Experience (never auto-consumes on Inspire / Category tap) */}
+      <RevealPromptOverlay
+        isOpen={Boolean(pendingRevealCategory)}
+        selectedCategory={pendingRevealCategory}
+        onSelectCategory={setPendingRevealCategory}
+        categories={categories}
+        isSubscriber={isSubscriber}
+        dailyUsage={effectiveDailyUsage}
+        hasCurrentQuote={hasReceivedQuote}
+        isReceiving={receiveQuote.isPending}
+        onReveal={executeExplicitReveal}
+        onClose={() => setPendingRevealCategory(null)}
+        onCooldownExpired={invalidateDashboard}
+      />
 
       {/* Digital Trial Exhausted Modal (Continue with MyInspireTag+ or Get a Physical Tag) */}
       {showTrialModal && (
