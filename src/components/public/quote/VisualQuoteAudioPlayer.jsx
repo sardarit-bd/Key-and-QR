@@ -39,31 +39,39 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
     }
   }, []);
 
+  const clampVolume = useCallback((value, fallback = 1) => {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return fallback;
+    return Math.min(1, Math.max(0, num));
+  }, []);
+
   // Smooth 200ms audio gain / volume ramp-up to eliminate pops and harsh starts
   const fadeAudioIn = useCallback((media, targetVolume = 1, durationMs = 200) => {
     if (!media) return;
     cancelFade();
+    const safeTarget = clampVolume(targetVolume, 1);
+    const safeDuration = Math.max(1, Number(durationMs) || 200);
     try {
       media.volume = 0;
       const startTime = performance.now();
       const step = (now) => {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / durationMs, 1);
-        media.volume = Math.min(progress * targetVolume, 1);
+        const elapsed = Math.max(0, now - startTime);
+        const progress = Math.min(1, Math.max(0, elapsed / safeDuration));
+        media.volume = clampVolume(progress * safeTarget, safeTarget);
         if (progress < 1 && !media.paused) {
           rafIdRef.current = requestAnimationFrame(step);
         } else {
           rafIdRef.current = null;
           if (!media.paused) {
-            media.volume = targetVolume;
+            media.volume = safeTarget;
           }
         }
       };
       rafIdRef.current = requestAnimationFrame(step);
     } catch {
-      media.volume = targetVolume;
+      media.volume = safeTarget;
     }
-  }, [cancelFade]);
+  }, [cancelFade, clampVolume]);
 
   // Global Audio Coordinator Listener: pause if another audio player started
   useEffect(() => {
@@ -249,12 +257,12 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
       prevSourceRef.current = track.source;
       media.src = track.source;
       media.loop = isLooping;
-      media.volume = track.volume ?? 1;
+      media.volume = clampVolume(track.volume ?? 1, 1);
     } else if (track?.source) {
       media.loop = isLooping;
-      media.volume = track.volume ?? 1;
+      media.volume = clampVolume(track.volume ?? 1, 1);
     }
-  }, [track?.source, isLooping, track?.volume]);
+  }, [track?.source, isLooping, track?.volume, clampVolume]);
 
   // Teardown when component unmounts: cancel volume animation frame and silence media
   useEffect(() => {

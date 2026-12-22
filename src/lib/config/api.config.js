@@ -9,6 +9,7 @@
 
 const LOCAL_BACKEND_ORIGIN = "http://localhost:5001";
 const PRODUCTION_BACKEND_ORIGIN = "https://api.myinspiretag.sardarit.cloud";
+let hasWarnedMissingEnv = false;
 
 const stripTrailingSlashes = (url) => String(url || "").trim().replace(/\/+$/, "");
 const stripApiSuffix = (url) =>
@@ -37,10 +38,13 @@ export function getBackendOrigin() {
   if (configuredBackendUrl) return stripApiSuffix(configuredBackendUrl);
 
   if (process.env.NODE_ENV === "production") {
-    console.warn(
-      "[api.config] NEXT_PUBLIC_API_URL is not set in production; falling back to",
-      PRODUCTION_BACKEND_ORIGIN
-    );
+    if (!hasWarnedMissingEnv) {
+      hasWarnedMissingEnv = true;
+      console.warn(
+        "[api.config] NEXT_PUBLIC_API_URL is not set in production; falling back to",
+        `${PRODUCTION_BACKEND_ORIGIN}/api/v1`
+      );
+    }
     return PRODUCTION_BACKEND_ORIGIN;
   }
 

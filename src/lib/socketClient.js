@@ -27,7 +27,7 @@ export const getNotificationSocket = () => {
   if (!socketInstance) {
     socketInstance = io(resolveSocketUrl(), {
       path: "/socket.io",
-      transports: ["websocket", "polling"],
+      transports: ["polling", "websocket"],
       withCredentials: true,
       autoConnect: true,
       reconnection: true,
