@@ -2,6 +2,7 @@
 
 import { io } from "socket.io-client";
 import { getAccessToken } from "@/lib/auth-utils";
+import { getBackendOrigin } from "@/lib/config/api.config";
 
 export const SOCKET_EVENTS = {
   NOTIFICATION_NEW: "notification:new",
@@ -11,29 +12,7 @@ export const SOCKET_EVENTS = {
 
 let socketInstance = null;
 
-const resolveSocketUrl = () => {
-  if (typeof window !== "undefined") {
-    const hostname = window.location.hostname;
-    if (hostname === "localhost" || hostname === "127.0.0.1") {
-      return "http://localhost:5001";
-    }
-  }
-
-  const rawApiUrl =
-    process.env.NEXT_PUBLIC_API_URL ||
-    process.env.NEXT_PUBLIC_BACKEND_URL ||
-    "";
-
-  if (rawApiUrl) {
-    return rawApiUrl.replace(/\/api\/v1\/?$/i, "").replace(/\/+$/, "");
-  }
-
-  if (typeof window !== "undefined") {
-    return window.location.origin;
-  }
-
-  return "http://localhost:5001";
-};
+const resolveSocketUrl = () => getBackendOrigin();
 
 /**
  * Returns the shared singleton Socket.IO client for the current browser tab.
