@@ -12,8 +12,10 @@ import CategorySection from './CategorySection';
 import InspirationStreak from './InspirationStreak';
 import YourStats from './YourStats';
 import { useReceiveQuoteMutation, useReadAgainMutation } from '@/hooks/received-quote/useReceivedQuote';
+import { useInvalidateDashboard } from '@/hooks/dashboard/useDashboardOverview';
 import useShareQuote from "@/hooks/useShareQuote";
 import RevealTransition from "@/components/public/quote/RevealTransition";
+import { resolveLiveDailyUsage, getNextResetTimestamp } from '@/lib/utils/cooldown.utils';
 import toast from 'react-hot-toast';
 
 const ReceiveOverlay = dynamic(() => import('./ReceiveOverlay'), { ssr: false });
@@ -47,6 +49,7 @@ export default function DashboardHome({
   const searchParams = useSearchParams();
   const receiveQuote = useReceiveQuoteMutation();
   const readAgain = useReadAgainMutation();
+  const invalidateDashboard = useInvalidateDashboard();
   const { isShareOpen, shareData, closeShare, shareQuote } = useShareQuote();
 
   const overlayCategoryRef = useRef(null);
@@ -55,8 +58,46 @@ export default function DashboardHome({
   const actionFiredRef = useRef(false);
   const revealTimerRef = useRef(null);
   const closeOverlayTimerRef = useRef(null);
-  const dailyUsageRef = useRef(dailyUsage);
-  dailyUsageRef.current = dailyUsage;
+  const lastExpiredResetRef = useRef(null);
+  const [cooldownNowMs, setCooldownNowMs] = useState(() => Date.now());
+
+  const effectiveDailyUsage = useMemo(
+    () => resolveLiveDailyUsage(dailyUsage, cooldownNowMs),
+    [dailyUsage, cooldownNowMs]
+  );
+
+  const dailyUsageRef = useRef(effectiveDailyUsage);
+  dailyUsageRef.current = effectiveDailyUsage;
+
+  // Automatically re-enable "Receive Inspiration" and refresh dashboard when 24h cooldown expires
+  useEffect(() => {
+    if (!dailyUsage?.isLimitReached) return;
+    if (dailyUsage?.isDigitalOnly && dailyUsage?.isTrialExhausted) return;
+
+    const nextMs = getNextResetTimestamp(dailyUsage);
+    if (!nextMs) return;
+
+    const now = Date.now();
+    if (now >= nextMs) {
+      setCooldownNowMs(now);
+      if (lastExpiredResetRef.current !== nextMs) {
+        lastExpiredResetRef.current = nextMs;
+        invalidateDashboard();
+      }
+      return;
+    }
+
+    const delayMs = Math.min(nextMs - now + 100, 2147483647);
+    const timer = setTimeout(() => {
+      setCooldownNowMs(Date.now());
+      if (lastExpiredResetRef.current !== nextMs) {
+        lastExpiredResetRef.current = nextMs;
+        invalidateDashboard();
+      }
+    }, delayMs);
+
+    return () => clearTimeout(timer);
+  }, [dailyUsage, invalidateDashboard]);
 
   useEffect(() => {
     return () => {
@@ -147,9 +188,9 @@ export default function DashboardHome({
     if (!base) return null;
     return {
       ...base,
-      dailyUsage: dailyUsage || base.dailyUsage,
+      dailyUsage: effectiveDailyUsage || base.dailyUsage,
     };
-  }, [activeInspiration, latestInspiration, dailyUsage]);
+  }, [activeInspiration, latestInspiration, effectiveDailyUsage]);
   const hasReceivedQuote = Boolean(
     currentInspiration?.hasReceivedQuote ||
     currentInspiration?.text ||
@@ -217,13 +258,18 @@ export default function DashboardHome({
       return;
     }
 
-    if (dailyUsage?.isDigitalOnly && dailyUsage?.isTrialExhausted) {
+    const liveUsage = resolveLiveDailyUsage(dailyUsage, Date.now());
+
+    if (liveUsage?.isDigitalOnly && liveUsage?.isTrialExhausted) {
       setShowTrialModal(true);
       return;
     }
 
-    if (dailyUsage?.isLimitReached) {
-      toast('Your next quote will be available after 24 hours ✨', {
+    if (liveUsage?.isLimitReached) {
+      const msg = liveUsage.formattedRemaining
+        ? `Your next quote will be available in ${liveUsage.formattedRemaining} ✨`
+        : 'Your next quote will be available after 24 hours ✨';
+      toast(msg, {
         id: 'daily-limit-reached-toast',
         icon: '✨',
         style: { background: '#1e1e2e', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.1)' },
@@ -234,8 +280,9 @@ export default function DashboardHome({
     setPendingRevealCategory(category || { slug: 'inspiration', name: 'Inspiration' });
   }, [dailyUsage, isSubscriber, router]);
 
-  // Explicit "Reveal New Quote" action — runs ~2s branded transition & consumes 1 reveal
+  // Explicit "Reveal New Quote" action — runs 2.35s MyInspireTagLoader animation & consumes 1 reveal
   const executeExplicitReveal = useCallback((categoryObj) => {
+    if (receiveQuote.isPending || showRevealTransition) return;
     const target = categoryObj || pendingRevealCategory || { slug: 'inspiration', name: 'Inspiration' };
     setPendingRevealCategory(null);
     overlayCategoryRef.current = target?.name || 'Inspiration';
@@ -261,10 +308,10 @@ export default function DashboardHome({
           receivedAt: flattened.receivedAt || new Date().toISOString(),
           favorite: flattened.favorite || false,
           favoriteId: flattened.favoriteId || null,
-          dailyUsage: dailyUsage || null,
+          dailyUsage: effectiveDailyUsage || null,
         };
         setActiveInspiration(formattedInspiration);
-        const remainingDelay = Math.max(0, 1900 - (Date.now() - animStart));
+        const remainingDelay = Math.max(0, 2350 - (Date.now() - animStart));
         if (revealTimerRef.current) clearTimeout(revealTimerRef.current);
         revealTimerRef.current = setTimeout(() => {
           setShowRevealTransition(false);
@@ -273,6 +320,7 @@ export default function DashboardHome({
         }, remainingDelay);
       },
       onError: (err) => {
+        if (revealTimerRef.current) clearTimeout(revealTimerRef.current);
         setShowRevealTransition(false);
         setIsOverlayOpen(false);
         setRevealState(null);
@@ -281,7 +329,7 @@ export default function DashboardHome({
         }
       },
     });
-  }, [pendingRevealCategory, dailyUsage, receiveQuote, flattenQuotePayload]);
+  }, [pendingRevealCategory, effectiveDailyUsage, receiveQuote, showRevealTransition, flattenQuotePayload]);
 
   const handleReceiveFirst = useCallback(() => {
     handleSelectCategory({ slug: 'inspiration', name: 'Inspiration' });

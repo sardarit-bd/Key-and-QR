@@ -189,16 +189,57 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
     return Math.max(0, resetTimestamp - Date.now());
   });
 
+  const expiredSyncRef = useRef(null);
+
   useEffect(() => {
     if (!resetTimestamp) return;
+    const handleExpiration = () => {
+      setIsLimitReached(false);
+      setQuoteData((prev) =>
+        prev
+          ? {
+              ...prev,
+              canReveal: true,
+              dailyLimitReached: false,
+              nextResetTime: null,
+              timeUntilResetMs: 0,
+            }
+          : prev
+      );
+      if (tagCode && expiredSyncRef.current !== resetTimestamp) {
+        expiredSyncRef.current = resetTimestamp;
+        api
+          .get(`/scan/public/${tagCode}`, { timeout: 5000 })
+          .then((res) => {
+            if (res?.data?.data) {
+              setQuoteData(res.data.data);
+              if (res.data.data.canReveal) {
+                setIsLimitReached(false);
+              }
+            }
+          })
+          .catch(() => {});
+      }
+    };
+
     const updateCountdown = () => {
       const remaining = Math.max(0, resetTimestamp - Date.now());
       setTimeRemainingMs(remaining);
+      if (remaining === 0) {
+        handleExpiration();
+        return true;
+      }
+      return false;
     };
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
+
+    if (updateCountdown()) return;
+    const interval = setInterval(() => {
+      if (updateCountdown()) {
+        clearInterval(interval);
+      }
+    }, 1000);
     return () => clearInterval(interval);
-  }, [resetTimestamp]);
+  }, [resetTimestamp, tagCode]);
 
   const formattedCountdown = useMemo(() => {
     if (timeRemainingMs <= 0) return null;
@@ -296,7 +337,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
       const revealPayload = selectedCategory ? { category: selectedCategory } : {};
       const response = await api.post(`/scan/reveal/${tagCode}`, revealPayload);
       const unlockedData = response.data?.data;
-      const remainingDelay = Math.max(0, 1900 - (Date.now() - animStart));
+      const remainingDelay = Math.max(0, 2350 - (Date.now() - animStart));
       if (remainingDelay > 0) {
         await new Promise((r) => setTimeout(r, remainingDelay));
       }
