@@ -19,6 +19,11 @@ export const subscriptionService = {
         return response.data;
     },
 
+    verifyCheckoutSession: async (sessionId) => {
+        const response = await api.post("/subscriptions/verify-session", { sessionId });
+        return response.data;
+    },
+
     cancelSubscription: async (tagCode) => {
         const response = await api.post("/subscriptions/cancel", { tagCode });
         return response.data;

@@ -4,7 +4,7 @@ import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Tag, ShoppingBag, ArrowRight, Sparkles, Info, Gift, CheckCircle2, ExternalLink } from "lucide-react";
+import { Tag, ShoppingBag, ArrowRight, Sparkles, Info, Gift, CheckCircle2, ExternalLink, X } from "lucide-react";
 import dynamic from 'next/dynamic';
 import WelcomeCard from './WelcomeCard';
 import LatestInspirationCard from './LatestInspirationCard';
@@ -242,6 +242,18 @@ export default function DashboardHome({
   const [showRevealTransition, setShowRevealTransition] = useState(false);
   const [showTrialModal, setShowTrialModal] = useState(false);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
+
+  // Close the 3-free-reveals modal on Escape key
+  useEffect(() => {
+    if (!showTrialModal) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setShowTrialModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showTrialModal]);
 
   // Selecting a category or tapping Inspire opens an explicit Reveal prompt
   // and NEVER consumes a reveal until the user explicitly presses "Reveal New Quote".
@@ -698,14 +710,28 @@ export default function DashboardHome({
       {/* Digital Trial Exhausted Modal (Continue with MyInspireTag+ or Get a Physical Tag) */}
       {showTrialModal && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="trial-exhausted-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
           onClick={() => setShowTrialModal(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl"
+            className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-semibold text-foreground mb-2">
+            <button
+              type="button"
+              onClick={() => setShowTrialModal(false)}
+              aria-label="Close modal"
+              className="absolute top-3.5 right-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground-secondary hover:text-foreground hover:bg-muted transition cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <h3
+              id="trial-exhausted-modal-title"
+              className="pr-8 text-lg font-semibold text-foreground mb-2"
+            >
               You&apos;ve completed your 3 free reveals
             </h3>
             <p className="text-xs sm:text-sm text-foreground-secondary leading-relaxed mb-5">
