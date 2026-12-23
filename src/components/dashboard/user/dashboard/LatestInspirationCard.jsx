@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Sparkles, Play, Pause, Gift, Sun } from "lucide-react";
+import { Sparkles, Play, Pause, Gift, Sun, Info } from "lucide-react";
 import VisualQuoteRenderer from "@/components/public/quote/VisualQuoteRenderer";
 import VisualQuoteAudioPlayer from "@/components/public/quote/VisualQuoteAudioPlayer";
 import GiftDedicationCard from "@/components/common/GiftDedicationCard";
@@ -22,6 +22,7 @@ export default function LatestInspirationCard({
   onShare,
   onReadAgain,
   onFavoriteChange,
+  onOpenHowItWorks,
   isReceiving,
   isMuted = false,
   disableAutoplay = false,
@@ -404,6 +405,18 @@ export default function LatestInspirationCard({
               className="w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[40px] min-h-[36px] sm:min-h-[40px] rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-[#E6C79C]/50 hover:border-[#E6C79C]/85 text-[#F3DEC0] shadow-xl flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer"
             >
               <Gift size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          )}
+
+          {onOpenHowItWorks && (
+            <button
+              type="button"
+              onClick={onOpenHowItWorks}
+              aria-label="How MyInspireTag works"
+              title="How It Works"
+              className="w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[40px] min-h-[36px] sm:min-h-[40px] rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/20 hover:border-white/40 text-white/90 hover:text-white shadow-xl flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer"
+            >
+              <Info size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
           )}
         </div>
