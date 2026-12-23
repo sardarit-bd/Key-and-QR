@@ -1137,15 +1137,20 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
           </span>
         </div>
 
-        {/* Right: Category Badge (or balanced spacer) */}
+        {/* Right: Compact Gift Icon Button (replaces Inspiration text badge) */}
         <div className="flex items-center justify-end min-w-[70px] sm:min-w-[90px]">
-          {categoryLabel ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-200/90 tracking-wide bg-black/40 backdrop-blur-md border border-white/15 px-2.5 py-1 rounded-full shadow-sm">
-              <Sparkles size={10} className="text-amber-400 fill-current" />
-              <span>{categoryLabel}</span>
-            </span>
+          {giftDedication ? (
+            <button
+              type="button"
+              onClick={() => setShowDedicationModal(true)}
+              aria-label="View personal gift message"
+              title="View personal gift message"
+              className="cursor-pointer inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E6C79C]/55 bg-black/50 backdrop-blur-md text-[#F3DEC0] shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:bg-[#E6C79C]/20 hover:border-[#E6C79C]/85 active:scale-95 transition-all duration-200"
+            >
+              <Gift size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
           ) : (
-            <div className="w-8" />
+            <div className="w-9" />
           )}
         </div>
       </header>
@@ -1285,39 +1290,6 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                 </motion.div>
               )}
           </AnimatePresence>
-
-          {/* Persistent Gift Dedication Indicator / Button */}
-          {giftDedication && (
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => setShowDedicationModal(true)}
-              className="w-full mb-2.5 rounded-md border border-amber-400/40 bg-gradient-to-r from-amber-950/70 via-neutral-900/80 to-amber-950/70 backdrop-blur-xl px-4 py-2.5 shadow-[0_4px_20px_rgba(245,158,11,0.2)] flex items-center justify-between gap-3 text-left cursor-pointer group hover:border-amber-400/80 transition-all duration-200"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-inner group-hover:scale-105 transition-transform">
-                  <Gift className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-amber-200 tracking-tight flex items-center gap-1.5">
-                    <span>Personal Gift Dedication</span>
-                    {giftDedication.senderName && (
-                      <span className="text-white/60 font-normal truncate">
-                        · from {giftDedication.senderName}
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-[11px] text-white/70 truncate italic">
-                    &ldquo;{giftDedication.text}&rdquo;
-                  </p>
-                </div>
-              </div>
-              <span className="shrink-0 rounded-lg bg-amber-400/25 px-2.5 py-1 text-[11px] font-semibold text-amber-300 border border-amber-400/40 group-hover:bg-amber-400 group-hover:text-black transition-colors">
-                View
-              </span>
-            </motion.button>
-          )}
 
           {/* Liquid Glass Floating Action Card (Enhanced Glassmorphism & High Contrast) */}
           <div className="mx-auto flex max-w-[340px] items-center justify-around rounded-xl border border-white/20 sm:border-white/25 bg-neutral-950/80 backdrop-blur-xl saturate-150 px-3.5 py-2.5 sm:max-w-sm sm:px-4 sm:py-3 shadow-[0_16px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] ring-1 ring-black/40">
