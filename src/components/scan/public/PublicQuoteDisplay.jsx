@@ -3,7 +3,28 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Share2, Sparkles, BookOpen, X, Gift, Check, Music, Clock, Info, LayoutDashboard } from "lucide-react";
+import {
+  Heart,
+  Share2,
+  Sparkles,
+  BookOpen,
+  X,
+  Gift,
+  Check,
+  Music,
+  Clock,
+  Info,
+  LayoutDashboard,
+  ArrowRight,
+  Leaf,
+  Shield,
+  Sun,
+  Star,
+  Flame,
+  Trophy,
+  Compass,
+  Database,
+} from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import favoriteService from "@/services/favorite-service/favorite.service";
@@ -25,6 +46,33 @@ import { lockBodyScroll } from "@/lib/scrollLock";
 
 const ShareQuoteModal = dynamic(() => import("@/components/public/quote/ShareQuoteModal"), { ssr: false });
 const HowItWorksModal = dynamic(() => import("@/components/public/quote/HowItWorksModal"), { ssr: false });
+
+const renderCategoryCardIcon = (cat, isSelected) => {
+  const iconClass = `h-6 w-6 transition-colors ${
+    isSelected ? "text-[#F3DEC0]" : "text-[#D9C7AE]"
+  }`;
+  if (cat?.iconUrl) {
+    return (
+      <img
+        src={cat.iconUrl}
+        alt=""
+        aria-hidden="true"
+        className="h-6 w-6 object-contain"
+      />
+    );
+  }
+  const key = String(cat?.slug || cat?.name || "").toLowerCase();
+  if (key.includes("love")) return <Heart className={iconClass} strokeWidth={1.6} />;
+  if (key.includes("heal")) return <Leaf className={iconClass} strokeWidth={1.6} />;
+  if (key.includes("wisdom")) return <BookOpen className={iconClass} strokeWidth={1.6} />;
+  if (key.includes("faith")) return <Sun className={iconClass} strokeWidth={1.6} />;
+  if (key.includes("courage")) return <Shield className={iconClass} strokeWidth={1.6} />;
+  if (key.includes("gratitude")) return <Star className={iconClass} strokeWidth={1.6} />;
+  if (key.includes("strength") || key.includes("motiv")) return <Flame className={iconClass} strokeWidth={1.6} />;
+  if (key.includes("success")) return <Trophy className={iconClass} strokeWidth={1.6} />;
+  if (key.includes("inspir")) return <Sparkles className={iconClass} strokeWidth={1.6} />;
+  return <Compass className={iconClass} strokeWidth={1.6} />;
+};
 
 export default function PublicQuoteDisplay({ data, tagCode }) {
   const router = useRouter();
@@ -855,106 +903,173 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                   )}
                 </div>
               ) : giftCeremonyStep === "intro" ? (
-                <div className="flex flex-col items-center max-w-sm">
-                  <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/10 animate-pulse">
-                    <Gift size={26} className="text-white" />
+                <div className="flex flex-col items-center w-full max-w-sm px-2">
+                  <div className="relative mb-6 flex flex-col items-center">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-8 rounded-full bg-[#e6c79c]/15 blur-2xl"
+                    />
+                    <img
+                      src="/logo/white-logo-1.png"
+                      alt="MyInspireTag"
+                      className="relative h-10 w-10 object-contain mb-4 opacity-95"
+                    />
+                    <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFE7DC]/10 border border-[#EFE7DC]/20 shadow-[0_0_28px_rgba(239,231,220,0.18)]">
+                      <Gift size={28} className="text-[#EFE7DC]" strokeWidth={1.7} />
+                    </div>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-light tracking-tight text-white mb-2">
+                  <h2
+                    className="text-3xl sm:text-4xl font-normal tracking-tight text-white leading-[1.15] mb-3"
+                    style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                  >
                     A Gift Message for You
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/70 font-light leading-relaxed mb-6">
-                    Someone special included a personal dedication with your MyInspireTag.
+                  <p className="text-sm text-white/75 font-light leading-relaxed mb-8 max-w-[270px]">
+                    Someone included a personal note with this MyInspireTag.
                   </p>
                   <button
                     type="button"
                     disabled={isOpeningGift}
                     onClick={handleReadGiftMessage}
-                    className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-full bg-white text-black px-7 py-3 text-xs sm:text-sm font-semibold hover:bg-white/90 transition disabled:opacity-70"
+                    className="cursor-pointer inline-flex w-full max-w-[280px] items-center justify-center gap-2.5 rounded-full bg-[#EFE7DC] text-[#1A1714] px-7 py-3.5 text-sm font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.4)] hover:bg-[#F7F1E8] active:scale-[0.98] transition disabled:opacity-70"
                   >
-                    <Gift size={15} />
                     <span>{isOpeningGift ? "Opening..." : "Read Message"}</span>
+                    <ArrowRight size={16} aria-hidden="true" />
                   </button>
+                  <div className="mt-6 inline-flex items-center gap-2 text-xs text-white/55">
+                    <Database size={14} className="text-white/50 shrink-0" aria-hidden="true" />
+                    <span>This message will stay saved in your collection.</span>
+                  </div>
                 </div>
               ) : giftCeremonyStep === "reading" && giftDedication ? (
-                <div className="flex flex-col items-center max-w-md w-full rounded-2xl border border-white/15 bg-neutral-950/90 p-6 text-center shadow-2xl">
-                  <p className="text-[11px] uppercase tracking-widest text-white/55 mb-1">
-                    Personal Message
-                  </p>
-                  <p className="text-xs font-medium text-white/80 mb-4">
-                    From {giftDedication.senderName || "a loved one"}
-                  </p>
-                  <div className="w-full max-h-48 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.04] p-4 mb-6">
-                    <p className="font-serif italic text-base sm:text-lg text-white leading-relaxed whitespace-pre-wrap">
-                      &ldquo;{giftDedication.text}&rdquo;
+                <div className="flex flex-col items-center w-full max-w-sm px-1">
+                  <img
+                    src="/logo/white-logo-1.png"
+                    alt="MyInspireTag"
+                    className="h-8 w-8 object-contain mb-4 opacity-90"
+                  />
+                  <div className="w-full rounded-2xl bg-[#EFE7DC] text-[#1E1A16] p-6 sm:p-7 text-center shadow-[0_20px_50px_rgba(0,0,0,0.55)] mb-5">
+                    <h3
+                      className="text-2xl font-normal tracking-tight text-[#1E1A16] mb-1"
+                      style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                    >
+                      Personal Message
+                    </h3>
+                    <p className="text-xs font-medium text-[#5C5349] pb-3.5 mb-4 border-b border-[#1E1A16]/12">
+                      From {giftDedication.senderName || "a loved one"}
                     </p>
+                    <div className="w-full max-h-52 overflow-y-auto px-1 text-left">
+                      <p
+                        className="text-[15px] sm:text-base text-[#26201A] leading-relaxed whitespace-pre-wrap"
+                        style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                      >
+                        <span className="text-2xl leading-none text-[#8A7D6E] mr-1">&ldquo;</span>
+                        {giftDedication.text}
+                        <span className="text-lg leading-none text-[#8A7D6E] ml-0.5">&rdquo;</span>
+                      </p>
+                    </div>
+                    <div className="mt-5 flex justify-center">
+                      <Heart size={18} className="text-[#8B3A3A] fill-[#8B3A3A]" aria-hidden="true" />
+                    </div>
                   </div>
                   <button
                     type="button"
                     onClick={handleContinueFromGift}
-                    className="cursor-pointer w-full rounded-full bg-white text-black px-6 py-3 text-xs sm:text-sm font-semibold hover:bg-white/90 transition"
+                    className="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#EFE7DC] text-[#1A1714] px-6 py-3.5 text-sm font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.4)] hover:bg-[#F7F1E8] active:scale-[0.98] transition"
                   >
-                    Continue to Your Inspiration
+                    <span>Continue to Your Inspiration</span>
+                    <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </div>
               ) : (
-                <>
-                  {/* Glowing Aura Icon */}
-                  <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
-                    <div className="absolute inset-0 rounded-full bg-white/15 blur-xl animate-pulse" />
-                    <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-neutral-950/80 backdrop-blur-md">
-                      <Sparkles size={22} className="text-white" />
+                <div className="flex flex-col items-center w-full max-w-md px-1">
+                  {!quoteData?.needsCategorySelection && (
+                    <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
+                      <div className="absolute inset-0 rounded-full bg-white/15 blur-xl animate-pulse" />
+                      <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-neutral-950/80 backdrop-blur-md">
+                        <Sparkles size={22} className="text-white" />
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  <h2 className="text-2xl sm:text-3xl font-light tracking-tight text-white drop-shadow-md mb-2">
+                  <h2
+                    className="text-3xl sm:text-4xl font-normal tracking-tight text-white drop-shadow-md leading-[1.15] mb-2.5"
+                    style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                  >
                     {quoteData?.needsCategorySelection ? "Choose Your Inspiration" : "Your inspiration is ready"}
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/70 font-light leading-relaxed mb-5 max-w-[300px]">
+                  <p className="text-xs sm:text-sm text-white/75 font-light leading-relaxed mb-6 max-w-[320px]">
                     {quoteData?.needsCategorySelection
-                      ? "Select a category for your daily quotes."
+                      ? "Choose the category you would like your MyInspireTag to inspire you with each day."
                       : quoteData?.isSubscriber && quoteData?.dailyLimit
                         ? `${quoteData.remainingQuotesToday ?? 0} of ${quoteData.dailyLimit} reveals remaining today`
                         : "Tap below when you are ready for your next quote."}
                   </p>
 
-                  {/* Category Selector (First Scan OR Plus Subscriber) */}
+                  {/* Centralized Category Card Grid (First Scan OR Plus Subscriber) */}
                   {(quoteData?.needsCategorySelection || quoteData?.isSubscriber) && (
-                    <div className="flex flex-wrap items-center justify-center gap-2 mb-6 max-w-sm">
-                      {selectableCategories.map((cat) => (
-                        <button
-                          key={cat._id || cat.slug}
-                          type="button"
-                          onClick={() => setSelectedCategory(cat.slug)}
-                          className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
-                            selectedCategory === cat.slug
-                              ? "bg-white text-black border-white"
-                              : "bg-white/10 text-white border-white/20 hover:bg-white/20"
-                          }`}
-                        >
-                          {cat.name}
-                        </button>
-                      ))}
+                    <div className="grid grid-cols-3 gap-2.5 sm:gap-3 w-full mb-5">
+                      {selectableCategories.map((cat) => {
+                        const isSelected = selectedCategory === cat.slug;
+                        return (
+                          <button
+                            key={cat._id || cat.slug}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => setSelectedCategory(cat.slug)}
+                            className={`cursor-pointer flex flex-col items-center justify-center gap-2 rounded-xl border px-2 py-4 sm:py-5 text-center transition-all duration-200 active:scale-[0.97] ${
+                              isSelected
+                                ? "border-[#E6C79C]/85 bg-[#262018]/95 text-white shadow-[0_0_22px_rgba(230,199,156,0.22)] ring-1 ring-[#E6C79C]/40"
+                                : "border-white/12 bg-[#161513]/85 text-white/85 hover:border-white/30 hover:bg-[#1E1C19]/90"
+                            }`}
+                          >
+                            {renderCategoryCardIcon(cat, isSelected)}
+                            <span className="text-xs sm:text-[13px] font-medium leading-tight line-clamp-2">
+                              {cat.name}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
 
-                  {/* Primary Reveal Button */}
+                  {quoteData?.needsCategorySelection && !quoteData?.isSubscriber && (
+                    <div className="flex items-start gap-2.5 text-left text-[11px] sm:text-xs text-white/65 leading-relaxed mb-6 max-w-[330px]">
+                      <Clock size={16} className="text-white/60 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>
+                        You&apos;ll receive 1 new quote every 24 hours. MyInspireTag+ can choose different categories and get more daily quotes.
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Primary Reveal / Continue Button */}
                   <motion.button
                     type="button"
                     disabled={isRevealing || (quoteData?.needsCategorySelection && !selectedCategory)}
-                    whileHover={!isRevealing ? { scale: 1.03 } : {}}
-                    whileTap={!isRevealing ? { scale: 0.96 } : {}}
+                    whileHover={!isRevealing ? { scale: 1.02 } : {}}
+                    whileTap={!isRevealing ? { scale: 0.97 } : {}}
                     onClick={handleReveal}
-                    className="cursor-pointer group relative inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3 text-xs sm:text-sm font-bold text-black shadow-[0_0_30px_rgba(255,255,255,0.25)] hover:bg-white/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className={`cursor-pointer group relative inline-flex w-full max-w-[340px] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-semibold transition-all duration-200 disabled:opacity-45 disabled:cursor-not-allowed ${
+                      quoteData?.needsCategorySelection
+                        ? selectedCategory
+                          ? "bg-[#EFE7DC] text-[#1A1714] shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[#F7F1E8]"
+                          : "bg-white/20 text-white/80"
+                        : "bg-white text-black shadow-[0_0_30px_rgba(255,255,255,0.25)] hover:bg-white/90"
+                    }`}
                   >
                     {isRevealing ? (
-                      <div className="h-4 w-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Sparkles size={15} className="fill-current text-black" />
-                    )}
-                    <span className="tracking-wide font-bold">
-                      {isRevealing ? "Revealing..." : "Reveal New Quote"}
+                      <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                    ) : !quoteData?.needsCategorySelection ? (
+                      <Sparkles size={15} className="fill-current" />
+                    ) : null}
+                    <span className="tracking-wide">
+                      {isRevealing
+                        ? "Revealing..."
+                        : quoteData?.needsCategorySelection
+                          ? "Continue"
+                          : "Reveal New Quote"}
                     </span>
-                    <Music size={15} className="text-black/80" />
+                    {!quoteData?.needsCategorySelection && <Music size={15} className="text-black/80" />}
                   </motion.button>
 
                   {quoteData?.latestQuote && !quoteData?.needsCategorySelection && (
@@ -967,11 +1082,13 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                     </button>
                   )}
 
-                  <div className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] text-white/50 font-medium">
-                    <Music size={11} className="text-white/70" />
-                    <span>Includes audio experience</span>
-                  </div>
-                </>
+                  {!quoteData?.needsCategorySelection && (
+                    <div className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] text-white/50 font-medium">
+                      <Music size={11} className="text-white/70" />
+                      <span>Includes audio experience</span>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
