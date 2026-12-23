@@ -4,7 +4,7 @@ import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Tag, ShoppingBag, ArrowRight, Sparkles, Info, Gift, CheckCircle2, ExternalLink, X } from "lucide-react";
+import { Tag, ShoppingBag, ArrowRight, Sparkles, Info, Gift, X } from "lucide-react";
 import dynamic from 'next/dynamic';
 import WelcomeCard from './WelcomeCard';
 import LatestInspirationCard from './LatestInspirationCard';
@@ -16,6 +16,7 @@ import { useInvalidateDashboard } from '@/hooks/dashboard/useDashboardOverview';
 import useShareQuote from "@/hooks/useShareQuote";
 import RevealTransition from "@/components/public/quote/RevealTransition";
 import RevealPromptOverlay from "./RevealPromptOverlay";
+import DigitalOnboardingExperience from "./DigitalOnboardingExperience";
 import { resolveLiveDailyUsage, getNextResetTimestamp } from '@/lib/utils/cooldown.utils';
 import toast from 'react-hot-toast';
 
@@ -243,18 +244,22 @@ export default function DashboardHome({
   const [showRevealTransition, setShowRevealTransition] = useState(false);
   const [showTrialModal, setShowTrialModal] = useState(false);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
+  const [digitalOnboardingStep, setDigitalOnboardingStep] = useState(null);
+  const digitalOnboardingShownRef = useRef(false);
 
-  // Close the 3-free-reveals modal on Escape key
+  // Show Digital-Only first experience once for newly registered digital-only users (0 reveals used)
   useEffect(() => {
-    if (!showTrialModal) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setShowTrialModal(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showTrialModal]);
+    if (digitalOnboardingShownRef.current) return;
+    if (
+      effectiveDailyUsage?.isDigitalOnly &&
+      !effectiveDailyUsage?.isTrialExhausted &&
+      (effectiveDailyUsage?.digitalTrialUsed ?? 0) === 0 &&
+      !hasReceivedQuote
+    ) {
+      digitalOnboardingShownRef.current = true;
+      setDigitalOnboardingStep('welcome');
+    }
+  }, [effectiveDailyUsage, hasReceivedQuote]);
 
   // Selecting a category or tapping Inspire opens an explicit Reveal prompt
   // and NEVER consumes a reveal until the user explicitly presses "Reveal New Quote".
@@ -467,89 +472,8 @@ export default function DashboardHome({
         />
       )}
 
-      {/* Physical Tag Ownership Summary OR Empty Onboarding Banner */}
-      {statistics?.hasAssignedTags || (Array.isArray(ownedTags) && ownedTags.length > 0) ? (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="w-full bg-white dark:bg-[#0c121e]/80 border border-neutral-100 dark:border-neutral-800/80 shadow-sm rounded-xl p-4 sm:p-6 transition-colors space-y-4"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-md sm:rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                <Tag className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100 leading-snug">
-                    {(statistics?.assignedTagsCount || ownedTags.length) === 1
-                      ? "Your MyInspireTag"
-                      : "Your MyInspireTags"}
-                  </h3>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wide uppercase px-2.5 py-0.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
-                    <CheckCircle2 className="w-3 h-3" />
-                    {statistics?.assignedTagsCount || ownedTags.length} Active
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Tap or scan any of your connected physical tags to reveal daily inspiration.
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/dashboard/user/my-qr"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 px-4 py-2 text-xs sm:text-[13px] font-semibold text-neutral-800 dark:text-neutral-200 transition-colors shrink-0 w-full sm:w-auto"
-            >
-              <span>Manage Tags</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {Array.isArray(ownedTags) && ownedTags.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
-              {ownedTags.slice(0, 6).map((tag, idx) => (
-                <Link
-                  key={tag.id || tag._id || tag.tagCode || `tag-${idx}`}
-                  href={`/t/${encodeURIComponent(tag.tagCode)}`}
-                  className="group flex items-center justify-between gap-3 rounded-md border border-neutral-150 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 hover:border-amber-300/70 dark:hover:border-amber-700/60 px-3.5 py-2.5 transition-all"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-xs sm:text-[13px] font-semibold text-neutral-900 dark:text-neutral-100 truncate">
-                        {tag.tagCode}
-                      </span>
-                      {tag.isClaimedGift && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 shrink-0">
-                          <Gift className="w-2.5 h-2.5" />
-                          Gift
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 capitalize">
-                      {tag.status || "active"}
-                      {tag.defaultCategory ? ` · ${tag.defaultCategory}` : ""}
-                    </p>
-                  </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-neutral-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 shrink-0 transition-colors" />
-                </Link>
-              ))}
-            </div>
-          )}
-
-          {ownedTags.length > 6 && (
-            <div className="pt-1 text-right">
-              <Link
-                href="/dashboard/user/my-qr"
-                className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline"
-              >
-                View all {ownedTags.length} connected tags →
-              </Link>
-            </div>
-          )}
-        </motion.div>
-      ) : (
+      {/* Empty Onboarding Banner (shown only when user has no physical tag yet) */}
+      {!(statistics?.hasAssignedTags || (Array.isArray(ownedTags) && ownedTags.length > 0)) && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -647,55 +571,23 @@ export default function DashboardHome({
         onCooldownExpired={invalidateDashboard}
       />
 
-      {/* Digital Trial Exhausted Modal (Continue with MyInspireTag+ or Get a Physical Tag) */}
-      {showTrialModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="trial-exhausted-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
-          onClick={() => setShowTrialModal(false)}
-        >
-          <div
-            className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setShowTrialModal(false)}
-              aria-label="Close modal"
-              className="absolute top-3.5 right-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground-secondary hover:text-foreground hover:bg-muted transition cursor-pointer"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <h3
-              id="trial-exhausted-modal-title"
-              className="pr-8 text-lg font-semibold text-foreground mb-2"
-            >
-              You&apos;ve completed your 3 free reveals
-            </h3>
-            <p className="text-xs sm:text-sm text-foreground-secondary leading-relaxed mb-5">
-              Continue receiving daily inspiration with MyInspireTag+ or connect a physical MyInspireTag for a daily tap-to-reveal experience.
-            </p>
-            <div className="flex flex-col gap-2.5">
-              <Link
-                href="/dashboard/user/premium"
-                onClick={() => setShowTrialModal(false)}
-                className="flex h-11 items-center justify-center rounded-md bg-foreground text-background text-xs sm:text-sm font-semibold hover:opacity-90 transition"
-              >
-                Continue with MyInspireTag+
-              </Link>
-              <Link
-                href="/shop"
-                onClick={() => setShowTrialModal(false)}
-                className="flex h-11 items-center justify-center rounded-md border border-border bg-background text-xs sm:text-sm font-semibold text-foreground hover:bg-muted transition"
-              >
-                Get a Physical Tag
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Digital-Only Onboarding & Trial Exhaustion Experience */}
+      <DigitalOnboardingExperience
+        mode={showTrialModal ? 'exhausted' : digitalOnboardingStep}
+        trialLimit={effectiveDailyUsage?.digitalTrialLimit ?? 3}
+        trialRemaining={effectiveDailyUsage?.digitalTrialRemaining ?? 3}
+        isReceiving={receiveQuote.isPending}
+        onStartTrial={() => setDigitalOnboardingStep('intro')}
+        onRevealFirst={() => {
+          setDigitalOnboardingStep(null);
+          executeExplicitReveal({ slug: 'inspiration', name: 'Inspiration' });
+        }}
+        onLearnMore={() => setShowHowItWorks(true)}
+        onDismiss={() => {
+          setDigitalOnboardingStep(null);
+          setShowTrialModal(false);
+        }}
+      />
 
       {showHowItWorks && (
         <HowItWorksModal isOpen={showHowItWorks} onClose={() => setShowHowItWorks(false)} />

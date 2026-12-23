@@ -14,7 +14,6 @@ import {
   Music,
   Clock,
   Info,
-  LayoutDashboard,
   ArrowRight,
   Database,
 } from "lucide-react";
@@ -84,16 +83,10 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   const [isOpeningGift, setIsOpeningGift] = useState(false);
 
   const selectableCategories = useMemo(() => {
-    if (Array.isArray(quoteData?.availableCategories) && quoteData.availableCategories.length > 0) {
+    if (Array.isArray(quoteData?.availableCategories)) {
       return quoteData.availableCategories;
     }
-    return [
-      { slug: "love", name: "Love" },
-      { slug: "strength", name: "Strength" },
-      { slug: "healing", name: "Healing" },
-      { slug: "faith", name: "Faith" },
-      { slug: "gratitude", name: "Gratitude" },
-    ];
+    return [];
   }, [quoteData?.availableCategories]);
 
   const handleReadGiftMessage = () => {
@@ -987,11 +980,16 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
               ) : (
                 <div className="flex flex-col items-center w-full max-w-md px-1">
                   {!quoteData?.needsCategorySelection && (
-                    <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
-                      <div className="absolute inset-0 rounded-full bg-white/15 blur-xl animate-pulse" />
-                      <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-neutral-950/80 backdrop-blur-md">
-                        <Sparkles size={22} className="text-white" />
-                      </div>
+                    <div className="relative mb-6 flex flex-col items-center">
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-8 rounded-full bg-[#e6c79c]/15 blur-2xl"
+                      />
+                      <img
+                        src="/logo/white-logo-1.png"
+                        alt="MyInspireTag"
+                        className="relative h-11 w-11 object-contain drop-shadow-[0_2px_14px_rgba(230,199,156,0.35)]"
+                      />
                     </div>
                   )}
 
@@ -1001,12 +999,12 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                   >
                     {quoteData?.needsCategorySelection ? "Choose Your Inspiration" : "Your inspiration is ready"}
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/75 font-light leading-relaxed mb-6 max-w-[320px]">
+                  <p className="text-xs sm:text-sm text-white/75 font-light leading-relaxed mb-7 max-w-[320px]">
                     {quoteData?.needsCategorySelection
                       ? "Choose the category you would like your MyInspireTag to inspire you with each day."
                       : quoteData?.isSubscriber && quoteData?.dailyLimit
                         ? `${quoteData.remainingQuotesToday ?? 0} of ${quoteData.dailyLimit} reveals remaining today`
-                        : "Tap below when you are ready for your next quote."}
+                        : "A new quote is available for you today."}
                   </p>
 
                   {/* Centralized Category Card Grid (First Scan OR Plus Subscriber) */}
@@ -1044,7 +1042,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                     <div className="flex items-start gap-2.5 text-left text-[11px] sm:text-xs text-white/65 leading-relaxed mb-6 max-w-[330px]">
                       <Clock size={16} className="text-white/60 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
-                        You&apos;ll receive 1 new quote every 24 hours. MyInspireTag+ can choose different categories and get more daily quotes.
+                        You&apos;ll receive {quoteData?.dailyLimit || 1} new quote every 24 hours. MyInspireTag+ can choose different categories and get more daily quotes.
                       </span>
                     </div>
                   )}
@@ -1052,23 +1050,25 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                   {/* Primary Reveal / Continue Button */}
                   <motion.button
                     type="button"
-                    disabled={isRevealing || (quoteData?.needsCategorySelection && !selectedCategory)}
-                    whileHover={!isRevealing ? { scale: 1.02 } : {}}
-                    whileTap={!isRevealing ? { scale: 0.97 } : {}}
+                    disabled={
+                      isRevealing ||
+                      isLimitReached ||
+                      (quoteData?.needsCategorySelection && !selectedCategory)
+                    }
+                    whileHover={!isRevealing && !isLimitReached ? { scale: 1.02 } : {}}
+                    whileTap={!isRevealing && !isLimitReached ? { scale: 0.97 } : {}}
                     onClick={handleReveal}
                     className={`cursor-pointer group relative inline-flex w-full max-w-[340px] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-semibold transition-all duration-200 disabled:opacity-45 disabled:cursor-not-allowed ${
                       quoteData?.needsCategorySelection
                         ? selectedCategory
                           ? "bg-[#EFE7DC] text-[#1A1714] shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[#F7F1E8]"
                           : "bg-white/20 text-white/80"
-                        : "bg-white text-black shadow-[0_0_30px_rgba(255,255,255,0.25)] hover:bg-white/90"
+                        : "bg-[#EFE7DC] text-[#1A1714] shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[#F7F1E8]"
                     }`}
                   >
-                    {isRevealing ? (
+                    {isRevealing && (
                       <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                    ) : !quoteData?.needsCategorySelection ? (
-                      <Sparkles size={15} className="fill-current" />
-                    ) : null}
+                    )}
                     <span className="tracking-wide">
                       {isRevealing
                         ? "Revealing..."
@@ -1076,23 +1076,29 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                           ? "Continue"
                           : "Reveal New Quote"}
                     </span>
-                    {!quoteData?.needsCategorySelection && <Music size={15} className="text-black/80" />}
+                    {!quoteData?.needsCategorySelection && !isRevealing && (
+                      <ArrowRight size={16} aria-hidden="true" />
+                    )}
                   </motion.button>
 
                   {quoteData?.latestQuote && !quoteData?.needsCategorySelection && (
                     <button
                       type="button"
                       onClick={handleViewCurrentQuote}
-                      className="mt-3 cursor-pointer inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-6 py-2 text-xs font-medium text-white transition"
+                      className="mt-3 cursor-pointer inline-flex w-full max-w-[340px] items-center justify-center rounded-full border border-white/25 bg-white/5 hover:bg-white/15 px-7 py-3 text-sm font-medium text-white transition"
                     >
                       View Current Quote
                     </button>
                   )}
 
-                  {!quoteData?.needsCategorySelection && (
-                    <div className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] text-white/50 font-medium">
-                      <Music size={11} className="text-white/70" />
-                      <span>Includes audio experience</span>
+                  {!quoteData?.needsCategorySelection && formattedCountdown && (
+                    <div className="mt-6 flex flex-col items-center gap-1">
+                      <span className="text-[11px] uppercase tracking-[0.16em] text-white/55">
+                        Next quote available in
+                      </span>
+                      <span className="font-mono text-base font-semibold tracking-widest text-[#F3DEC0]">
+                        {formattedCountdown}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -1376,18 +1382,8 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
               </div>
             )}
 
-          {/* Post-reveal Dashboard CTA for signed-in users */}
-          <div className="mt-2.5 text-center">
-            {user ? (
-              <button
-                type="button"
-                onClick={() => router.push("/dashboard/user")}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-black hover:bg-white/90 text-xs font-semibold transition cursor-pointer shadow-sm"
-              >
-                <LayoutDashboard size={12} />
-                <span>Go to Dashboard</span>
-              </button>
-            ) : (
+          {!user && (
+            <div className="mt-2.5 text-center">
               <button
                 onClick={() => goToAuth("login")}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/25 hover:border-amber-400/50 text-xs text-white hover:text-amber-300 transition-all font-medium cursor-pointer shadow-sm"
@@ -1395,8 +1391,8 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                 <Sparkles size={11} className="text-amber-400" />
                 <span>Sign in to save quotes to your collection</span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </footer>
 
