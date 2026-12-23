@@ -923,40 +923,62 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                   </div>
                 </div>
               ) : giftCeremonyStep === "reading" && giftDedication ? (
-                <div className="flex flex-col items-center w-full max-w-sm px-1">
-                  <img
-                    src="/logo/white-logo-1.png"
-                    alt="MyInspireTag"
-                    className="h-8 w-8 object-contain mb-4 opacity-90"
+                <div className="relative flex flex-col items-center w-full max-w-[380px] px-1">
+                  {/* Subtle warm champagne-gold radial aura behind the card */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-x-6 top-8 bottom-12 rounded-full bg-[#e6c79c]/14 blur-3xl"
                   />
-                  <div className="w-full rounded-2xl bg-[#EFE7DC] text-[#1E1A16] p-6 sm:p-7 text-center shadow-[0_20px_50px_rgba(0,0,0,0.55)] mb-5">
-                    <h3
-                      className="text-2xl font-normal tracking-tight text-[#1E1A16] mb-1"
-                      style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-                    >
-                      Personal Message
-                    </h3>
-                    <p className="text-xs font-medium text-[#5C5349] pb-3.5 mb-4 border-b border-[#1E1A16]/12">
-                      From {giftDedication.senderName || "a loved one"}
-                    </p>
-                    <div className="w-full max-h-52 overflow-y-auto px-1 text-left">
-                      <p
-                        className="text-[15px] sm:text-base text-[#26201A] leading-relaxed whitespace-pre-wrap"
+
+                  {/* Brand Mark */}
+                  <div className="relative z-10 flex flex-col items-center mb-5">
+                    <img
+                      src="/logo/white-logo-1.png"
+                      alt="MyInspireTag"
+                      className="h-11 w-11 object-contain drop-shadow-[0_2px_14px_rgba(230,199,156,0.35)]"
+                    />
+                  </div>
+
+                  {/* Premium Ivory Message Card with Champagne-Gold Hairline Border */}
+                  <div className="relative z-10 w-full rounded-[22px] bg-[#F4EDE2] border border-[#D6B98C]/55 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] mb-6">
+                    <div className="w-full rounded-[17px] border border-[#C9A875]/30 px-6 py-7 sm:px-7 sm:py-8 text-center">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8C7355] mb-1.5">
+                        A Personal Note
+                      </p>
+                      <h3
+                        className="text-[26px] sm:text-[28px] font-normal tracking-tight text-[#1B1713] leading-tight mb-1.5"
                         style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
                       >
-                        <span className="text-2xl leading-none text-[#8A7D6E] mr-1">&ldquo;</span>
-                        {giftDedication.text}
-                        <span className="text-lg leading-none text-[#8A7D6E] ml-0.5">&rdquo;</span>
+                        Personal Message
+                      </h3>
+                      <p className="text-[13px] italic text-[#665949] pb-4 mb-5 border-b border-[#C9A875]/35">
+                        From {giftDedication.senderName || "a loved one"}
                       </p>
-                    </div>
-                    <div className="mt-5 flex justify-center">
-                      <Heart size={18} className="text-[#8B3A3A] fill-[#8B3A3A]" aria-hidden="true" />
+
+                      <div className="w-full max-h-56 overflow-y-auto px-1 text-center">
+                        <p
+                          className="text-[16px] sm:text-[17px] text-[#241E18] leading-[1.7] whitespace-pre-wrap"
+                          style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                        >
+                          <span className="text-3xl leading-none text-[#B89B72] align-top mr-1">&ldquo;</span>
+                          {giftDedication.text}
+                          <span className="text-xl leading-none text-[#B89B72] ml-0.5">&rdquo;</span>
+                        </p>
+                      </div>
+
+                      <div className="mt-6 flex items-center justify-center gap-3">
+                        <span className="h-px w-8 bg-[#C9A875]/45" aria-hidden="true" />
+                        <Heart size={16} className="text-[#8B3A3A] fill-[#8B3A3A]" aria-hidden="true" />
+                        <span className="h-px w-8 bg-[#C9A875]/45" aria-hidden="true" />
+                      </div>
                     </div>
                   </div>
+
+                  {/* Premium Warm Champagne CTA */}
                   <button
                     type="button"
                     onClick={handleContinueFromGift}
-                    className="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#EFE7DC] text-[#1A1714] px-6 py-3.5 text-sm font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.4)] hover:bg-[#F7F1E8] active:scale-[0.98] transition"
+                    className="relative z-10 cursor-pointer inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#F2E7D8] via-[#EADAC5] to-[#E2CEB3] border border-[#D6B98C]/60 text-[#1A1612] px-7 py-3.5 text-sm font-semibold tracking-wide shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                   >
                     <span>Continue to Your Inspiration</span>
                     <ArrowRight size={16} aria-hidden="true" />
