@@ -60,7 +60,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   const [showHowItWorks, setShowHowItWorks] = useState(false);
   const [showRevealTransition, setShowRevealTransition] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(
-    () => quoteData?.defaultCategory || (quoteData?.isSubscriber ? "surprise-me" : "")
+    () => quoteData?.defaultCategory || ""
   );
   // Gifted first-scan ceremony state: "intro" -> "reading" -> "done"
   const [giftCeremonyStep, setGiftCeremonyStep] = useState(
@@ -146,6 +146,9 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   useEffect(() => {
     if (data) {
       setQuoteData(data);
+      if (data.giftCeremonyPending) {
+        setGiftCeremonyStep((prev) => (prev === "done" ? "intro" : prev));
+      }
       if (shouldRestoreRevealedQuote(data)) {
         setIsRevealed(true);
       }
@@ -917,19 +920,6 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                   {/* Category Selector (First Scan OR Plus Subscriber) */}
                   {(quoteData?.needsCategorySelection || quoteData?.isSubscriber) && (
                     <div className="flex flex-wrap items-center justify-center gap-2 mb-6 max-w-sm">
-                      {quoteData?.isSubscriber && (
-                        <button
-                          type="button"
-                          onClick={() => setSelectedCategory("surprise-me")}
-                          className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
-                            selectedCategory === "surprise-me"
-                              ? "bg-white text-black border-white"
-                              : "bg-white/10 text-white border-white/20 hover:bg-white/20"
-                          }`}
-                        >
-                          Surprise Me
-                        </button>
-                      )}
                       {selectableCategories.map((cat) => (
                         <button
                           key={cat._id || cat.slug}

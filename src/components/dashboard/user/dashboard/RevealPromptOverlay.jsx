@@ -26,7 +26,6 @@ import {
 
 function getCategoryLucideIcon(slugOrName) {
   const key = String(slugOrName || '').toLowerCase();
-  if (key.includes('surprise')) return Sparkles;
   if (key.includes('wisdom')) return BookOpen;
   if (key.includes('love')) return Heart;
   if (key.includes('courage')) return Shield;
@@ -334,33 +333,12 @@ export default function RevealPromptOverlay({
                   </h2>
 
                   <p className="text-sm sm:text-base text-white/75 font-light tracking-wide max-w-md mb-7 sm:mb-9">
-                    Choose a category or let us surprise you.
+                    Choose a category for your inspiration.
                   </p>
 
                   {showCategoryGrid && (
                     <div className="w-full max-w-2xl mb-6 sm:mb-7">
                       <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
-                        {(() => {
-                          const isSelected = selectedCategory?.slug === 'surprise-me';
-                          return (
-                            <button
-                              type="button"
-                              onClick={() => onSelectCategory({ slug: 'surprise-me', name: 'Surprise Me' })}
-                              className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 sm:px-6 sm:py-3.5 text-xs sm:text-sm font-medium border backdrop-blur-md transition-all duration-200 cursor-pointer active:scale-[0.98] ${
-                                isSelected
-                                  ? 'border-amber-300/85 bg-amber-300/20 text-white shadow-[0_0_26px_rgba(251,191,36,0.28)] ring-1 ring-amber-200/40'
-                                  : 'border-white/18 bg-white/[0.08] text-white/85 hover:bg-white/[0.15] hover:border-white/35'
-                              }`}
-                            >
-                              <Sparkles
-                                className={`h-4 w-4 shrink-0 ${isSelected ? 'text-amber-300' : 'text-amber-200/80'}`}
-                                aria-hidden="true"
-                              />
-                              <span className="truncate">Surprise Me</span>
-                            </button>
-                          );
-                        })()}
-
                         {categories.map((cat, idx) => {
                           const isSelected = selectedCategory?.slug === cat.slug;
                           const IconComp = getCategoryLucideIcon(cat.slug || cat.name);
