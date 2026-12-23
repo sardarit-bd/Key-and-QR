@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import api from "@/lib/api";
-import ScanLoadingScreen from "@/components/scan/public/ScanLoadingScreen";
+import MyInspireTagLoader from "@/components/loading/MyInspireTagLoader";
 import PublicQuoteDisplay from "@/components/scan/public/PublicQuoteDisplay";
 import InvalidQrScreen from "@/components/scan/public/InvalidQrScreen";
 import InactiveQrScreen from "@/components/scan/public/InactiveQrScreen";
@@ -126,8 +126,8 @@ export default function PublicScanPage() {
 
     if (status === "loading") {
         return (
-            <div className="min-h-screen w-full bg-black overscroll-none select-none">
-                <ScanLoadingScreen message="Awakening your inspiration..." />
+            <div className="min-h-screen w-full bg-[#0B0B0B] overscroll-none select-none">
+                <MyInspireTagLoader fullScreen={true} />
             </div>
         );
     }

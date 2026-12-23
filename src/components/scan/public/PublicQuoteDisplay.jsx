@@ -16,15 +16,9 @@ import {
   Info,
   LayoutDashboard,
   ArrowRight,
-  Leaf,
-  Shield,
-  Sun,
-  Star,
-  Flame,
-  Trophy,
-  Compass,
   Database,
 } from "lucide-react";
+import { CategoryIcon } from "@/components/dashboard/admin/categories/categoryIconRegistry";
 import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import favoriteService from "@/services/favorite-service/favorite.service";
@@ -46,33 +40,6 @@ import { lockBodyScroll } from "@/lib/scrollLock";
 
 const ShareQuoteModal = dynamic(() => import("@/components/public/quote/ShareQuoteModal"), { ssr: false });
 const HowItWorksModal = dynamic(() => import("@/components/public/quote/HowItWorksModal"), { ssr: false });
-
-const renderCategoryCardIcon = (cat, isSelected) => {
-  const iconClass = `h-6 w-6 transition-colors ${
-    isSelected ? "text-[#F3DEC0]" : "text-[#D9C7AE]"
-  }`;
-  if (cat?.iconUrl) {
-    return (
-      <img
-        src={cat.iconUrl}
-        alt=""
-        aria-hidden="true"
-        className="h-6 w-6 object-contain"
-      />
-    );
-  }
-  const key = String(cat?.slug || cat?.name || "").toLowerCase();
-  if (key.includes("love")) return <Heart className={iconClass} strokeWidth={1.6} />;
-  if (key.includes("heal")) return <Leaf className={iconClass} strokeWidth={1.6} />;
-  if (key.includes("wisdom")) return <BookOpen className={iconClass} strokeWidth={1.6} />;
-  if (key.includes("faith")) return <Sun className={iconClass} strokeWidth={1.6} />;
-  if (key.includes("courage")) return <Shield className={iconClass} strokeWidth={1.6} />;
-  if (key.includes("gratitude")) return <Star className={iconClass} strokeWidth={1.6} />;
-  if (key.includes("strength") || key.includes("motiv")) return <Flame className={iconClass} strokeWidth={1.6} />;
-  if (key.includes("success")) return <Trophy className={iconClass} strokeWidth={1.6} />;
-  if (key.includes("inspir")) return <Sparkles className={iconClass} strokeWidth={1.6} />;
-  return <Compass className={iconClass} strokeWidth={1.6} />;
-};
 
 export default function PublicQuoteDisplay({ data, tagCode }) {
   const router = useRouter();
@@ -221,7 +188,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
       if (quoteData.canReveal === false && (!quoteData.latestQuote || quoteData.dailyLimitReached)) {
         setIsLimitReached(true);
       }
-      if (quoteData.isPersonalMessage || (quoteData.latestQuote && !quoteData.canReveal)) {
+      if (!quoteData.giftCeremonyPending && shouldRestoreRevealedQuote(quoteData)) {
         setIsRevealed(true);
       }
     }
@@ -306,7 +273,13 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
   const quoteText = activeQuote?.quote || activeQuote?.text || "";
   const quoteAuthor = activeQuote?.author;
-  const category = isPersonalMessage ? "personal" : (activeQuote?.category || quoteData?.category || "inspire");
+  const resolvedQuoteCategory =
+    activeQuote?.category ||
+    selectedCategory ||
+    quoteData?.defaultCategory ||
+    quoteData?.category ||
+    "inspire";
+  const category = activeQuote?.isPersonalGift ? "personal" : resolvedQuoteCategory;
 
   const audioTrack = useMemo(() => {
     const findAudioEl = (elements) =>
@@ -520,6 +493,14 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
         toast.error("Connection lost. Please check your internet and tap to reveal.", {
           id: "reveal-quote-network-error-toast",
         });
+      } else if (err.response?.data?.code === "CATEGORY_NO_QUOTES_AVAILABLE") {
+        toast.error(
+          err.response?.data?.message ||
+            "No quotes available in this category right now. Please choose another category.",
+          {
+            id: "category-no-quotes-toast",
+          }
+        );
       } else {
         const msg = err.response?.data?.message || "Failed to reveal today's quote. Please try again.";
         toast.error(msg, {
@@ -1023,7 +1004,11 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                                 : "border-white/12 bg-[#161513]/85 text-white/85 hover:border-white/30 hover:bg-[#1E1C19]/90"
                             }`}
                           >
-                            {renderCategoryCardIcon(cat, isSelected)}
+                            <CategoryIcon
+                              category={cat}
+                              size={24}
+                              color={isSelected ? "#F3DEC0" : "#D9C7AE"}
+                            />
                             <span className="text-xs sm:text-[13px] font-medium leading-tight line-clamp-2">
                               {cat.name}
                             </span>
