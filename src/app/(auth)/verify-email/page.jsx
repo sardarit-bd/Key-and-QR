@@ -2,11 +2,13 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { MailCheck, RefreshCw, ShieldCheck, ArrowRight } from "lucide-react";
 import authService from "@/services/auth.service";
 import { useAuthStore } from "@/store/authStore";
+import { DASHBOARD_KEYS } from "@/hooks/dashboard/dashboardOverview.utils";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function VerifyEmailPage() {
@@ -20,6 +22,7 @@ export default function VerifyEmailPage() {
 function VerifyEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const { user, setUser } = useAuthStore();
 
   const rawRedirect = searchParams.get("redirect") || "/dashboard/user";
@@ -91,6 +94,7 @@ function VerifyEmailContent() {
       if (verifiedUser) {
         setUser(verifiedUser);
       }
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.overview });
 
       const claimed = res?.data?.guestClaimResult;
       if (claimed && (claimed.ordersClaimed > 0 || claimed.tagsClaimed > 0)) {

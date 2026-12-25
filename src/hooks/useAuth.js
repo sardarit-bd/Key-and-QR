@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/authStore";
+import { DASHBOARD_KEYS } from "@/hooks/dashboard/dashboardOverview.utils";
 import authService from "@/services/auth.service";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -71,8 +72,9 @@ export function useLoginMutation() {
             return result;
         },
         onSuccess: (data, variables) => {
-            // Update React Query cache
+            // Update React Query cache and invalidate dashboard overview for fresh user data
             queryClient.setQueryData(authKeys.user, data.user);
+            queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.overview });
             
             toast.success("Welcome back! 🎉", { id: "auth-login-toast", duration: 3500 });
             
@@ -119,6 +121,7 @@ export function useRegisterMutation() {
         },
         onSuccess: (data, variables) => {
             queryClient.setQueryData(authKeys.user, data.user);
+            queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.overview });
             toast.success("Account created successfully! 🎉", { id: "auth-register-toast", duration: 3500 });
             
             if (data.tagClaimResult && (!data.tagClaimResult.claimed || data.tagClaimResult.reason === "ALREADY_OWNED")) {
