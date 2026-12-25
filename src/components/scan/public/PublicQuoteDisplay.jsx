@@ -34,7 +34,7 @@ import useShareQuote from "@/hooks/useShareQuote";
 import dynamic from "next/dynamic";
 import GiftDedicationCard from "@/components/common/GiftDedicationCard";
 import RevealTransition from "@/components/public/quote/RevealTransition";
-import { shouldRestoreRevealedQuote } from "./quoteRevealPersistence.utils";
+import { shouldRestoreRevealedQuote, resolveQuoteRenderMode } from "./quoteRevealPersistence.utils";
 import { lockBodyScroll } from "@/lib/scrollLock";
 
 const ShareQuoteModal = dynamic(() => import("@/components/public/quote/ShareQuoteModal"), { ssr: false });
@@ -525,6 +525,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
   const hasRenderedImage = Boolean(renderedDesktopUrl || renderedMobileUrl);
   const isVisualQuote = Boolean(hasFabricCanvas || hasRenderedImage);
+  const quoteRenderMode = resolveQuoteRenderMode(activeQuote, quoteData);
 
   // Comprehensive image resolution
   const resolvedBgUrl = useMemo(() => {
@@ -1161,9 +1162,9 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
         </div>
       </header>
 
-      {/* Center Typography (Rendered ONLY for text-only quotes) */}
+      {/* Center Typography (Rendered ONLY for text-only quotes with actual text, or clean fallback if unavailable) */}
       <main className="relative z-10 flex-1 w-full h-full flex flex-col justify-center items-center text-center px-4 sm:px-8 pt-20 pb-36 sm:pt-24 sm:pb-40 my-auto pointer-events-none">
-        {!isVisualQuote && (
+        {quoteRenderMode === "text" && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={isRevealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
@@ -1196,6 +1197,21 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                 <div className="h-px w-4 sm:w-6 bg-amber-400/40" />
               </div>
             )}
+          </motion.div>
+        )}
+        {quoteRenderMode === "unavailable" && isRevealed && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-center items-center max-w-md mx-auto w-full px-6 py-6 rounded-xl bg-neutral-950/60 backdrop-blur-md border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.6)] pointer-events-auto"
+          >
+            <p className="text-white/90 text-base font-medium mb-1.5">
+              Quote content is currently unavailable
+            </p>
+            <p className="text-white/60 text-xs sm:text-sm font-light leading-relaxed">
+              Please refresh this page or scan your MyInspireTag again.
+            </p>
           </motion.div>
         )}
       </main>
