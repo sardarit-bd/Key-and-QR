@@ -63,6 +63,10 @@ export const protectedPatterns = [
     "/dashboard",
     "/dashboard/:path*",
 
+    // Standalone Admin routes
+    "/admin",
+    "/admin/:path*",
+
     // Inspiration (authenticated only)
     "/inspiration",
     "/inspiration/:path*",

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import Sidebar from "@/components/dashboard/user/layout/Sidebar";
 import DashboardTopHeader from "@/components/dashboard/shared/DashboardTopHeader";
 import BottomTabBar from "@/components/dashboard/user/layout/BottomTabBar";
@@ -47,8 +47,9 @@ function DashboardSkeleton() {
 }
 
 export default function UserDashboardLayout({ children }) {
-  const { user, isInitialized, isAuthenticated } = useAuthStore();
+  const { user, isInitialized } = useAuthStore();
   const router = useRouter();
+  const pathname = usePathname();
   const [hydrated, setHydrated] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -60,14 +61,22 @@ export default function UserDashboardLayout({ children }) {
     setHydrated(true);
   }, []);
 
-  // Admin guard: Admins should not access user dashboard
+  // Auth & role guard: redirect unauthenticated users to login and admins to admin panel
   useEffect(() => {
-    if (hydrated && isInitialized && isAuthenticated && user?.role === 'admin') {
+    if (!hydrated || !isInitialized) return;
+
+    if (!user) {
+      const redirectParam = pathname ? `?redirect=${encodeURIComponent(pathname)}` : '';
+      router.replace(`/login${redirectParam}`);
+      return;
+    }
+
+    if (user.role === 'admin') {
       router.replace('/dashboard/admin');
     }
-  }, [hydrated, isInitialized, isAuthenticated, user, router]);
+  }, [hydrated, isInitialized, user, pathname, router]);
 
-  const showSkeleton = !hydrated || (isInitialized && isAuthenticated && user?.role === 'admin');
+  const showSkeleton = !hydrated || !isInitialized || !user || user.role === 'admin';
 
   return (
     <ThemeProvider themeId={THEME_IDS.USER_DASHBOARD}>

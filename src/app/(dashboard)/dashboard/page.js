@@ -22,12 +22,24 @@ async function getUserRoleFromCookie() {
 /**
  * /dashboard → role-aware redirect:
  * - Admin → /dashboard/admin
- * - User → /dashboard/user
+ * - Authenticated User → /dashboard/user
+ * - Expired accessToken with refreshToken → /dashboard/user (layout shows skeleton while client refreshes)
+ * - Unauthenticated (no valid token and no refreshToken) → /login
  */
 export default async function NewDashboardPage() {
+  const cookieStore = await cookies();
   const role = await getUserRoleFromCookie();
   if (role === 'admin') {
     redirect('/dashboard/admin');
   }
-  redirect('/dashboard/user');
+  if (role) {
+    redirect('/dashboard/user');
+  }
+
+  const hasRefreshToken = Boolean(cookieStore.get('refreshToken')?.value);
+  if (hasRefreshToken) {
+    redirect('/dashboard/user');
+  }
+
+  redirect('/login?redirect=%2Fdashboard');
 }

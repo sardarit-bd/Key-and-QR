@@ -3,9 +3,14 @@
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 import { Play, Pause } from 'lucide-react';
 import { stopAllAudio, STOP_ALL_AUDIO_EVENT } from '@/lib/audioCoordinator';
-
-// Standard 44-byte silent PCM WAV data URI used to pre-warm and unlock mobile audio contexts on user gesture
-const SILENT_AUDIO_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+import {
+  SILENT_AUDIO_URI,
+  clampVolume,
+  isSilentOrEmptySource,
+  syncMediaSource,
+  playMediaSafely,
+  cleanupMediaElement,
+} from './visualQuoteAudio.utils';
 
 const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
   track,
@@ -17,7 +22,10 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
   // Initialize to false by default to prevent UI desync if browser blocks autoplay
   const [isPlaying, setIsPlaying] = useState(false);
   const mediaRef = useRef(null);
-  const prevSourceRef = useRef(track?.source);
+  const playbackStateRef = useRef({
+    prevSource: track?.source || null,
+    autoplaySource: null,
+  });
   const instanceIdRef = useRef(`audio_${Math.random().toString(36).substring(2, 9)}_${Date.now()}`);
   const rafIdRef = useRef(null);
 
@@ -37,12 +45,6 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
       cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = null;
     }
-  }, []);
-
-  const clampVolume = useCallback((value, fallback = 1) => {
-    const num = Number(value);
-    if (!Number.isFinite(num)) return fallback;
-    return Math.min(1, Math.max(0, num));
   }, []);
 
   // Smooth 200ms audio gain / volume ramp-up to eliminate pops and harsh starts
@@ -71,7 +73,7 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
     } catch {
       media.volume = safeTarget;
     }
-  }, [cancelFade, clampVolume]);
+  }, [cancelFade]);
 
   // Global Audio Coordinator Listener: pause if another audio player started
   useEffect(() => {
@@ -115,8 +117,8 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
     const media = mediaRef.current;
     if (!media) return false;
     try {
-      // If we already have a real track loaded or preloaded, prime directly without resetting the buffer
-      const hasRealSource = media.src && media.src !== SILENT_AUDIO_URI && media.src !== window.location.href;
+      const locationHref = typeof window !== 'undefined' ? window.location.href : '';
+      const hasRealSource = !isSilentOrEmptySource(media.src, locationHref);
       if (!hasRealSource) {
         media.src = SILENT_AUDIO_URI;
       }
@@ -134,39 +136,25 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
   const attemptPlay = useCallback(async (customTrack) => {
     const media = mediaRef.current;
     if (!media) return false;
-    try {
-      const source = customTrack?.source || (typeof customTrack === 'string' ? customTrack : track?.source);
-      const targetVolume = customTrack?.volume ?? track?.volume ?? 1;
+    const source = customTrack?.source || (typeof customTrack === 'string' ? customTrack : track?.source);
+    const targetVolume = customTrack?.volume ?? track?.volume ?? 1;
+    const locationHref = typeof window !== 'undefined' ? window.location.href : '';
 
-      if (source) {
-        const currentSrc = media.src || '';
-        const isSameSource = currentSrc === source || currentSrc.endsWith(source);
-        if (!isSameSource) {
-          media.src = source;
-          media.loop = isLooping;
-        }
-      }
-      if (!media.src || media.src === SILENT_AUDIO_URI || media.src === window.location.href) {
-        return false;
-      }
+    const result = await playMediaSafely(media, playbackStateRef.current, {
+      source,
+      loop: isLooping,
+      volume: targetVolume,
+      locationHref,
+      markAutoplayAttempted: true,
+      onStopAll: () => stopAllAudio(instanceIdRef.current),
+      onFadeIn: fadeAudioIn,
+      onPlayStateChange: setIsPlaying,
+    });
 
-      // Silence all other playing instances before starting playback
-      stopAllAudio(instanceIdRef.current);
-
-      media.muted = false;
-      fadeAudioIn(media, targetVolume, 200);
-      await media.play();
-      setIsPlaying(true);
-      return true;
-    } catch (err) {
-      if (err?.name === 'AbortError') {
-        // Ignored: interrupted by a subsequent play or pause request
-        return false;
-      }
-      console.warn('[AudioPlayer] Play attempt warning:', err?.message || err);
-      setIsPlaying(false);
-      return false;
+    if (!result.started && result.reason && result.reason !== 'AbortError' && result.reason !== 'empty_source') {
+      console.warn('[AudioPlayer] Play attempt warning:', result.error?.message || result.reason);
     }
+    return result.started;
   }, [track?.source, track?.volume, isLooping, fadeAudioIn]);
 
   const togglePlay = useCallback(() => {
@@ -178,26 +166,23 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
       media.pause();
       setIsPlaying(false);
     } else {
-      // Silence all other playing instances before starting playback
-      stopAllAudio(instanceIdRef.current);
-
-      media.muted = false;
-      if (media.src !== track.source) {
-        media.src = track.source;
-      }
-      fadeAudioIn(media, track?.volume ?? 1, 200);
-      media
-        .play()
-        .then(() => {
-          setIsPlaying(true);
-        })
-        .catch((err) => {
-          if (err?.name === 'AbortError') return;
-          console.warn('[AudioPlayer] User play trigger prevented:', err?.message || err);
-          setIsPlaying(false);
-        });
+      const locationHref = typeof window !== 'undefined' ? window.location.href : '';
+      playMediaSafely(media, playbackStateRef.current, {
+        source: track.source,
+        loop: isLooping,
+        volume: track?.volume ?? 1,
+        locationHref,
+        markAutoplayAttempted: true,
+        onStopAll: () => stopAllAudio(instanceIdRef.current),
+        onFadeIn: fadeAudioIn,
+        onPlayStateChange: setIsPlaying,
+      }).then((result) => {
+        if (!result.started && result.reason && result.reason !== 'AbortError') {
+          console.warn('[AudioPlayer] User play trigger prevented:', result.error?.message || result.reason);
+        }
+      });
     }
-  }, [isPlaying, track?.source, track?.volume, cancelFade, fadeAudioIn]);
+  }, [isPlaying, track?.source, track?.volume, isLooping, cancelFade, fadeAudioIn]);
 
   const handleEnded = useCallback(() => {
     const media = mediaRef.current;
@@ -248,63 +233,53 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
     [attemptPlay, prime, togglePlay, isPlaying, cancelFade]
   );
 
-  // 1. Manage media source and volume; clean up ONLY when track source actually changes or unmounts
+  // 1. Manage media source and volume; clean up ONLY when track source actually changes
   useEffect(() => {
     const media = mediaRef.current;
-    if (!media) return;
+    if (!media || !track?.source) return;
 
-    if (track?.source && track.source !== prevSourceRef.current) {
-      prevSourceRef.current = track.source;
-      media.src = track.source;
-      media.loop = isLooping;
-      media.volume = clampVolume(track.volume ?? 1, 1);
-    } else if (track?.source) {
-      media.loop = isLooping;
-      media.volume = clampVolume(track.volume ?? 1, 1);
+    const { changed } = syncMediaSource(media, playbackStateRef.current, track.source, {
+      loop: isLooping,
+      volume: track.volume ?? 1,
+    });
+    if (changed && media.paused) {
+      setIsPlaying(false);
     }
-  }, [track?.source, isLooping, track?.volume, clampVolume]);
+  }, [track?.source, isLooping, track?.volume]);
 
   // Teardown when component unmounts: cancel volume animation frame and silence media
   useEffect(() => {
     return () => {
-      cancelFade();
-      if (mediaRef.current) {
-        try {
-          mediaRef.current.pause();
-          mediaRef.current.src = '';
-        } catch {
-          // Silently catch errors on teardown
-        }
-      }
+      cleanupMediaElement(mediaRef.current, { cancelFade });
     };
   }, [cancelFade]);
 
-  const autoplayFiredRef = useRef(false);
-
-  // 2. Handle initial autoplay trigger once when conditions are met
+  // 2. Handle initial autoplay trigger once per distinct track source when conditions are met
   useEffect(() => {
     const media = mediaRef.current;
     if (!media || !track?.source || paused || disableAutoplay) return;
 
     const shouldAutoplay = Boolean(track?.autoplay);
+    const alreadyAttemptedForSource = playbackStateRef.current.autoplaySource === track.source;
 
-    if (shouldAutoplay && !autoplayFiredRef.current && !isPlaying) {
-      autoplayFiredRef.current = true;
-      stopAllAudio(instanceIdRef.current);
-      media.muted = false;
-      fadeAudioIn(media, track?.volume ?? 1, 200);
-      media
-        .play()
-        .then(() => {
-          setIsPlaying(true);
-        })
-        .catch((err) => {
-          if (err?.name === 'AbortError') return;
-          console.warn('[AudioPlayer] Autoplay blocked by browser policy:', err?.message || err);
-          setIsPlaying(false);
-        });
+    if (shouldAutoplay && !alreadyAttemptedForSource && !isPlaying) {
+      const locationHref = typeof window !== 'undefined' ? window.location.href : '';
+      playMediaSafely(media, playbackStateRef.current, {
+        source: track.source,
+        loop: isLooping,
+        volume: track?.volume ?? 1,
+        locationHref,
+        markAutoplayAttempted: true,
+        onStopAll: () => stopAllAudio(instanceIdRef.current),
+        onFadeIn: fadeAudioIn,
+        onPlayStateChange: setIsPlaying,
+      }).then((result) => {
+        if (!result.started && result.reason && result.reason !== 'AbortError') {
+          console.warn('[AudioPlayer] Autoplay blocked by browser policy:', result.error?.message || result.reason);
+        }
+      });
     }
-  }, [track?.source, track?.autoplay, disableAutoplay, isPlaying, paused, fadeAudioIn]);
+  }, [track?.source, track?.autoplay, track?.volume, isLooping, disableAutoplay, isPlaying, paused, fadeAudioIn]);
 
   const hasTrack = Boolean(track?.source);
 
@@ -319,7 +294,11 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
           playsInline={true}
           crossOrigin="anonymous"
           preload="auto"
-          onPlay={() => setIsPlaying(true)}
+          onPlay={() => {
+            if (mediaRef.current?.src !== SILENT_AUDIO_URI) {
+              setIsPlaying(true);
+            }
+          }}
           onPause={() => {
             if (mediaRef.current?.src !== SILENT_AUDIO_URI) {
               setIsPlaying(false);
@@ -340,7 +319,11 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
           playsInline={true}
           crossOrigin="anonymous"
           preload="auto"
-          onPlay={() => setIsPlaying(true)}
+          onPlay={() => {
+            if (mediaRef.current?.src !== SILENT_AUDIO_URI) {
+              setIsPlaying(true);
+            }
+          }}
           onPause={() => {
             if (mediaRef.current?.src !== SILENT_AUDIO_URI) {
               setIsPlaying(false);
