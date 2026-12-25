@@ -94,7 +94,7 @@ export default function DigitalOnboardingExperience({
             {/* Brand Header */}
             <div className="flex flex-col items-center gap-2 pt-2">
               <img
-                src="/logo/white-logo-1.png"
+                src="/logo/MyInspireTag-White-Logo.png"
                 alt="MyInspireTag"
                 className="h-11 w-11 object-contain drop-shadow-[0_2px_14px_rgba(230,199,156,0.35)]"
               />
@@ -245,7 +245,7 @@ export default function DigitalOnboardingExperience({
                       className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#EFE7DC] text-[#1A1714] px-6 text-sm font-semibold shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:bg-[#F7F1E8] active:scale-[0.98] transition"
                     >
                       <span>
-                        Continue with MyInspireTag+
+                        Continue with Inspire+
                         {formattedPrice ? ` · ${formattedPrice}` : ''}
                       </span>
                     </Link>

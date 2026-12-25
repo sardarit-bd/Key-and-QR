@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic';
 import WelcomeCard from './WelcomeCard';
 import LatestInspirationCard from './LatestInspirationCard';
 import CategorySection from './CategorySection';
+import { isCategoryLockedForUser } from './categoryAccess.utils';
 import InspirationStreak from './InspirationStreak';
 import YourStats from './YourStats';
 import { useReceiveQuoteMutation, useReadAgainMutation } from '@/hooks/received-quote/useReceivedQuote';
@@ -264,19 +265,17 @@ export default function DashboardHome({
   // Selecting a category or tapping Inspire opens an explicit Reveal prompt
   // and NEVER consumes a reveal until the user explicitly presses "Reveal New Quote".
   const handleSelectCategory = useCallback((category) => {
-    const isExclusive = Boolean(
-      category?.isSubscriberOnly ||
-      category?.isPremium ||
-      category?.isExclusive ||
-      category?.tier === 'premium'
-    );
+    const liveUsage = resolveLiveDailyUsage(dailyUsage, Date.now());
+    const isLocked = isCategoryLockedForUser(category, {
+      isSubscriber,
+      hasPhysicalTag: Boolean(liveUsage?.hasPhysicalTag),
+      defaultCategory: liveUsage?.defaultCategory || null,
+    });
 
-    if (isExclusive && !isSubscriber) {
+    if (isLocked) {
       router.push('/dashboard/user/premium');
       return;
     }
-
-    const liveUsage = resolveLiveDailyUsage(dailyUsage, Date.now());
 
     if (liveUsage?.isDigitalOnly && liveUsage?.isTrialExhausted) {
       setShowTrialModal(true);
@@ -517,6 +516,8 @@ export default function DashboardHome({
         onSelectCategory={handleSelectCategory}
         disabled={receiveQuote.isPending}
         isSubscriber={isSubscriber}
+        hasPhysicalTag={Boolean(effectiveDailyUsage?.hasPhysicalTag)}
+        defaultCategory={effectiveDailyUsage?.defaultCategory || null}
       />
 
       {/* 4. Inspiration Streak — full-width */}

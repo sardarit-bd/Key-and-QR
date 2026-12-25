@@ -885,7 +885,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                       className="pointer-events-none absolute -inset-8 rounded-full bg-[#e6c79c]/15 blur-2xl"
                     />
                     <img
-                      src="/logo/white-logo-1.png"
+                      src="/logo/MyInspireTag-White-Logo.png"
                       alt="MyInspireTag"
                       className="relative h-10 w-10 object-contain mb-4 opacity-95"
                     />
@@ -927,7 +927,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                   {/* Brand Mark */}
                   <div className="relative z-10 flex flex-col items-center mb-5">
                     <img
-                      src="/logo/white-logo-1.png"
+                      src="/logo/MyInspireTag-White-Logo.png"
                       alt="MyInspireTag"
                       className="h-11 w-11 object-contain drop-shadow-[0_2px_14px_rgba(230,199,156,0.35)]"
                     />
@@ -987,7 +987,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                         className="pointer-events-none absolute -inset-8 rounded-full bg-[#e6c79c]/15 blur-2xl"
                       />
                       <img
-                        src="/logo/white-logo-1.png"
+                        src="/logo/MyInspireTag-White-Logo.png"
                         alt="MyInspireTag"
                         className="relative h-11 w-11 object-contain drop-shadow-[0_2px_14px_rgba(230,199,156,0.35)]"
                       />
@@ -1043,7 +1043,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                     <div className="flex items-start gap-2.5 text-left text-[11px] sm:text-xs text-white/65 leading-relaxed mb-6 max-w-[330px]">
                       <Clock size={16} className="text-white/60 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
-                        You&apos;ll receive {quoteData?.dailyLimit || 1} new quote every 24 hours. MyInspireTag+ can choose different categories and get more daily quotes.
+                        You&apos;ll receive {quoteData?.dailyLimit || 1} new quote every 24 hours. Inspire+ can choose different categories and get more daily quotes.
                       </span>
                     </div>
                   )}

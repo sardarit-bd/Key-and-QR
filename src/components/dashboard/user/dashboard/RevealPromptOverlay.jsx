@@ -222,7 +222,7 @@ export default function RevealPromptOverlay({
             {/* 1. Brand Header */}
             <div className="flex flex-col items-center gap-2 pt-1">
               <Image
-                src="/logo/white-logo-1.png"
+                src="/logo/MyInspireTag-White-Logo.png"
                 alt="MyInspireTag"
                 width={42}
                 height={42}
@@ -254,7 +254,7 @@ export default function RevealPromptOverlay({
                     You&apos;ve completed your 3 free reveals
                   </h2>
                   <p className="text-sm sm:text-base text-white/75 font-light tracking-wide max-w-md mb-8">
-                    Continue receiving daily inspiration with MyInspireTag+ or connect a physical MyInspireTag for a daily tap-to-reveal experience.
+                    Continue receiving daily inspiration with Inspire+ or connect a physical MyInspireTag for a daily tap-to-reveal experience.
                   </p>
                   <div className="flex w-full max-w-md sm:max-w-lg flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
                     <Link

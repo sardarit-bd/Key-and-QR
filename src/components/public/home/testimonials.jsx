@@ -83,9 +83,9 @@ export default function InspirationBanner() {
  {/* Logo Wrapper */}
  <motion.div variants={logoVariants} className="shrink-0">
  <img
- src="/testimonials/logo-black.png"
- alt="Logo"
- className="w-16 sm:w-20 md:w-24 h-16 sm:h-20 md:h-24 object-contain"
+ src="/logo/MyInspireTag-Logo.png"
+ alt="MyInspireTag Logo"
+ className="h-16 sm:h-20 md:h-24 w-auto object-contain"
  />
  </motion.div>
 

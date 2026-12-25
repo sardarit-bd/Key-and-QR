@@ -158,27 +158,13 @@ export default function MyInspireTagLoader({
 
       <div className="mit-sequence-root flex flex-1 w-full flex-col items-center justify-between">
         {/* Top Brand Header */}
-        <div className="flex flex-col items-center gap-1.5 pt-2">
-          <div className="relative h-10 w-10 overflow-hidden">
-            <img
-              src="/favicon.png"
-              alt="MyInspireTag mark"
-              draggable={false}
-              className="h-full w-full object-contain"
-              style={{
-                clipPath: "inset(14% 15% 4.8% 15%)",
-                filter: "brightness(1.06)",
-              }}
-            />
-          </div>
-          <span
-            className="text-lg tracking-wide text-white sm:text-xl"
-            style={{
-              fontFamily: "var(--font-playfair), Georgia, serif",
-            }}
-          >
-            MyInspireTag
-          </span>
+        <div className="flex flex-col items-center pt-2">
+          <img
+            src="/logo/MyInspireTag-White-Logo.png"
+            alt="MyInspireTag"
+            draggable={false}
+            className="h-14 sm:h-16 w-auto object-contain"
+          />
         </div>
 
         {/* Center Animated Sprout & Star */}
@@ -238,7 +224,7 @@ export default function MyInspireTagLoader({
               />
             ))}
 
-            {/* Layer 1: Original Stem */}
+            {/* Layer 1: Stem */}
             <img
               src="/favicon.png"
               alt=""
@@ -246,12 +232,12 @@ export default function MyInspireTagLoader({
               draggable={false}
               className="pointer-events-none absolute inset-0 h-full w-full object-contain"
               style={{
-                clipPath: "inset(75% 44% 4.8% 44%)",
+                clipPath: "inset(74% 43% 5% 43%)",
                 filter: "brightness(1.06)",
               }}
             />
 
-            {/* Layer 2: Original Left Leaf (Step 3 breathing motion) */}
+            {/* Layer 2: Left Leaf (Step 3 breathing motion) */}
             <img
               src="/favicon.png"
               alt=""
@@ -259,13 +245,13 @@ export default function MyInspireTagLoader({
               draggable={false}
               className="mit-leaf-left pointer-events-none absolute inset-0 h-full w-full object-contain"
               style={{
-                clipPath: "polygon(15% 47%, 49.7% 47%, 49.7% 80%, 15% 80%)",
+                clipPath: "polygon(12% 40%, 49.7% 40%, 49.7% 80%, 12% 80%)",
                 transformOrigin: "49.7% 78%",
                 filter: "brightness(1.06)",
               }}
             />
 
-            {/* Layer 3: Original Right Leaf (Step 3 breathing motion) */}
+            {/* Layer 3: Right Leaf (Step 3 breathing motion) */}
             <img
               src="/favicon.png"
               alt=""
@@ -273,21 +259,21 @@ export default function MyInspireTagLoader({
               draggable={false}
               className="mit-leaf-right pointer-events-none absolute inset-0 h-full w-full object-contain"
               style={{
-                clipPath: "polygon(50.3% 47%, 85% 47%, 85% 80%, 50.3% 80%)",
+                clipPath: "polygon(50.3% 40%, 88% 40%, 88% 80%, 50.3% 80%)",
                 transformOrigin: "50.3% 78%",
                 filter: "brightness(1.06)",
               }}
             />
 
-            {/* Layer 4: Original Star (Step 2 warm glow illumination) */}
+            {/* Layer 4: Star (Step 2 warm glow illumination) */}
             <img
               src="/favicon.png"
               alt="MyInspireTag sprout logo"
               draggable={false}
               className="mit-star pointer-events-none absolute inset-0 h-full w-full object-contain"
               style={{
-                clipPath: "inset(16% 33% 51% 33%)",
-                transformOrigin: "50% 33%",
+                clipPath: "inset(5% 28% 52% 28%)",
+                transformOrigin: "50% 28%",
                 filter: "brightness(1.06)",
               }}
             />

@@ -139,7 +139,7 @@ export default function Header() {
           <Link href="/" className="flex items-center shrink-0">
             <div className="relative w-[150px] h-[60px]">
               <Image
-                src="/logo/logo.png"
+                src="/logo/MyInspireTag-Logo.png"
                 alt="Brand Logo"
                 fill
                 sizes="150px"
@@ -307,7 +307,7 @@ export default function Header() {
                 <SheetHeader className="p-6 border-b border-gray-100 flex flex-row items-center justify-between space-y-0">
                   <SheetTitle className="hidden">Menu</SheetTitle>
                   <Image
-                    src="/logo/drawer-header-logo.png"
+                    src="/logo/MyInspireTag-Logo.png"
                     alt="Logo"
                     width={100}
                     height={50}
@@ -465,7 +465,7 @@ export default function Header() {
             {/* Center: Brand Logo */}
             <Link href="/" className="flex items-center justify-center">
               <Image
-                src="/logo/logo.png"
+                src="/logo/MyInspireTag-Logo.png"
                 alt="Brand Logo"
                 width={120}
                 height={45}

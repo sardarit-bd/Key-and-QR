@@ -31,7 +31,7 @@ const FEATURES = [
   },
   {
     icon: Sparkles,
-    title: "MyInspireTag+ unlocks more categories",
+    title: "Inspire+ unlocks more categories",
     body: "Explore additional themes like wisdom, faith, courage, love, and more.",
   },
 ];
@@ -120,7 +120,7 @@ export default function HowItWorksModal({ isOpen, onClose }) {
               </div>
 
               <img
-                src="/logo/white-logo-1.png"
+                src="/logo/MyInspireTag-White-Logo.png"
                 alt="MyInspireTag"
                 className="h-10 w-10 object-contain mb-1.5 drop-shadow-[0_2px_12px_rgba(230,199,156,0.3)]"
               />

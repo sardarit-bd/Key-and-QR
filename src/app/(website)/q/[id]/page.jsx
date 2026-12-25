@@ -41,7 +41,7 @@ export async function generateMetadata({ params }) {
     quote.renderedImages?.desktop?.url ||
     quote.renderedImages?.mobile?.url ||
     (typeof quote.image === "string" ? quote.image : quote.image?.url) ||
-    "/logo.png";
+    "/logo/MyInspireTag-Logo.png";
 
   const cleanTitle = `"${quoteText.length > 70 ? quoteText.slice(0, 67) + "..." : quoteText}" — ${author}`;
 
