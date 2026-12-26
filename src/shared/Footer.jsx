@@ -76,7 +76,7 @@ export default function Footer() {
  <motion.div variants={itemVariants} className="xl:col-span-1">
  <div className="flex items-center gap-3 mb-6">
  <Image
- src="/logo/logo.png"
+ src="/logo/MyInspireTag-Logo.png"
  alt="InspireTag Logo"
  width={150}
  height={80}

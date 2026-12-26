@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Sparkles, Play, Pause, Gift } from "lucide-react";
+import { Sparkles, Play, Pause, Gift, Sun, Info } from "lucide-react";
 import VisualQuoteRenderer from "@/components/public/quote/VisualQuoteRenderer";
 import VisualQuoteAudioPlayer from "@/components/public/quote/VisualQuoteAudioPlayer";
 import GiftDedicationCard from "@/components/common/GiftDedicationCard";
@@ -22,6 +22,7 @@ export default function LatestInspirationCard({
   onShare,
   onReadAgain,
   onFavoriteChange,
+  onOpenHowItWorks,
   isReceiving,
   isMuted = false,
   disableAutoplay = false,
@@ -354,42 +355,24 @@ export default function LatestInspirationCard({
         className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/50 via-black/20 to-transparent opacity-90 sm:opacity-0 transition-opacity duration-300 ease-out sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 z-[5]"
       />
 
-      {/* Top bar: Quote badge & Gift Dedication (left) & Floating Media Controls (right) */}
+      {/* Top bar: Compact Today's Quote pill (left) & Circular Media + Gift Controls (right) */}
       <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 z-20 flex items-center justify-between pointer-events-auto gap-2">
-        {/* Quote badge & Gift Dedication Pill */}
-        <div className="flex items-center gap-2 flex-wrap">
+        {/* Left: Compact Today's Quote pill with Sun icon */}
+        <div className="flex items-center gap-2">
           <motion.span
             initial={reduceMotion ? false : { opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.4, delay: 0.1 }}
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/40 backdrop-blur-md px-3 sm:px-3.5 py-1.5 shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 backdrop-blur-md px-3 sm:px-3.5 py-1.5 shadow-sm"
           >
-            <Sparkles size={12} className="text-accent" fill="currentColor" />
-            <span className="text-[10.5px] sm:text-[12px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-white/90">
-              {usedToday > 0 ? "Today's Quote" : "Daily Inspiration Available"}
+            <Sun size={13} className="text-amber-300 shrink-0" aria-hidden="true" />
+            <span className="text-[11px] sm:text-[12px] font-medium tracking-wide text-white/95">
+              {usedToday > 0 ? "Today's Quote" : "Daily Inspiration"}
             </span>
           </motion.span>
-
-          {hasGiftDedication && (
-            <motion.button
-              type="button"
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={() => setShowDedicationModal(true)}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-black/40 hover:bg-black/55 hover:border-white/30 backdrop-blur-md px-3 sm:px-3.5 py-1.5 shadow-sm transition-all"
-              title="View personal gift dedication"
-            >
-              <Gift size={13} className="text-accent" />
-              <span className="text-[10.5px] sm:text-[12px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-white/90">
-                Gift Dedication
-              </span>
-            </motion.button>
-          )}
         </div>
 
-        {/* Floating Media Controls — Clean single Play/Pause trigger */}
+        {/* Right: Circular Play/Pause + Circular Gift Icon Button (recipient only) */}
         <div className="pointer-events-auto flex items-center gap-2">
           {videoUrl ? (
             <button
@@ -412,6 +395,30 @@ export default function LatestInspirationCard({
               paused={isMuted}
             />
           ) : null}
+
+          {hasGiftDedication && (
+            <button
+              type="button"
+              onClick={() => setShowDedicationModal(true)}
+              aria-label="View personal gift dedication"
+              title="View personal gift dedication"
+              className="w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[40px] min-h-[36px] sm:min-h-[40px] rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-[#E6C79C]/50 hover:border-[#E6C79C]/85 text-[#F3DEC0] shadow-xl flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer"
+            >
+              <Gift size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          )}
+
+          {onOpenHowItWorks && (
+            <button
+              type="button"
+              onClick={onOpenHowItWorks}
+              aria-label="How MyInspireTag works"
+              title="How It Works"
+              className="w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[40px] min-h-[36px] sm:min-h-[40px] rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/20 hover:border-white/40 text-white/90 hover:text-white shadow-xl flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer"
+            >
+              <Info size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
 

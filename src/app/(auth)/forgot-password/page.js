@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
             >
                 <Link href="/" className="block hover:opacity-80 transition-opacity duration-200">
                     <Image
-                        src="/logo/logo.png"
+                        src="/logo/MyInspireTag-Logo.png"
                         alt="QKey Logo"
                         width={140}
                         height={50}

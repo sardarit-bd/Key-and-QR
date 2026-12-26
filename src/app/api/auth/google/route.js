@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { getBackendOrigin } from "@/lib/config/api.config";
 
 export async function GET(request) {
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || process.env.BACKEND_URL || 'http://localhost:5001';
+  const backendUrl = getBackendOrigin();
   
   const { searchParams } = new URL(request.url);
   const redirect = searchParams.get("redirect");

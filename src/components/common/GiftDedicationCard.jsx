@@ -3,10 +3,19 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { lockBodyScroll } from "@/lib/scrollLock";
-import styles from "./GiftDedicationCard.module.css";
 
 const GiftIcon = () => (
-  <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    width="28"
+    height="28"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <rect x="3" y="8" width="18" height="4" rx="1" />
     <path d="M12 8v13" />
     <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
@@ -14,44 +23,81 @@ const GiftIcon = () => (
   </svg>
 );
 
-const Heart = ({ filled = false, size = 22 }) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+const LeafBranch = ({ flip = false }) => (
+  <svg
+    viewBox="0 0 64 46"
+    width="50"
+    height="36"
+    fill="none"
+    aria-hidden="true"
+    className={`shrink-0 ${flip ? "scale-x-[-1]" : ""}`}
+  >
+    {/* Thin graceful curved main stem angling toward upper-left */}
+    <path
+      d="M57 39 C 43 32, 30 22, 16 9"
+      stroke="#7E867B"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+    />
+    {/* Terminal top leaf */}
+    <path
+      d="M16 9 C 11 7.5, 7.5 4.5, 6 1.5 C 10.5 2, 14.5 4.5, 16 9 Z"
+      fill="#7E867B"
+    />
+    {/* Upper pair of elongated olive/eucalyptus leaves */}
+    <path
+      d="M23 15.5 C 17 15.8, 12 14, 9 11.2 C 14.2 10.6, 19.2 12.2, 23 15.5 Z"
+      fill="#7E867B"
+    />
+    <path
+      d="M23.5 15 C 22 10.2, 23 5.5, 25.8 2.8 C 27.2 6.8, 26.4 11.6, 23.5 15 Z"
+      fill="#7E867B"
+    />
+    {/* Middle pair */}
+    <path
+      d="M33 23.5 C 26.2 24.4, 20.5 22.8, 17 19.8 C 22.8 18.8, 28.6 20.2, 33 23.5 Z"
+      fill="#7E867B"
+    />
+    <path
+      d="M33.5 23 C 32 17.6, 33.4 12.6, 36.6 9.8 C 38.2 14.2, 37 19.4, 33.5 23 Z"
+      fill="#7E867B"
+    />
+    {/* Lower pair */}
+    <path
+      d="M44 31.5 C 37.2 32.8, 31.2 31.4, 27.6 28.6 C 33.4 27.2, 39.4 28.4, 44 31.5 Z"
+      fill="#7E867B"
+    />
+    <path
+      d="M44.5 31 C 43.2 25.8, 44.8 21, 48 18.4 C 49.4 22.6, 48 27.6, 44.5 31 Z"
+      fill="#7E867B"
+    />
+  </svg>
+);
+
+const HeartIcon = ({ size = 14 }) => (
+  <svg
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    fill="currentColor"
+    aria-hidden="true"
+  >
     <path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.8 3.6 4.8 6.8 4.8c2 0 3.7 1.1 5.2 3.1 1.5-2 3.2-3.1 5.2-3.1 3.2 0 5.1 3.4 4 6.3-1.7 4.8-9.2 9.4-9.2 9.4z" />
   </svg>
 );
 
-const Sparkle = ({ size = 14 }) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
-    <path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2z" />
-    <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
-  </svg>
-);
-
 const CloseIcon = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-    <path d="M5 5l14 14M19 5L5 19" />
-  </svg>
-);
-
-const Ribbon = ({ className = "" }) => (
-  <svg viewBox="0 0 230 120" className={className} aria-hidden="true">
-    <defs>
-      <linearGradient id="rb-a" x1="0" y1="1" x2="1" y2="0">
-        <stop offset="0%" stopColor="#7a5012" />
-        <stop offset="25%" stopColor="#d49e29" />
-        <stop offset="50%" stopColor="#fde28e" />
-        <stop offset="75%" stopColor="#d49e29" />
-        <stop offset="100%" stopColor="#6e440b" />
-      </linearGradient>
-      <linearGradient id="rb-b" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#fff8db" />
-        <stop offset="100%" stopColor="#c59226" />
-      </linearGradient>
-    </defs>
-    <path d="M0 62 C 18 40 40 22 70 10 C 40 34 26 62 24 120 L0 120 Z" fill="#4d3408" opacity=".95" />
-    <path d="M0 96 C 8 52 70 10 176 0 L230 0 C 138 10 76 46 44 120 L0 120 Z" fill="url(#rb-a)" />
-    <path d="M44 120 C 76 46 138 10 230 0" fill="none" stroke="url(#rb-b)" strokeWidth="1.5" opacity=".9" />
-    <path d="M6 86 C 22 52 80 18 170 6" fill="none" stroke="#fff8db" strokeWidth="1.2" opacity=".45" />
+  <svg
+    viewBox="0 0 24 24"
+    width="20"
+    height="20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 );
 
@@ -146,7 +192,6 @@ export default function GiftDedicationCard({
   }, []);
 
   const handleClose = () => {
-    // Explicitly restore document body styles when user triggers close
     if (typeof document !== "undefined") {
       document.body.style.removeProperty("overflow");
       document.body.style.removeProperty("position");
@@ -157,6 +202,7 @@ export default function GiftDedicationCard({
   };
 
   useEffect(() => {
+    if (!isOpen) return;
     const onKey = (e) => {
       if (e.key === "Escape") {
         handleClose();
@@ -164,7 +210,7 @@ export default function GiftDedicationCard({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -173,7 +219,6 @@ export default function GiftDedicationCard({
 
   if (!isOpen || !mounted || typeof document === "undefined") return null;
 
-  // Resolve message with deep fallback across all potential keys and object structures
   const message =
     extractText(directMessage) ||
     extractText(quoteText) ||
@@ -194,7 +239,6 @@ export default function GiftDedicationCard({
     extractText(props?.dedicationData) ||
     "";
 
-  // Resolve sender name with graceful fallback to "A Loved One"
   const senderName =
     extractSender(directSenderName) ||
     extractSender(props?.senderName) ||
@@ -207,55 +251,94 @@ export default function GiftDedicationCard({
     extractSender(props?.author) ||
     "A Loved One";
 
-  const pf = styles.playfair || "";
-
   return createPortal(
-    <div className={styles.overlay} onClick={handleClose} role="dialog" aria-modal="true">
-      <div className={styles.card} onClick={(e) => e.stopPropagation()}>
-        <button type="button" onClick={handleClose} className={styles.closeX} aria-label="Close">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto"
+      onClick={handleClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="personal-gift-modal-title"
+    >
+      <div
+        className="relative w-full max-w-[420px] rounded-[28px] bg-[#F7F5F0] px-5 pt-7 pb-6 sm:px-7 sm:pt-8 sm:pb-7 shadow-[0_24px_60px_rgba(0,0,0,0.42)] text-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Top-Right Close Button */}
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Close"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 inline-flex h-9 w-9 items-center justify-center rounded-full text-[#6B6A65] hover:text-[#1A1917] hover:bg-black/5 transition cursor-pointer"
+        >
           <CloseIcon />
         </button>
 
-        <div className={styles.header}>
-          <div className={styles.iconRow}>
-            <span className={styles.sparkSmall}><Sparkle size={14} /></span>
-            <div className={styles.giftCircle}>
+        {/* Modal Header */}
+        <div className="flex flex-col items-center">
+          {/* Botanical Leaves + Circular Gift Icon */}
+          <div className="flex items-center justify-center gap-3 mb-5">
+            <LeafBranch />
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#FCFBF9] text-[#1C1B19] shadow-[0_6px_20px_rgba(0,0,0,0.06)]">
               <GiftIcon />
             </div>
-            <span className={styles.sparkSmall}><Sparkle size={14} /></span>
+            <LeafBranch flip />
           </div>
 
-          <div className={`${styles.badge} ${pf}`}>
-            <Sparkle size={13} />
-            <span>Personal Gift Dedication</span>
-          </div>
+          <h2
+            id="personal-gift-modal-title"
+            className="text-[28px] sm:text-[32px] font-medium tracking-tight text-[#171614] leading-tight mb-1.5"
+            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+          >
+            Personal Message
+          </h2>
 
-          {senderName && (
-            <h3 className={`${styles.from} ${pf}`}>
-              <em>From</em> <strong>{senderName}</strong>
-            </h3>
-          )}
+          <p className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.22em] text-[#4E4D49] mb-4">
+            FROM {senderName.toUpperCase()}
+          </p>
 
-          <div className={styles.divider} aria-hidden="true">
-            <span />
-            <Heart filled size={18} />
-            <span />
+          {/* Sage/Gray Heart Divider */}
+          <div className="flex items-center justify-center gap-3 mb-6" aria-hidden="true">
+            <span className="h-px w-14 sm:w-16 bg-[#DFDDD6]" />
+            <span className="text-[#7E867B]">
+              <HeartIcon size={14} />
+            </span>
+            <span className="h-px w-14 sm:w-16 bg-[#DFDDD6]" />
           </div>
         </div>
 
-        <div className={styles.panel}>
-          <Ribbon className={styles.ribbonTL} />
-          <Ribbon className={styles.ribbonBR} />
+        {/* White Message Card */}
+        <div className="relative rounded-[20px] bg-[#FCFBF9] border border-[#EAE8E1] shadow-[0_2px_12px_rgba(0,0,0,0.03)] px-7 py-9 sm:px-9 sm:py-11">
+          {/* Opening Quotation Mark */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute top-3.5 left-5 text-5xl leading-none text-[#C8C6C0]"
+            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+          >
+            &ldquo;
+          </span>
 
-          <span className={`${styles.quote} ${styles.quoteOpen} ${pf}`} aria-hidden="true">&ldquo;</span>
-          <span className={`${styles.quote} ${styles.quoteClose} ${pf}`} aria-hidden="true">&rdquo;</span>
+          {/* Closing Quotation Mark */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute bottom-1 right-5 text-5xl leading-none text-[#C8C6C0]"
+            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+          >
+            &rdquo;
+          </span>
 
-          <div className={styles.scrollContainer}>
-            <blockquote className={`${styles.message} ${styles.cormorant || ""}`}>
+          <div className="relative z-10 max-h-56 overflow-y-auto px-1">
+            <blockquote
+              className="text-[18px] sm:text-[21px] leading-[1.55] text-[#1C1B19] whitespace-pre-wrap break-words"
+              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+            >
               {message}
             </blockquote>
 
-            {senderName && <div className={`${styles.signature} ${pf}`}>— {senderName}</div>}
+            {senderName && (
+              <p className="mt-6 text-[11px] sm:text-xs font-medium uppercase tracking-[0.2em] text-[#4E4D49]">
+                &mdash; {senderName.toUpperCase()}
+              </p>
+            )}
           </div>
         </div>
       </div>

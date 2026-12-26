@@ -3,7 +3,21 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Share2, Sparkles, BookOpen, X, Gift, Check, Music, Clock, Info, LayoutDashboard } from "lucide-react";
+import {
+  Heart,
+  Share2,
+  Sparkles,
+  BookOpen,
+  X,
+  Gift,
+  Check,
+  Music,
+  Clock,
+  Info,
+  ArrowRight,
+  Database,
+} from "lucide-react";
+import { CategoryIcon } from "@/components/dashboard/admin/categories/categoryIconRegistry";
 import { toast } from "react-hot-toast";
 import api from "@/lib/api";
 import favoriteService from "@/services/favorite-service/favorite.service";
@@ -20,7 +34,7 @@ import useShareQuote from "@/hooks/useShareQuote";
 import dynamic from "next/dynamic";
 import GiftDedicationCard from "@/components/common/GiftDedicationCard";
 import RevealTransition from "@/components/public/quote/RevealTransition";
-import { shouldRestoreRevealedQuote } from "./quoteRevealPersistence.utils";
+import { shouldRestoreRevealedQuote, resolveQuoteRenderMode } from "./quoteRevealPersistence.utils";
 import { lockBodyScroll } from "@/lib/scrollLock";
 
 const ShareQuoteModal = dynamic(() => import("@/components/public/quote/ShareQuoteModal"), { ssr: false });
@@ -60,7 +74,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   const [showHowItWorks, setShowHowItWorks] = useState(false);
   const [showRevealTransition, setShowRevealTransition] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(
-    () => quoteData?.defaultCategory || (quoteData?.isSubscriber ? "surprise-me" : "")
+    () => quoteData?.defaultCategory || ""
   );
   // Gifted first-scan ceremony state: "intro" -> "reading" -> "done"
   const [giftCeremonyStep, setGiftCeremonyStep] = useState(
@@ -69,16 +83,10 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   const [isOpeningGift, setIsOpeningGift] = useState(false);
 
   const selectableCategories = useMemo(() => {
-    if (Array.isArray(quoteData?.availableCategories) && quoteData.availableCategories.length > 0) {
+    if (Array.isArray(quoteData?.availableCategories)) {
       return quoteData.availableCategories;
     }
-    return [
-      { slug: "love", name: "Love" },
-      { slug: "strength", name: "Strength" },
-      { slug: "healing", name: "Healing" },
-      { slug: "faith", name: "Faith" },
-      { slug: "gratitude", name: "Gratitude" },
-    ];
+    return [];
   }, [quoteData?.availableCategories]);
 
   const handleReadGiftMessage = () => {
@@ -146,6 +154,9 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   useEffect(() => {
     if (data) {
       setQuoteData(data);
+      if (data.giftCeremonyPending) {
+        setGiftCeremonyStep((prev) => (prev === "done" ? "intro" : prev));
+      }
       if (shouldRestoreRevealedQuote(data)) {
         setIsRevealed(true);
       }
@@ -170,7 +181,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
       if (quoteData.canReveal === false && (!quoteData.latestQuote || quoteData.dailyLimitReached)) {
         setIsLimitReached(true);
       }
-      if (quoteData.isPersonalMessage || (quoteData.latestQuote && !quoteData.canReveal)) {
+      if (!quoteData.giftCeremonyPending && shouldRestoreRevealedQuote(quoteData)) {
         setIsRevealed(true);
       }
     }
@@ -189,16 +200,57 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
     return Math.max(0, resetTimestamp - Date.now());
   });
 
+  const expiredSyncRef = useRef(null);
+
   useEffect(() => {
     if (!resetTimestamp) return;
+    const handleExpiration = () => {
+      setIsLimitReached(false);
+      setQuoteData((prev) =>
+        prev
+          ? {
+              ...prev,
+              canReveal: true,
+              dailyLimitReached: false,
+              nextResetTime: null,
+              timeUntilResetMs: 0,
+            }
+          : prev
+      );
+      if (tagCode && expiredSyncRef.current !== resetTimestamp) {
+        expiredSyncRef.current = resetTimestamp;
+        api
+          .get(`/scan/public/${tagCode}`, { timeout: 5000 })
+          .then((res) => {
+            if (res?.data?.data) {
+              setQuoteData(res.data.data);
+              if (res.data.data.canReveal) {
+                setIsLimitReached(false);
+              }
+            }
+          })
+          .catch(() => {});
+      }
+    };
+
     const updateCountdown = () => {
       const remaining = Math.max(0, resetTimestamp - Date.now());
       setTimeRemainingMs(remaining);
+      if (remaining === 0) {
+        handleExpiration();
+        return true;
+      }
+      return false;
     };
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
+
+    if (updateCountdown()) return;
+    const interval = setInterval(() => {
+      if (updateCountdown()) {
+        clearInterval(interval);
+      }
+    }, 1000);
     return () => clearInterval(interval);
-  }, [resetTimestamp]);
+  }, [resetTimestamp, tagCode]);
 
   const formattedCountdown = useMemo(() => {
     if (timeRemainingMs <= 0) return null;
@@ -214,7 +266,13 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
   const quoteText = activeQuote?.quote || activeQuote?.text || "";
   const quoteAuthor = activeQuote?.author;
-  const category = isPersonalMessage ? "personal" : (activeQuote?.category || quoteData?.category || "inspire");
+  const resolvedQuoteCategory =
+    activeQuote?.category ||
+    selectedCategory ||
+    quoteData?.defaultCategory ||
+    quoteData?.category ||
+    "inspire";
+  const category = activeQuote?.isPersonalGift ? "personal" : resolvedQuoteCategory;
 
   const audioTrack = useMemo(() => {
     const findAudioEl = (elements) =>
@@ -296,7 +354,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
       const revealPayload = selectedCategory ? { category: selectedCategory } : {};
       const response = await api.post(`/scan/reveal/${tagCode}`, revealPayload);
       const unlockedData = response.data?.data;
-      const remainingDelay = Math.max(0, 1900 - (Date.now() - animStart));
+      const remainingDelay = Math.max(0, 2350 - (Date.now() - animStart));
       if (remainingDelay > 0) {
         await new Promise((r) => setTimeout(r, remainingDelay));
       }
@@ -428,6 +486,14 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
         toast.error("Connection lost. Please check your internet and tap to reveal.", {
           id: "reveal-quote-network-error-toast",
         });
+      } else if (err.response?.data?.code === "CATEGORY_NO_QUOTES_AVAILABLE") {
+        toast.error(
+          err.response?.data?.message ||
+            "No quotes available in this category right now. Please choose another category.",
+          {
+            id: "category-no-quotes-toast",
+          }
+        );
       } else {
         const msg = err.response?.data?.message || "Failed to reveal today's quote. Please try again.";
         toast.error(msg, {
@@ -459,6 +525,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
   const hasRenderedImage = Boolean(renderedDesktopUrl || renderedMobileUrl);
   const isVisualQuote = Boolean(hasFabricCanvas || hasRenderedImage);
+  const quoteRenderMode = resolveQuoteRenderMode(activeQuote, quoteData);
 
   // Comprehensive image resolution
   const resolvedBgUrl = useMemo(() => {
@@ -811,136 +878,231 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                   )}
                 </div>
               ) : giftCeremonyStep === "intro" ? (
-                <div className="flex flex-col items-center max-w-sm">
-                  <div className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/10 animate-pulse">
-                    <Gift size={26} className="text-white" />
+                <div className="flex flex-col items-center w-full max-w-sm px-2">
+                  <div className="relative mb-6 flex flex-col items-center">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-8 rounded-full bg-[#e6c79c]/15 blur-2xl"
+                    />
+                    <img
+                      src="/logo/MyInspireTag-White-Logo.png"
+                      alt="MyInspireTag"
+                      className="relative h-10 w-10 object-contain mb-4 opacity-95"
+                    />
+                    <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFE7DC]/10 border border-[#EFE7DC]/20 shadow-[0_0_28px_rgba(239,231,220,0.18)]">
+                      <Gift size={28} className="text-[#EFE7DC]" strokeWidth={1.7} />
+                    </div>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-light tracking-tight text-white mb-2">
+                  <h2
+                    className="text-3xl sm:text-4xl font-normal tracking-tight text-white leading-[1.15] mb-3"
+                    style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                  >
                     A Gift Message for You
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/70 font-light leading-relaxed mb-6">
-                    Someone special included a personal dedication with your MyInspireTag.
+                  <p className="text-sm text-white/75 font-light leading-relaxed mb-8 max-w-[270px]">
+                    Someone included a personal note with this MyInspireTag.
                   </p>
                   <button
                     type="button"
                     disabled={isOpeningGift}
                     onClick={handleReadGiftMessage}
-                    className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-full bg-white text-black px-7 py-3 text-xs sm:text-sm font-semibold hover:bg-white/90 transition disabled:opacity-70"
+                    className="cursor-pointer inline-flex w-full max-w-[280px] items-center justify-center gap-2.5 rounded-full bg-[#EFE7DC] text-[#1A1714] px-7 py-3.5 text-sm font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.4)] hover:bg-[#F7F1E8] active:scale-[0.98] transition disabled:opacity-70"
                   >
-                    <Gift size={15} />
                     <span>{isOpeningGift ? "Opening..." : "Read Message"}</span>
+                    <ArrowRight size={16} aria-hidden="true" />
                   </button>
+                  <div className="mt-6 inline-flex items-center gap-2 text-xs text-white/55">
+                    <Database size={14} className="text-white/50 shrink-0" aria-hidden="true" />
+                    <span>This message will stay saved in your collection.</span>
+                  </div>
                 </div>
               ) : giftCeremonyStep === "reading" && giftDedication ? (
-                <div className="flex flex-col items-center max-w-md w-full rounded-2xl border border-white/15 bg-neutral-950/90 p-6 text-center shadow-2xl">
-                  <p className="text-[11px] uppercase tracking-widest text-white/55 mb-1">
-                    Personal Message
-                  </p>
-                  <p className="text-xs font-medium text-white/80 mb-4">
-                    From {giftDedication.senderName || "a loved one"}
-                  </p>
-                  <div className="w-full max-h-48 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.04] p-4 mb-6">
-                    <p className="font-serif italic text-base sm:text-lg text-white leading-relaxed whitespace-pre-wrap">
-                      &ldquo;{giftDedication.text}&rdquo;
-                    </p>
+                <div className="relative flex flex-col items-center w-full max-w-[380px] px-1">
+                  {/* Subtle warm champagne-gold radial aura behind the card */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-x-6 top-8 bottom-12 rounded-full bg-[#e6c79c]/14 blur-3xl"
+                  />
+
+                  {/* Brand Mark */}
+                  <div className="relative z-10 flex flex-col items-center mb-5">
+                    <img
+                      src="/logo/MyInspireTag-White-Logo.png"
+                      alt="MyInspireTag"
+                      className="h-11 w-11 object-contain drop-shadow-[0_2px_14px_rgba(230,199,156,0.35)]"
+                    />
                   </div>
+
+                  {/* Premium Ivory Message Card with Champagne-Gold Hairline Border */}
+                  <div className="relative z-10 w-full rounded-[22px] bg-[#F4EDE2] border border-[#D6B98C]/55 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] mb-6">
+                    <div className="w-full rounded-[17px] border border-[#C9A875]/30 px-6 py-7 sm:px-7 sm:py-8 text-center">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8C7355] mb-1.5">
+                        A Personal Note
+                      </p>
+                      <h3
+                        className="text-[26px] sm:text-[28px] font-normal tracking-tight text-[#1B1713] leading-tight mb-1.5"
+                        style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                      >
+                        Personal Message
+                      </h3>
+                      <p className="text-[13px] italic text-[#665949] pb-4 mb-5 border-b border-[#C9A875]/35">
+                        From {giftDedication.senderName || "a loved one"}
+                      </p>
+
+                      <div className="w-full max-h-56 overflow-y-auto px-1 text-center">
+                        <p
+                          className="text-[16px] sm:text-[17px] text-[#241E18] leading-[1.7] whitespace-pre-wrap"
+                          style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                        >
+                          <span className="text-3xl leading-none text-[#B89B72] align-top mr-1">&ldquo;</span>
+                          {giftDedication.text}
+                          <span className="text-xl leading-none text-[#B89B72] ml-0.5">&rdquo;</span>
+                        </p>
+                      </div>
+
+                      <div className="mt-6 flex items-center justify-center gap-3">
+                        <span className="h-px w-8 bg-[#C9A875]/45" aria-hidden="true" />
+                        <Heart size={16} className="text-[#8B3A3A] fill-[#8B3A3A]" aria-hidden="true" />
+                        <span className="h-px w-8 bg-[#C9A875]/45" aria-hidden="true" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Premium Warm Champagne CTA */}
                   <button
                     type="button"
                     onClick={handleContinueFromGift}
-                    className="cursor-pointer w-full rounded-full bg-white text-black px-6 py-3 text-xs sm:text-sm font-semibold hover:bg-white/90 transition"
+                    className="relative z-10 cursor-pointer inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#F2E7D8] via-[#EADAC5] to-[#E2CEB3] border border-[#D6B98C]/60 text-[#1A1612] px-7 py-3.5 text-sm font-semibold tracking-wide shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                   >
-                    Continue to Your Inspiration
+                    <span>Continue to Your Inspiration</span>
+                    <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </div>
               ) : (
-                <>
-                  {/* Glowing Aura Icon */}
-                  <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
-                    <div className="absolute inset-0 rounded-full bg-white/15 blur-xl animate-pulse" />
-                    <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-neutral-950/80 backdrop-blur-md">
-                      <Sparkles size={22} className="text-white" />
-                    </div>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-light tracking-tight text-white drop-shadow-md mb-2">
-                    {quoteData?.needsCategorySelection ? "Choose Your Inspiration" : "Your inspiration is ready"}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-white/70 font-light leading-relaxed mb-5 max-w-[300px]">
-                    {quoteData?.needsCategorySelection
-                      ? "Select a category for your daily quotes."
-                      : quoteData?.isSubscriber && quoteData?.dailyLimit
-                        ? `${quoteData.remainingQuotesToday ?? 0} of ${quoteData.dailyLimit} reveals remaining today`
-                        : "Tap below when you are ready for your next quote."}
-                  </p>
-
-                  {/* Category Selector (First Scan OR Plus Subscriber) */}
-                  {(quoteData?.needsCategorySelection || quoteData?.isSubscriber) && (
-                    <div className="flex flex-wrap items-center justify-center gap-2 mb-6 max-w-sm">
-                      {quoteData?.isSubscriber && (
-                        <button
-                          type="button"
-                          onClick={() => setSelectedCategory("surprise-me")}
-                          className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
-                            selectedCategory === "surprise-me"
-                              ? "bg-white text-black border-white"
-                              : "bg-white/10 text-white border-white/20 hover:bg-white/20"
-                          }`}
-                        >
-                          Surprise Me
-                        </button>
-                      )}
-                      {selectableCategories.map((cat) => (
-                        <button
-                          key={cat._id || cat.slug}
-                          type="button"
-                          onClick={() => setSelectedCategory(cat.slug)}
-                          className={`cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
-                            selectedCategory === cat.slug
-                              ? "bg-white text-black border-white"
-                              : "bg-white/10 text-white border-white/20 hover:bg-white/20"
-                          }`}
-                        >
-                          {cat.name}
-                        </button>
-                      ))}
+                <div className="flex flex-col items-center w-full max-w-md px-1">
+                  {!quoteData?.needsCategorySelection && (
+                    <div className="relative mb-6 flex flex-col items-center">
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-8 rounded-full bg-[#e6c79c]/15 blur-2xl"
+                      />
+                      <img
+                        src="/logo/MyInspireTag-White-Logo.png"
+                        alt="MyInspireTag"
+                        className="relative h-11 w-11 object-contain drop-shadow-[0_2px_14px_rgba(230,199,156,0.35)]"
+                      />
                     </div>
                   )}
 
-                  {/* Primary Reveal Button */}
+                  <h2
+                    className="text-3xl sm:text-4xl font-normal tracking-tight text-white drop-shadow-md leading-[1.15] mb-2.5"
+                    style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                  >
+                    {quoteData?.needsCategorySelection ? "Choose Your Inspiration" : "Your inspiration is ready"}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/75 font-light leading-relaxed mb-7 max-w-[320px]">
+                    {quoteData?.needsCategorySelection
+                      ? "Choose the category you would like your MyInspireTag to inspire you with each day."
+                      : quoteData?.isSubscriber && quoteData?.dailyLimit
+                        ? `${quoteData.remainingQuotesToday ?? 0} of ${quoteData.dailyLimit} reveals remaining today`
+                        : "A new quote is available for you today."}
+                  </p>
+
+                  {/* Centralized Category Card Grid (First Scan OR Plus Subscriber) */}
+                  {(quoteData?.needsCategorySelection || quoteData?.isSubscriber) && (
+                    <div className="grid grid-cols-3 gap-2.5 sm:gap-3 w-full mb-5">
+                      {selectableCategories.map((cat) => {
+                        const isSelected = selectedCategory === cat.slug;
+                        return (
+                          <button
+                            key={cat._id || cat.slug}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => setSelectedCategory(cat.slug)}
+                            className={`cursor-pointer flex flex-col items-center justify-center gap-2 rounded-xl border px-2 py-4 sm:py-5 text-center transition-all duration-200 active:scale-[0.97] ${
+                              isSelected
+                                ? "border-[#E6C79C]/85 bg-[#262018]/95 text-white shadow-[0_0_22px_rgba(230,199,156,0.22)] ring-1 ring-[#E6C79C]/40"
+                                : "border-white/12 bg-[#161513]/85 text-white/85 hover:border-white/30 hover:bg-[#1E1C19]/90"
+                            }`}
+                          >
+                            <CategoryIcon
+                              category={cat}
+                              size={24}
+                              color={isSelected ? "#F3DEC0" : "#D9C7AE"}
+                            />
+                            <span className="text-xs sm:text-[13px] font-medium leading-tight line-clamp-2">
+                              {cat.name}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {quoteData?.needsCategorySelection && !quoteData?.isSubscriber && (
+                    <div className="flex items-start gap-2.5 text-left text-[11px] sm:text-xs text-white/65 leading-relaxed mb-6 max-w-[330px]">
+                      <Clock size={16} className="text-white/60 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>
+                        You&apos;ll receive {quoteData?.dailyLimit || 1} new quote every 24 hours. Inspire+ can choose different categories and get more daily quotes.
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Primary Reveal / Continue Button */}
                   <motion.button
                     type="button"
-                    disabled={isRevealing || (quoteData?.needsCategorySelection && !selectedCategory)}
-                    whileHover={!isRevealing ? { scale: 1.03 } : {}}
-                    whileTap={!isRevealing ? { scale: 0.96 } : {}}
+                    disabled={
+                      isRevealing ||
+                      isLimitReached ||
+                      (quoteData?.needsCategorySelection && !selectedCategory)
+                    }
+                    whileHover={!isRevealing && !isLimitReached ? { scale: 1.02 } : {}}
+                    whileTap={!isRevealing && !isLimitReached ? { scale: 0.97 } : {}}
                     onClick={handleReveal}
-                    className="cursor-pointer group relative inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3 text-xs sm:text-sm font-bold text-black shadow-[0_0_30px_rgba(255,255,255,0.25)] hover:bg-white/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className={`cursor-pointer group relative inline-flex w-full max-w-[340px] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-semibold transition-all duration-200 disabled:opacity-45 disabled:cursor-not-allowed ${
+                      quoteData?.needsCategorySelection
+                        ? selectedCategory
+                          ? "bg-[#EFE7DC] text-[#1A1714] shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[#F7F1E8]"
+                          : "bg-white/20 text-white/80"
+                        : "bg-[#EFE7DC] text-[#1A1714] shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[#F7F1E8]"
+                    }`}
                   >
-                    {isRevealing ? (
-                      <div className="h-4 w-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Sparkles size={15} className="fill-current text-black" />
+                    {isRevealing && (
+                      <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                     )}
-                    <span className="tracking-wide font-bold">
-                      {isRevealing ? "Revealing..." : "Reveal New Quote"}
+                    <span className="tracking-wide">
+                      {isRevealing
+                        ? "Revealing..."
+                        : quoteData?.needsCategorySelection
+                          ? "Continue"
+                          : "Reveal New Quote"}
                     </span>
-                    <Music size={15} className="text-black/80" />
+                    {!quoteData?.needsCategorySelection && !isRevealing && (
+                      <ArrowRight size={16} aria-hidden="true" />
+                    )}
                   </motion.button>
 
                   {quoteData?.latestQuote && !quoteData?.needsCategorySelection && (
                     <button
                       type="button"
                       onClick={handleViewCurrentQuote}
-                      className="mt-3 cursor-pointer inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-6 py-2 text-xs font-medium text-white transition"
+                      className="mt-3 cursor-pointer inline-flex w-full max-w-[340px] items-center justify-center rounded-full border border-white/25 bg-white/5 hover:bg-white/15 px-7 py-3 text-sm font-medium text-white transition"
                     >
                       View Current Quote
                     </button>
                   )}
 
-                  <div className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] text-white/50 font-medium">
-                    <Music size={11} className="text-white/70" />
-                    <span>Includes audio experience</span>
-                  </div>
-                </>
+                  {!quoteData?.needsCategorySelection && formattedCountdown && (
+                    <div className="mt-6 flex flex-col items-center gap-1">
+                      <span className="text-[11px] uppercase tracking-[0.16em] text-white/55">
+                        Next quote available in
+                      </span>
+                      <span className="font-mono text-base font-semibold tracking-widest text-[#F3DEC0]">
+                        {formattedCountdown}
+                      </span>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
@@ -982,22 +1144,27 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
           </span>
         </div>
 
-        {/* Right: Category Badge (or balanced spacer) */}
+        {/* Right: Compact Gift Icon Button (replaces Inspiration text badge) */}
         <div className="flex items-center justify-end min-w-[70px] sm:min-w-[90px]">
-          {categoryLabel ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-200/90 tracking-wide bg-black/40 backdrop-blur-md border border-white/15 px-2.5 py-1 rounded-full shadow-sm">
-              <Sparkles size={10} className="text-amber-400 fill-current" />
-              <span>{categoryLabel}</span>
-            </span>
+          {giftDedication ? (
+            <button
+              type="button"
+              onClick={() => setShowDedicationModal(true)}
+              aria-label="View personal gift message"
+              title="View personal gift message"
+              className="cursor-pointer inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E6C79C]/55 bg-black/50 backdrop-blur-md text-[#F3DEC0] shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:bg-[#E6C79C]/20 hover:border-[#E6C79C]/85 active:scale-95 transition-all duration-200"
+            >
+              <Gift size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
           ) : (
-            <div className="w-8" />
+            <div className="w-9" />
           )}
         </div>
       </header>
 
-      {/* Center Typography (Rendered ONLY for text-only quotes) */}
+      {/* Center Typography (Rendered ONLY for text-only quotes with actual text, or clean fallback if unavailable) */}
       <main className="relative z-10 flex-1 w-full h-full flex flex-col justify-center items-center text-center px-4 sm:px-8 pt-20 pb-36 sm:pt-24 sm:pb-40 my-auto pointer-events-none">
-        {!isVisualQuote && (
+        {quoteRenderMode === "text" && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={isRevealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
@@ -1030,6 +1197,21 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                 <div className="h-px w-4 sm:w-6 bg-amber-400/40" />
               </div>
             )}
+          </motion.div>
+        )}
+        {quoteRenderMode === "unavailable" && isRevealed && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-center items-center max-w-md mx-auto w-full px-6 py-6 rounded-xl bg-neutral-950/60 backdrop-blur-md border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.6)] pointer-events-auto"
+          >
+            <p className="text-white/90 text-base font-medium mb-1.5">
+              Quote content is currently unavailable
+            </p>
+            <p className="text-white/60 text-xs sm:text-sm font-light leading-relaxed">
+              Please refresh this page or scan your MyInspireTag again.
+            </p>
           </motion.div>
         )}
       </main>
@@ -1131,39 +1313,6 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
               )}
           </AnimatePresence>
 
-          {/* Persistent Gift Dedication Indicator / Button */}
-          {giftDedication && (
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => setShowDedicationModal(true)}
-              className="w-full mb-2.5 rounded-md border border-amber-400/40 bg-gradient-to-r from-amber-950/70 via-neutral-900/80 to-amber-950/70 backdrop-blur-xl px-4 py-2.5 shadow-[0_4px_20px_rgba(245,158,11,0.2)] flex items-center justify-between gap-3 text-left cursor-pointer group hover:border-amber-400/80 transition-all duration-200"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-inner group-hover:scale-105 transition-transform">
-                  <Gift className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-amber-200 tracking-tight flex items-center gap-1.5">
-                    <span>Personal Gift Dedication</span>
-                    {giftDedication.senderName && (
-                      <span className="text-white/60 font-normal truncate">
-                        · from {giftDedication.senderName}
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-[11px] text-white/70 truncate italic">
-                    &ldquo;{giftDedication.text}&rdquo;
-                  </p>
-                </div>
-              </div>
-              <span className="shrink-0 rounded-lg bg-amber-400/25 px-2.5 py-1 text-[11px] font-semibold text-amber-300 border border-amber-400/40 group-hover:bg-amber-400 group-hover:text-black transition-colors">
-                View
-              </span>
-            </motion.button>
-          )}
-
           {/* Liquid Glass Floating Action Card (Enhanced Glassmorphism & High Contrast) */}
           <div className="mx-auto flex max-w-[340px] items-center justify-around rounded-xl border border-white/20 sm:border-white/25 bg-neutral-950/80 backdrop-blur-xl saturate-150 px-3.5 py-2.5 sm:max-w-sm sm:px-4 sm:py-3 shadow-[0_16px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] ring-1 ring-black/40">
             {/* Save button */}
@@ -1249,18 +1398,8 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
               </div>
             )}
 
-          {/* Post-reveal Dashboard CTA for signed-in users */}
-          <div className="mt-2.5 text-center">
-            {user ? (
-              <button
-                type="button"
-                onClick={() => router.push("/dashboard/user")}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-black hover:bg-white/90 text-xs font-semibold transition cursor-pointer shadow-sm"
-              >
-                <LayoutDashboard size={12} />
-                <span>Go to Dashboard</span>
-              </button>
-            ) : (
+          {!user && (
+            <div className="mt-2.5 text-center">
               <button
                 onClick={() => goToAuth("login")}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/25 hover:border-amber-400/50 text-xs text-white hover:text-amber-300 transition-all font-medium cursor-pointer shadow-sm"
@@ -1268,8 +1407,8 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                 <Sparkles size={11} className="text-amber-400" />
                 <span>Sign in to save quotes to your collection</span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </footer>
 

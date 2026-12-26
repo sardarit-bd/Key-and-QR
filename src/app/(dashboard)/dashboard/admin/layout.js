@@ -6,7 +6,7 @@ import DashboardTopHeader from '@/components/dashboard/shared/DashboardTopHeader
 import { ThemeProvider } from '@/config/dashboard/engine/ThemeProvider';
 import { THEME_IDS } from '@/config/dashboard/themes';
 import { useAuthStore } from '@/store/authStore';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 
 function AdminDashboardSkeleton({ collapsed = false }) {
   const marginClass = collapsed ? 'lg:ml-20' : 'lg:ml-72';
@@ -45,8 +45,9 @@ function AdminDashboardSkeleton({ collapsed = false }) {
 }
 
 export default function AdminDashboardLayout({ children }) {
-  const { user, isAuthenticated, isInitialized } = useAuthStore();
+  const { user, isInitialized } = useAuthStore();
   const router = useRouter();
+  const pathname = usePathname();
 
   const [hydrated, setHydrated] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -61,16 +62,24 @@ export default function AdminDashboardLayout({ children }) {
   }, []);
 
   useEffect(() => {
-    if (hydrated && isInitialized && (!isAuthenticated || user?.role !== 'admin')) {
+    if (!hydrated || !isInitialized) return;
+
+    if (!user) {
+      const redirectParam = pathname ? `?redirect=${encodeURIComponent(pathname)}` : '';
+      router.replace(`/login${redirectParam}`);
+      return;
+    }
+
+    if (user.role !== 'admin') {
       router.replace('/dashboard/user');
     }
-  }, [hydrated, isInitialized, isAuthenticated, user, router]);
+  }, [hydrated, isInitialized, user, pathname, router]);
 
   const marginLeftClass = sidebarCollapsed
     ? 'lg:ml-20'
     : 'lg:ml-72';
 
-  const showSkeleton = !hydrated || !isInitialized || !isAuthenticated || user?.role !== 'admin';
+  const showSkeleton = !hydrated || !isInitialized || !user || user.role !== 'admin';
 
   return (
     <ThemeProvider themeId={THEME_IDS.ADMIN_DASHBOARD}>

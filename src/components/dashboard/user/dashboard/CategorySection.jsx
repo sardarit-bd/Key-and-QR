@@ -8,6 +8,13 @@ import { useRouter } from "next/navigation";
 import { resolveCategory } from "@/components/dashboard/admin/categories/categoryIconRegistry";
 import { getCategoryIcon } from "@/components/public/quote/category";
 import { useSubscriptionStore } from "@/store/subscriptionStore";
+import {
+  isCategorySubscriberExclusive,
+  isCategoryLockedForUser,
+  shouldShowCategoryUpgradeBadge,
+} from "./categoryAccess.utils";
+
+export { isCategorySubscriberExclusive };
 
 function hexToRgba(hex, alpha = 0.1) {
   if (!hex || typeof hex !== 'string') return `rgba(239, 68, 68, ${alpha})`;
@@ -57,21 +64,13 @@ function CategoryCardIcon({ category, categoryColor }) {
   );
 }
 
-export function isCategorySubscriberExclusive(category) {
-  if (!category) return false;
-  return Boolean(
-    category.isSubscriberOnly ||
-    category.isPremium ||
-    category.isExclusive ||
-    category.tier === "premium"
-  );
-}
-
 export default function CategorySection({
   categories,
   onSelectCategory,
   disabled,
   isSubscriber = false,
+  hasPhysicalTag = false,
+  defaultCategory = null,
 }) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
@@ -117,11 +116,15 @@ export default function CategorySection({
     };
   }, [plans]);
 
+  const accessContext = useMemo(
+    () => ({ isSubscriber, hasPhysicalTag, defaultCategory }),
+    [isSubscriber, hasPhysicalTag, defaultCategory]
+  );
+
   const handleClick = (category) => {
     if (disabled) return;
 
-    const isExclusive = isCategorySubscriberExclusive(category);
-    if (isExclusive && !isSubscriber) {
+    if (isCategoryLockedForUser(category, accessContext)) {
       setUpgradeCategory(category);
       return;
     }
@@ -141,8 +144,7 @@ export default function CategorySection({
   };
 
   const handleModalSelect = (category) => {
-    const isExclusive = isCategorySubscriberExclusive(category);
-    if (isExclusive && !isSubscriber) {
+    if (isCategoryLockedForUser(category, accessContext)) {
       setIsModalOpen(false);
       setUpgradeCategory(category);
       return;
@@ -302,12 +304,12 @@ export default function CategorySection({
                 `}
                 aria-label={`${category?.name || slug} category`}
               >
-                {/* Top Slot: Distinct Floating Pill Badge (Exact Reference Recreation) */}
+                {/* Top Slot: Distinct Floating Pill Badge (hidden for Premium users) */}
                 <div className="w-full flex items-center justify-center shrink-0">
-                  {isExclusive ? (
+                  {shouldShowCategoryUpgradeBadge(category, accessContext) ? (
                     <span className="mt-1 px-3 py-1 rounded-full flex items-center justify-center gap-1.5 shadow-sm bg-[#FDE8C7] text-[#9A6218] border border-[#F3CD87] dark:bg-[#2D2312] dark:text-[#F3CD87] dark:border-[#F3CD87]/40 dark:shadow-[0_2px_10px_rgba(243,205,135,0.15)] transition-all">
                       <Sparkles className="w-3 h-3 text-[#9A6218] dark:text-[#F3CD87] shrink-0" />
-                      <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">MyInspireTag+</span>
+                      <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">Inspire+</span>
                     </span>
                   ) : (
                     <div className="h-6 w-full" aria-hidden="true" />
@@ -415,12 +417,12 @@ export default function CategorySection({
                           disabled={disabled}
                           className="group relative flex flex-col items-center justify-between min-h-[150px] sm:min-h-[170px] p-3 rounded-md border border-gray-200/80 dark:border-white/5 bg-white/80 dark:bg-neutral-900/80 hover:bg-white/95 dark:hover:bg-neutral-800/90 hover:border-accent/40 dark:hover:border-accent/40 transition-all text-center cursor-pointer shadow-xs active:scale-97"
                         >
-                          {/* Top Slot: Distinct Floating Pill Badge */}
+                          {/* Top Slot: Distinct Floating Pill Badge (hidden for Premium users) */}
                           <div className="w-full flex items-center justify-center shrink-0">
-                            {isExclusive ? (
+                            {shouldShowCategoryUpgradeBadge(cat, accessContext) ? (
                               <span className="mt-1 px-3 py-1 rounded-full flex items-center justify-center gap-1.5 shadow-sm bg-[#FDE8C7] text-[#9A6218] border border-[#F3CD87] dark:bg-[#2D2312] dark:text-[#F3CD87] dark:border-[#F3CD87]/40 dark:shadow-[0_2px_10px_rgba(243,205,135,0.15)] transition-all">
                                 <Sparkles className="w-3 h-3 text-[#9A6218] dark:text-[#F3CD87] shrink-0" />
-                                <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">MyInspireTag+</span>
+                                <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">Inspire+</span>
                               </span>
                             ) : (
                               <div className="h-6 w-full" aria-hidden="true" />
@@ -488,7 +490,7 @@ export default function CategorySection({
                   Unlock {upgradeCategory?.name || "This Category"}
                 </h3>
                 <p className="text-xs sm:text-sm text-foreground-secondary max-w-sm mx-auto leading-relaxed">
-                  <strong className="text-foreground">{upgradeCategory?.name}</strong> is reserved exclusively for <span className="text-[#F3CA68] font-semibold">MyInspireTag+</span> members. Upgrade now to enjoy unlimited inspiration across all categories.
+                  <strong className="text-foreground">{upgradeCategory?.name}</strong> is reserved exclusively for <span className="text-[#F3CA68] font-semibold">Inspire+</span> members. Upgrade now to enjoy unlimited inspiration across all categories.
                 </p>
               </div>
 
@@ -520,7 +522,7 @@ export default function CategorySection({
                 >
                   <Crown size={16} />
                   <span>
-                    Upgrade to MyInspireTag+{plan?.monthlyPrice ? ` (${plan.monthlyPrice}/mo)` : ""}
+                    Upgrade to Inspire+{plan?.monthlyPrice ? ` (${plan.monthlyPrice}/mo)` : ""}
                   </span>
                 </button>
 

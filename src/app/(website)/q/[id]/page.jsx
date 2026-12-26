@@ -2,12 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Sparkles, ShoppingBag, ArrowRight } from "lucide-react";
 import PublicQuoteView from "@/components/public/quote/PublicQuoteView";
+import { getApiBaseUrl } from "@/lib/config/api.config";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === "production"
-    ? "https://key-and-qr-backend.vercel.app/api/v1"
-    : "http://localhost:5001/api/v1");
+const API_BASE_URL = getApiBaseUrl();
 
 async function getPublicQuote(id) {
   try {
@@ -44,7 +41,7 @@ export async function generateMetadata({ params }) {
     quote.renderedImages?.desktop?.url ||
     quote.renderedImages?.mobile?.url ||
     (typeof quote.image === "string" ? quote.image : quote.image?.url) ||
-    "/logo.png";
+    "/logo/MyInspireTag-Logo.png";
 
   const cleanTitle = `"${quoteText.length > 70 ? quoteText.slice(0, 67) + "..." : quoteText}" — ${author}`;
 

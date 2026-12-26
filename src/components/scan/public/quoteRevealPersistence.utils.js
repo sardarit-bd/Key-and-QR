@@ -24,3 +24,39 @@ export function shouldRestoreRevealedQuote(quoteData) {
       (!quoteData.canReveal || Number(quoteData.usedToday || 0) > 0)
   );
 }
+
+/**
+ * Classifies how a revealed quote should be rendered so that a missing
+ * visual/text payload never falls through to a blank heart-only card.
+ *
+ * @param {object | null | undefined} activeQuote
+ * @param {object | null | undefined} quoteData
+ * @returns {"visual" | "text" | "unavailable"}
+ */
+export function resolveQuoteRenderMode(activeQuote, quoteData) {
+  const editorData = activeQuote?.editorData || quoteData?.editorData;
+  const hasFabricCanvas = Boolean(
+    editorData &&
+      ((editorData.mobile?.elements && editorData.mobile.elements.length > 0) ||
+        (editorData.desktop?.elements && editorData.desktop.elements.length > 0) ||
+        (editorData.elements && editorData.elements.length > 0))
+  );
+
+  const hasRenderedImage = Boolean(
+    activeQuote?.renderedImages?.desktop?.url ||
+      quoteData?.renderedImages?.desktop?.url ||
+      activeQuote?.renderedImages?.mobile?.url ||
+      quoteData?.renderedImages?.mobile?.url
+  );
+
+  if (hasFabricCanvas || hasRenderedImage) {
+    return "visual";
+  }
+
+  const rawText = activeQuote?.quote || activeQuote?.text || "";
+  if (typeof rawText === "string" && rawText.trim().length > 0) {
+    return "text";
+  }
+
+  return "unavailable";
+}

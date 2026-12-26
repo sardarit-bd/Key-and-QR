@@ -8,21 +8,25 @@ export default function SidebarHeader({ isCollapsed, isMobile = false }) {
   const { themeMode } = useTheme();
 
   return (
-    <div className="flex items-center w-full">
+    <div className="flex items-center justify-center w-full py-1">
       <Link
         href="/"
         aria-label="Dashboard home"
-        className={`flex items-center ${
-          isCollapsed ? 'px-2' : 'px-1'
+        className={`flex items-center justify-center ${
+          isCollapsed ? 'px-1' : 'px-2'
         }`}
       >
         <Image
-          src={themeMode === 'light' ? '/logo/logo.png' : '/logo/white-logo-1.png'}
+          src={themeMode === 'light' ? '/logo/MyInspireTag-Logo.png' : '/logo/MyInspireTag-White-Logo.png'}
           alt="MyInspireTag Logo"
-          width={130}
-          height={34}
+          width={185}
+          height={85}
           priority
-          className="h-8 sm:h-8.5 w-auto object-contain"
+          className={
+            isCollapsed
+              ? 'h-9 w-auto object-contain'
+              : 'h-14 sm:h-16 w-auto object-contain'
+          }
         />
       </Link>
     </div>

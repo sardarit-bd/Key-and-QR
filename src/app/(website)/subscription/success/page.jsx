@@ -1,12 +1,35 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSubscriptionStore } from "@/store/subscriptionStore";
 import { useAuthStore } from "@/store/authStore";
-import { CheckCircle2, Crown, Sparkles, Loader2, ArrowRight } from "lucide-react";
+import { useInvalidateDashboard } from "@/hooks/dashboard/useDashboardOverview";
+import { subscriptionService } from "@/services/subscription.service";
+import {
+  CheckCircle2,
+  Crown,
+  Sparkles,
+  Loader2,
+  ArrowRight,
+  Clock,
+  AlertCircle,
+  RefreshCw,
+} from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+
+const MAX_CONFIRM_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 2000;
+
+function hasActivePremiumSubscription(subs) {
+  if (!Array.isArray(subs)) return false;
+  return subs.some(
+    (s) =>
+      s?.subscriptionType === "subscriber" &&
+      ["active", "trialing", "past_due"].includes(s?.status)
+  );
+}
 
 export default function SubscriptionSuccessPage() {
   return (
@@ -27,33 +50,152 @@ export default function SubscriptionSuccessPage() {
 
 function SubscriptionSuccessContent() {
   const searchParams = useSearchParams();
+  const sessionId = searchParams.get("session_id");
   const tagCode = searchParams.get("tagCode");
   const { fetchMySubscriptions } = useSubscriptionStore();
   const { checkAuth } = useAuthStore();
-  const [loading, setLoading] = useState(true);
+  const invalidateDashboard = useInvalidateDashboard();
 
-  useEffect(() => {
-    const refresh = async () => {
-      try {
+  // "verifying" | "confirmed" | "pending" | "error"
+  const [status, setStatus] = useState("verifying");
+  const [statusMessage, setStatusMessage] = useState("");
+  const runningRef = useRef(false);
+
+  const verifyAndConfirm = useCallback(async () => {
+    if (runningRef.current) return;
+    runningRef.current = true;
+    setStatus("verifying");
+    setStatusMessage("");
+
+    try {
+      // 1. If Stripe returned session_id, verify directly with the backend first
+      if (sessionId) {
+        try {
+          const verifyRes = await subscriptionService.verifyCheckoutSession(sessionId);
+          const verifyData = verifyRes?.data;
+          if (verifyData?.activated) {
+            await Promise.allSettled([
+              fetchMySubscriptions(),
+              checkAuth ? checkAuth() : Promise.resolve(),
+            ]);
+            invalidateDashboard();
+
+            const latestSubs = useSubscriptionStore.getState().mySubscriptions;
+            if (hasActivePremiumSubscription(latestSubs) || hasActivePremiumSubscription(verifyData?.subscriptions)) {
+              setStatus("confirmed");
+              return;
+            }
+          } else if (verifyData && verifyData.activated === false) {
+            setStatus("pending");
+            setStatusMessage(
+              "Your payment is still being confirmed by Stripe. Please wait a moment and check again."
+            );
+            return;
+          }
+        } catch (verifyErr) {
+          const errMsg =
+            verifyErr?.response?.data?.message ||
+            "We could not verify your checkout session right now.";
+          setStatus("error");
+          setStatusMessage(errMsg);
+          return;
+        }
+      }
+
+      // 2. Bounded confirmation check against /subscriptions/me (handles webhook-only / legacy redirects)
+      for (let attempt = 0; attempt < MAX_CONFIRM_ATTEMPTS; attempt++) {
         await Promise.allSettled([
           fetchMySubscriptions(),
           checkAuth ? checkAuth() : Promise.resolve(),
         ]);
-      } finally {
-        setTimeout(() => setLoading(false), 800);
-      }
-    };
-    refresh();
-  }, [fetchMySubscriptions, checkAuth]);
+        invalidateDashboard();
 
-  if (loading) {
+        const latestSubs = useSubscriptionStore.getState().mySubscriptions;
+        if (hasActivePremiumSubscription(latestSubs)) {
+          setStatus("confirmed");
+          return;
+        }
+
+        if (attempt < MAX_CONFIRM_ATTEMPTS - 1) {
+          await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+        }
+      }
+
+      // Never claim Premium Activated if backend has not confirmed an active subscription
+      setStatus("pending");
+      setStatusMessage(
+        "We have not yet received confirmation of your active Premium subscription. If you completed payment, please click Check Again in a few seconds."
+      );
+    } catch {
+      setStatus("error");
+      setStatusMessage("Unable to confirm your subscription status. Please try again.");
+    } finally {
+      runningRef.current = false;
+    }
+  }, [sessionId, fetchMySubscriptions, checkAuth, invalidateDashboard]);
+
+  useEffect(() => {
+    verifyAndConfirm();
+  }, [verifyAndConfirm]);
+
+  if (status === "verifying") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <div className="text-center">
           <Loader2 size={40} className="animate-spin text-accent mx-auto mb-4" />
           <p className="text-foreground text-base font-medium">Confirming your subscription...</p>
-          <p className="text-foreground-tertiary text-xs mt-1">Activating all premium benefits</p>
+          <p className="text-foreground-tertiary text-xs mt-1">Verifying payment and activating your benefits</p>
         </div>
+      </div>
+    );
+  }
+
+  if (status === "pending" || status === "error") {
+    const isError = status === "error";
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="relative max-w-md w-full overflow-hidden rounded-xl border border-white/10 bg-card p-8 sm:p-10 shadow-2xl text-center"
+        >
+          <div className="relative z-10">
+            <div
+              className={`w-16 h-16 rounded-2xl border flex items-center justify-center mx-auto mb-6 ${
+                isError
+                  ? "bg-red-500/15 border-red-500/30 text-red-400"
+                  : "bg-amber-500/15 border-amber-500/30 text-amber-400"
+              }`}
+            >
+              {isError ? <AlertCircle size={34} /> : <Clock size={34} />}
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight text-foreground mb-2">
+              {isError ? "Verification Issue" : "Activation Pending"}
+            </h1>
+            <p className="text-foreground-secondary text-sm leading-relaxed mb-6">
+              {statusMessage}
+            </p>
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={verifyAndConfirm}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-accent to-accent/85 text-accent-foreground rounded-full text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
+              >
+                <RefreshCw size={15} />
+                <span>Check Again</span>
+              </button>
+              <Link
+                href="/dashboard/user/premium"
+                className="block w-full py-2.5 px-4 rounded-full border border-white/10 bg-background-secondary/40 text-foreground-secondary text-xs font-medium transition-all hover:bg-background-secondary hover:text-foreground active:scale-95"
+              >
+                View Subscription Page
+              </Link>
+            </div>
+          </div>
+        </motion.div>
       </div>
     );
   }
@@ -114,4 +256,3 @@ function SubscriptionSuccessContent() {
     </div>
   );
 }
-

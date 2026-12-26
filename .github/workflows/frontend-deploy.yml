@@ -41,6 +41,64 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Temporary SSH Connectivity Diagnostic
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -u
+          echo "=== Temporary SSH Connectivity Diagnostic ==="
+
+          # 1. Presence checks (never print secret values)
+          echo "VPS_HOST present: $([ -n "${VPS_HOST:-}" ] && echo yes || echo no)"
+          echo "VPS_PORT present: $([ -n "${VPS_PORT:-}" ] && echo yes || echo no)"
+          echo "VPS_USER present: $([ -n "${VPS_USER:-}" ] && echo yes || echo no)"
+
+          # 2. Safe numeric port check
+          if [[ "${VPS_PORT:-}" =~ ^[0-9]+$ ]] && [ "$VPS_PORT" -ge 1 ] && [ "$VPS_PORT" -le 65535 ]; then
+            echo "Resolved VPS_PORT: $VPS_PORT"
+          else
+            echo "Resolved VPS_PORT: invalid or empty"
+          fi
+
+          # 3. DNS resolution check for VPS_HOST
+          if [ -n "${VPS_HOST:-}" ]; then
+            if getent ahosts "$VPS_HOST" > /tmp/vps_dns.txt 2>&1; then
+              echo "DNS resolution: OK ($(wc -l < /tmp/vps_dns.txt) record(s))"
+            else
+              echo "DNS resolution: FAILED"
+            fi
+            rm -f /tmp/vps_dns.txt
+          else
+            echo "DNS resolution: SKIPPED (VPS_HOST empty)"
+          fi
+
+          # 4. TCP connectivity check
+          if [ -n "${VPS_HOST:-}" ] && [ -n "${VPS_PORT:-}" ]; then
+            if nc -vz -w 10 "$VPS_HOST" "$VPS_PORT" > /tmp/vps_nc.txt 2>&1; then
+              echo "TCP connectivity (nc -vz -w 10): OK"
+            else
+              echo "TCP connectivity (nc -vz -w 10): FAILED (exit $?)"
+            fi
+            rm -f /tmp/vps_nc.txt
+          else
+            echo "TCP connectivity: SKIPPED (missing host/port)"
+          fi
+
+          # 5. ssh-keyscan check
+          if [ -n "${VPS_HOST:-}" ] && [ -n "${VPS_PORT:-}" ]; then
+            if ssh-keyscan -T 10 -p "$VPS_PORT" "$VPS_HOST" > /tmp/vps_keyscan.txt 2>/tmp/vps_keyscan_err.txt && [ -s /tmp/vps_keyscan.txt ]; then
+              echo "ssh-keyscan: OK ($(wc -l < /tmp/vps_keyscan.txt) host key(s) retrieved)"
+            else
+              echo "ssh-keyscan: FAILED (exit $?)"
+              sed -n '1,5p' /tmp/vps_keyscan_err.txt || true
+            fi
+            rm -f /tmp/vps_keyscan.txt /tmp/vps_keyscan_err.txt
+          else
+            echo "ssh-keyscan: SKIPPED (missing host/port)"
+          fi
+
       - name: Deploy through SSH
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}

@@ -4,6 +4,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { getCategoryIcon, getCategoryLabel } from '@/components/public/quote/category';
+import { useAuthStore } from '@/store/authStore';
+import { shouldShowCategoryUpgradeBadge } from '@/components/dashboard/user/dashboard/categoryAccess.utils';
 
 function getCategoryTheme(slug, customColor) {
   const s = (slug || '').toLowerCase();
@@ -68,19 +70,25 @@ function getCategoryTheme(slug, customColor) {
   }
 }
 
-export default function InspirationCategoryCard({ category, index = 0 }) {
+export default function InspirationCategoryCard({ category, index = 0, isSubscriber: isSubscriberProp }) {
+  const { user } = useAuthStore();
   const reduceMotion = useReducedMotion();
   const slug = category?.slug || category?.name?.toLowerCase() || '';
   const label = category?.name || getCategoryLabel(slug);
   const IconComponent = getCategoryIcon(slug);
   const theme = getCategoryTheme(slug, category?.color);
 
-  const isExclusive = Boolean(
-    category?.isSubscriberOnly ||
-    category?.isPremium ||
-    category?.isExclusive ||
-    category?.tier === "premium"
-  );
+  const isSubscriber =
+    typeof isSubscriberProp === 'boolean'
+      ? isSubscriberProp
+      : Boolean(
+          user?.isPremium === true ||
+            user?.subscriptionTier === 'subscriber' ||
+            user?.role === 'admin' ||
+            user?.role === 'moderator'
+        );
+
+  const showUpgradeBadge = shouldShowCategoryUpgradeBadge(category, { isSubscriber });
 
   return (
     <motion.div
@@ -92,14 +100,14 @@ export default function InspirationCategoryCard({ category, index = 0 }) {
         ease: [0.22, 1, 0.36, 1],
       }}
       whileHover={!reduceMotion ? { y: -4, transition: { duration: 0.2 } } : undefined}
-      className={`group relative flex flex-col justify-between w-full rounded-xl border border-gray-100 dark:border-gray-800 bg-white/70 dark:bg-gray-900/50 backdrop-blur-md p-4.5 sm:p-5 md:p-6 transition-all duration-300 shadow-sm hover:shadow-xl hover:border-primary/40 dark:hover:border-primary/40 cursor-pointer ${isExclusive ? 'pt-7 sm:pt-8' : ''}`}
+      className={`group relative flex flex-col justify-between w-full rounded-xl border border-gray-100 dark:border-gray-800 bg-white/70 dark:bg-gray-900/50 backdrop-blur-md p-4.5 sm:p-5 md:p-6 transition-all duration-300 shadow-sm hover:shadow-xl hover:border-primary/40 dark:hover:border-primary/40 cursor-pointer ${showUpgradeBadge ? 'pt-7 sm:pt-8' : ''}`}
     >
-      {/* MyInspireTag+ Subscriber Exclusive Luxury Pill */}
-      {isExclusive && (
+      {/* Inspire+ Subscriber Exclusive Luxury Pill (hidden for Premium users) */}
+      {showUpgradeBadge && (
         <div className="absolute top-2.5 sm:top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
           <span className="px-3 py-1 rounded-full flex items-center justify-center gap-1.5 shadow-sm bg-[#FDE8C7] text-[#9A6218] border border-[#F3CD87] dark:bg-[#2D2312] dark:text-[#F3CD87] dark:border-[#F3CD87]/40 dark:shadow-[0_2px_10px_rgba(243,205,135,0.15)] transition-all">
             <Sparkles className="w-3 h-3 text-[#9A6218] dark:text-[#F3CD87] shrink-0" />
-            <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">MyInspireTag+</span>
+            <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">Inspire+</span>
           </span>
         </div>
       )}

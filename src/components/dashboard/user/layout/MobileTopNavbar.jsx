@@ -20,7 +20,7 @@ export default function MobileTopNavbar({ onMenuClick }) {
       {/* Left: Brand Logo */}
       <Link href="/" className="flex items-center gap-2 group">
         <Image
-          src={themeMode === 'light' ? '/logo/logo.png' : '/logo/white-logo-1.png'}
+          src={themeMode === 'light' ? '/logo/MyInspireTag-Logo.png' : '/logo/MyInspireTag-White-Logo.png'}
           alt="MyInspireTag Logo"
           width={130}
           height={34}
