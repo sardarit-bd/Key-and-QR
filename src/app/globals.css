@@ -107,6 +107,8 @@
 
 html {
   overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   font-family: var(--font-sans);
   background-color: var(--background);
   color: var(--foreground);
@@ -231,9 +233,17 @@ html body[data-scroll-locked] {
   background: rgba(156, 163, 175, 0.6);
 }
 
-/* Safe area for mobile bottom tab bar (iPhone notch) */
+/* Safe area utilities for mobile notches and gesture bars */
 .safe-area-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /* Prevent hydration flash - initial state defaults to light before JS loads */

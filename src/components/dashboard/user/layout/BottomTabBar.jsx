@@ -87,7 +87,7 @@ function TabBarInner() {
                 <Icon size={21} active={active} className="shrink-0" />
               </span>
               <span
-                className={`text-[11px] mt-1 tracking-tight leading-none transition-colors ${
+                className={`text-[11px] mt-1 tracking-tight leading-none truncate max-w-full px-0.5 text-center transition-colors ${
                   active
                     ? 'font-bold text-neutral-900 dark:text-[#F3DEC0]'
                     : 'font-semibold text-neutral-700 dark:text-neutral-200 group-hover:text-neutral-900 dark:group-hover:text-white'
@@ -111,7 +111,7 @@ function TabBarInner() {
             }`}
           >
             <Icon size={20} active={active} className="shrink-0" />
-            <span className={`text-[11px] mt-1 tracking-tight leading-none ${active ? 'font-bold' : 'font-medium'}`}>
+            <span className={`text-[11px] mt-1 tracking-tight leading-none truncate max-w-full px-0.5 text-center ${active ? 'font-bold' : 'font-medium'}`}>
               {tab.label}
             </span>
           </Link>

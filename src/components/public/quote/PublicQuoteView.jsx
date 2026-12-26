@@ -47,8 +47,8 @@ export default function PublicQuoteView({ quote, quoteId }) {
         
         {/* Category Pill */}
         <div className="flex items-center justify-between mb-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">
-            <Sparkles className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D6B98C]/40 bg-[#EFE7DC]/10 px-3 py-1 text-xs font-semibold text-[#F3DEC0]">
+            <Sparkles className="h-3.5 w-3.5 text-[#E6C79C]" />
             <span className="capitalize">{categoryLabel}</span>
           </span>
           <span className="text-[11px] font-medium tracking-wide text-white/50 uppercase">
@@ -82,7 +82,7 @@ export default function PublicQuoteView({ quote, quoteId }) {
             &ldquo;{quote.text}&rdquo;
           </blockquote>
           {quote.author && (
-            <p className="mt-3 text-sm font-semibold tracking-wider text-amber-400">
+            <p className="mt-3 text-sm font-semibold tracking-wider text-[#E6C79C]">
               — {quote.author}
             </p>
           )}
@@ -99,16 +99,16 @@ export default function PublicQuoteView({ quote, quoteId }) {
         <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
           <button
             onClick={handleShareClick}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-white/10 hover:bg-white/20 border border-white/15 py-3 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-[0.98]"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 py-3 px-4 text-xs font-semibold text-white transition cursor-pointer active:scale-[0.98]"
             aria-label="Share this inspiration"
           >
-            <Share2 className="h-4 w-4 text-amber-400" />
+            <Share2 className="h-4 w-4 text-[#E6C79C]" />
             <span>Share Inspiration</span>
           </button>
 
           <Link
             href="/shop"
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 py-3 px-4 text-xs font-bold text-black shadow-lg transition active:scale-[0.98]"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#EFE7DC] hover:bg-[#F3DEC0] border border-[#D6B98C]/60 py-3 px-4 text-xs font-semibold text-[#1A1714] shadow-lg transition active:scale-[0.98]"
           >
             <ShoppingBag className="h-4 w-4" />
             <span>Get My Tag</span>
@@ -117,9 +117,9 @@ export default function PublicQuoteView({ quote, quoteId }) {
       </div>
 
       {/* Prominent CTA Card: "Get your own MyInspireTag" */}
-      <div className="w-full mt-5 rounded-xl border border-amber-400/30 bg-gradient-to-b from-neutral-900/90 to-neutral-950/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left animate-in fade-in duration-300">
+      <div className="w-full mt-5 rounded-xl border border-[#D6B98C]/35 bg-gradient-to-b from-neutral-900/90 to-neutral-950/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left animate-in fade-in duration-300">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-amber-400/20 to-amber-500/10 border border-amber-400/40 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFE7DC]/10 border border-[#D6B98C]/40 text-[#F3DEC0] shadow-[0_0_20px_rgba(230,199,156,0.16)]">
             <Sparkles className="h-6 w-6" />
           </div>
           <div>
@@ -134,7 +134,7 @@ export default function PublicQuoteView({ quote, quoteId }) {
 
         <Link
           href="/shop"
-          className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 px-5 py-3 text-xs font-bold text-black shadow-[0_0_25px_rgba(245,158,11,0.35)] transition-all duration-150 active:scale-[0.98]"
+          className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-[#EFE7DC] hover:bg-[#F3DEC0] border border-[#D6B98C]/60 px-5 py-3 text-xs font-semibold text-[#1A1714] shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-all duration-150 active:scale-[0.98]"
         >
           <ShoppingBag className="h-4 w-4" />
           <span>Get Your Own Tag</span>
