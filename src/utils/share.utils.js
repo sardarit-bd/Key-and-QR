@@ -108,8 +108,15 @@ export function getPublicShareUrl(data) {
     origin = "https://myinspiretag.com";
   }
 
-  // 1. When quoteId exists, always generate the public read-only quote URL /q/:id
-  const quoteId = data.quoteId || data._id || data.id;
+  // 1. When quoteId exists (including restored/revealed latestQuote), always generate the public read-only quote URL /q/:id
+  const quoteId =
+    data.quoteId ||
+    data._id ||
+    data.id ||
+    data.latestQuote?._id ||
+    data.latestQuote?.id ||
+    data.quote?._id ||
+    data.quote?.id;
   if (quoteId) {
     return `${origin}/q/${quoteId}`;
   }
@@ -219,11 +226,18 @@ export async function shareQuoteImageFile(imageUrl, quoteData = null) {
     return { shared: false, unsupported: true };
   }
 
+  const shareText = quoteData ? formatShareText(quoteData) : "";
+  const publicUrl = quoteData ? getPublicShareUrl(quoteData) : "";
+  const combinedText = [shareText, publicUrl].filter(Boolean).join("\n\n");
+
+  const sharePayload = {
+    files: [file],
+    title: "MyInspireTag Daily Inspiration",
+    ...(combinedText ? { text: combinedText } : {}),
+  };
+
   try {
-    await navigator.share({
-      files: [file],
-      title: "Daily Inspiration",
-    });
+    await navigator.share(sharePayload);
     return { shared: true };
   } catch (err) {
     if (err?.name === "AbortError") {

@@ -135,7 +135,7 @@ export default function ShareQuoteModal({ isOpen, onClose, quoteData, quote }) {
     try {
       await navigator.share({
         title: "MyInspireTag Daily Inspiration",
-        text: `${shareText}\n\n${publicUrl}`,
+        text: shareText,
         url: publicUrl,
       });
     } catch (err) {

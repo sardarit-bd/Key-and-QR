@@ -72,6 +72,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   const [dedicationSaved, setDedicationSaved] = useState(false);
   const [dedicationFavoriteLoading, setDedicationFavoriteLoading] = useState(false);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
+  const [showReflectModal, setShowReflectModal] = useState(false);
   const [showRevealTransition, setShowRevealTransition] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(
     () => quoteData?.defaultCategory || ""
@@ -744,7 +745,9 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
   const handleShare = () => {
     shareQuote({
-      quoteId: data?._id || data?.id,
+      quoteId: currentQuoteId || activeQuote?._id || quoteData?._id || data?._id || data?.id || null,
+      tagCode: tagCode || quoteData?.tagCode || data?.tagCode || null,
+      latestQuote: quoteData?.latestQuote || null,
       text: quoteText,
       author: quoteAuthor,
       category,
@@ -753,15 +756,22 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
   };
 
   const handleReflect = () => {
-    if (!user) {
-      setShowAuthModal(true);
-      return;
-    }
-    toast.success("Reflection journal coming soon!");
+    setShowReflectModal(true);
   };
 
+  useEffect(() => {
+    if (!showReflectModal) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setShowReflectModal(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showReflectModal]);
+
   return (
-    <div className="fixed inset-0 w-full h-full bg-black overflow-hidden overscroll-none select-none z-10 text-white flex flex-col justify-between">
+    <div className="fixed inset-0 w-full h-full h-[100dvh] bg-black overflow-hidden overscroll-none select-none z-10 text-white flex flex-col justify-between">
       {/* 100% Full-Screen Edge-to-Edge Visual Quote Artwork Stage (Fabric Canvas / Pre-rendered Image / Wallpaper) */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
@@ -842,9 +852,9 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
               {isLimitReached && !quoteData?.latestQuote ? (
                 <div className="flex flex-col items-center">
                   <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
-                    <div className="absolute inset-0 rounded-full bg-amber-500/20 blur-xl animate-pulse" />
-                    <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-amber-500/40 bg-neutral-950/80 backdrop-blur-md shadow-[0_0_30px_rgba(245,158,11,0.3)]">
-                      <Clock size={24} className="text-amber-400" />
+                    <div className="absolute inset-0 rounded-full bg-[#E6C79C]/15 blur-xl animate-pulse" />
+                    <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/15 bg-neutral-950/85 backdrop-blur-md shadow-lg">
+                      <Clock size={24} className="text-[#F3DEC0]" />
                     </div>
                   </div>
 
@@ -856,9 +866,9 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                   </p>
 
                   {/* Countdown Timer Display */}
-                  <div className="inline-flex items-center gap-2.5 rounded-2xl border border-amber-500/30 bg-black/60 px-5 py-3 shadow-[0_0_25px_rgba(245,158,11,0.15)] mb-4 backdrop-blur-xl">
-                    <Clock size={16} className="text-amber-400 animate-pulse" />
-                    <span className="font-mono text-xl sm:text-2xl font-bold tracking-widest text-amber-300 drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]">
+                  <div className="inline-flex items-center gap-2.5 rounded-2xl border border-white/15 bg-neutral-950/80 px-5 py-3 shadow-lg mb-4 backdrop-blur-xl">
+                    <Clock size={16} className="text-[#E6C79C] animate-pulse" />
+                    <span className="font-mono text-xl sm:text-2xl font-bold tracking-widest text-[#F3DEC0]">
                       {formattedCountdown || "00:00:00"}
                     </span>
                   </div>
@@ -1010,7 +1020,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
                   {/* Centralized Category Card Grid (First Scan OR Plus Subscriber) */}
                   {(quoteData?.needsCategorySelection || quoteData?.isSubscriber) && (
-                    <div className="grid grid-cols-3 gap-2.5 sm:gap-3 w-full mb-5">
+                    <div className="grid grid-cols-2 min-[380px]:grid-cols-3 gap-2.5 sm:gap-3 w-full mb-5">
                       {selectableCategories.map((cat) => {
                         const isSelected = selectedCategory === cat.slug;
                         return (
@@ -1117,7 +1127,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
       </AnimatePresence>
 
       {/* Top Header Bar: Centered Brand Mark, Category Pill, & Audio Control */}
-      <header className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4 pointer-events-auto">
+      <header className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-6 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:pt-[calc(1rem+env(safe-area-inset-top,0px))] pointer-events-auto">
         {/* Left: Audio Control + Info (i) Button */}
         <div className="flex items-center justify-start gap-2 min-w-[70px] sm:min-w-[90px]">
           <VisualQuoteAudioPlayer
@@ -1217,27 +1227,27 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
       </main>
 
       {/* Floating Bottom Section: Gift Banners, Liquid Glass Action Bar, & Sign-in status */}
-      <footer className="absolute bottom-0 inset-x-0 z-20 pb-safe px-4 pb-3 sm:pb-5 flex flex-col items-center pointer-events-auto">
+      <footer className="absolute bottom-0 inset-x-0 z-20 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] flex flex-col items-center pointer-events-auto">
         <div className="w-full max-w-md mx-auto">
           {/* Gift Claim Banner */}
           {isGiftClaimable && (
-            <div className="w-full mb-2.5 rounded-2xl border border-amber-400/30 bg-neutral-950/70 backdrop-blur-xl saturate-150 p-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.6)] animate-in fade-in duration-300">
+            <div className="w-full mb-2.5 rounded-2xl border border-white/15 bg-neutral-950/85 backdrop-blur-xl saturate-150 p-3 shadow-[0_12px_32px_rgba(0,0,0,0.6)] animate-in fade-in duration-300">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-inner">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#F3DEC0] border border-white/15 shadow-inner">
                   <Gift className="h-4 w-4" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="text-xs font-semibold text-white tracking-tight leading-snug">
                     Gifted MyInspireTag
                   </h4>
-                  <p className="text-[10.5px] text-white/80 truncate">
+                  <p className="text-[10.5px] text-white/75 truncate">
                     {user ? "Add this tag to your account" : "Sign in to claim this tag"}
                   </p>
                 </div>
                 <button
                   onClick={handleClaimGift}
                   disabled={isClaiming}
-                  className="shrink-0 rounded-md bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 active:scale-95 text-black px-3 py-1.5 text-xs font-bold shadow-lg transition-all duration-150 cursor-pointer disabled:opacity-50"
+                  className="shrink-0 rounded-full bg-[#EFE7DC] hover:bg-[#F3DEC0] active:scale-95 text-[#1A1714] border border-[#D6B98C]/50 px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-all duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C79C]/60"
                 >
                   {isClaiming ? "Claiming..." : user ? "Claim Gift" : "Sign In"}
                 </button>
@@ -1247,9 +1257,9 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
           {/* Buyer Viewing Own Unclaimed Gift Tag Notice */}
           {isGift && isGiftBuyer && !isAlreadyOwned && !isClaimed && data?.gift?.giftStatus !== "claimed" && (
-            <div className="w-full mb-2.5 rounded-xl border border-amber-400/30 bg-neutral-950/75 backdrop-blur-xl px-3.5 py-2 shadow-xl flex items-center justify-center gap-2 animate-in fade-in duration-300">
-              <Gift className="h-4 w-4 text-amber-300 shrink-0" />
-              <p className="text-xs font-medium text-amber-100">
+            <div className="w-full mb-2.5 rounded-xl border border-white/15 bg-neutral-950/85 backdrop-blur-xl px-3.5 py-2 shadow-xl flex items-center justify-center gap-2 animate-in fade-in duration-300">
+              <Gift className="h-4 w-4 text-[#E6C79C] shrink-0" />
+              <p className="text-xs font-medium text-white/90">
                 Gift Tag · Awaiting recipient claim
               </p>
             </div>
@@ -1291,11 +1301,11 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.96 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="w-full mb-2.5 rounded-2xl border border-amber-400/30 bg-neutral-950/85 backdrop-blur-xl px-3.5 py-2 shadow-lg flex items-center justify-between gap-2.5 text-center"
+                  className="w-full mb-2.5 rounded-2xl border border-white/15 bg-neutral-950/90 backdrop-blur-xl px-3.5 py-2 shadow-lg flex items-center justify-between gap-2.5 text-center"
                 >
                   <div className="flex items-center gap-2 flex-1 justify-center min-w-0">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                    <p className="text-[11.5px] text-amber-200/90 font-light truncate sm:whitespace-normal">
+                    <Sparkles className="h-3.5 w-3.5 text-[#E6C79C] shrink-0" />
+                    <p className="text-[11.5px] text-white/85 font-light truncate sm:whitespace-normal">
                       {quoteData?.message ||
                         quoteData?.latestQuote?.message ||
                         "Today's quote has already been unlocked. Come back tomorrow!"}
@@ -1313,25 +1323,25 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
               )}
           </AnimatePresence>
 
-          {/* Liquid Glass Floating Action Card (Enhanced Glassmorphism & High Contrast) */}
-          <div className="mx-auto flex max-w-[340px] items-center justify-around rounded-xl border border-white/20 sm:border-white/25 bg-neutral-950/80 backdrop-blur-xl saturate-150 px-3.5 py-2.5 sm:max-w-sm sm:px-4 sm:py-3 shadow-[0_16px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] ring-1 ring-black/40">
+          {/* Liquid Glass Floating Action Card (Neutral Dark Glassmorphism) */}
+          <div className="mx-auto flex max-w-[340px] items-center justify-around rounded-xl border border-white/15 bg-neutral-950/85 backdrop-blur-xl saturate-150 px-3.5 py-2.5 sm:max-w-sm sm:px-4 sm:py-3 shadow-[0_16px_40px_rgba(0,0,0,0.7)] ring-1 ring-black/40">
             {/* Save button */}
             <button
               onClick={handleFavoriteClick}
               disabled={favoriteLoading || !canFavorite}
-              className="flex flex-col items-center gap-1 text-[#f3d6a0] hover:text-white transition-all active:scale-95 disabled:opacity-40 cursor-pointer group"
+              className="flex flex-col items-center gap-1 text-white/85 hover:text-white transition-all active:scale-95 disabled:opacity-40 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-lg px-1"
               aria-label={saved ? "Saved to favorites" : "Save quote"}
             >
               <div
                 className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all duration-200 ${
                   saved
-                    ? "bg-amber-400/25 border-amber-400 text-amber-300 shadow-[0_0_14px_rgba(245,158,11,0.5)]"
-                    : "border-white/25 bg-white/10 hover:border-amber-400/60 hover:bg-white/20 text-white/95 group-hover:scale-105 shadow-sm"
+                    ? "bg-[#EFE7DC]/20 border-[#E6C79C] text-[#F3DEC0] shadow-sm"
+                    : "border-white/20 bg-white/10 hover:border-white/40 hover:bg-white/15 text-white/95 group-hover:scale-105 shadow-sm"
                 }`}
               >
-                <Heart size={16} className={saved ? "fill-current text-amber-400" : ""} />
+                <Heart size={16} className={saved ? "fill-current text-[#F3DEC0]" : ""} />
               </div>
-              <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-amber-200/95 group-hover:text-amber-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+              <span className={`text-[10px] sm:text-[11px] font-medium tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${saved ? "text-[#F3DEC0]" : "text-white/85 group-hover:text-white"}`}>
                 {saved ? "Saved" : "Save"}
               </span>
             </button>
@@ -1339,13 +1349,13 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
             {/* Share button */}
             <button
               onClick={handleShare}
-              className="flex flex-col items-center gap-1 text-[#f3d6a0] hover:text-white transition-all active:scale-95 cursor-pointer group"
+              className="flex flex-col items-center gap-1 text-white/85 hover:text-white transition-all active:scale-95 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-lg px-1"
               aria-label="Share quote"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border border-white/25 bg-white/10 hover:border-amber-400/60 hover:bg-white/20 text-white/95 group-hover:scale-105 transition-all duration-200 shadow-sm">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border border-white/20 bg-white/10 hover:border-white/40 hover:bg-white/15 text-white/95 group-hover:scale-105 transition-all duration-200 shadow-sm">
                 <Share2 size={16} />
               </div>
-              <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-amber-200/95 group-hover:text-amber-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+              <span className="text-[10px] sm:text-[11px] font-medium tracking-wide text-white/85 group-hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                 Share
               </span>
             </button>
@@ -1353,13 +1363,13 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
             {/* Reflect button */}
             <button
               onClick={handleReflect}
-              className="flex flex-col items-center gap-1 text-[#f3d6a0] hover:text-white transition-all active:scale-95 cursor-pointer group"
+              className="flex flex-col items-center gap-1 text-white/85 hover:text-white transition-all active:scale-95 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-lg px-1"
               aria-label="Write a reflection"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border border-white/25 bg-white/10 hover:border-amber-400/60 hover:bg-white/20 text-white/95 group-hover:scale-105 transition-all duration-200 shadow-sm">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border border-white/20 bg-white/10 hover:border-white/40 hover:bg-white/15 text-white/95 group-hover:scale-105 transition-all duration-200 shadow-sm">
                 <BookOpen size={16} />
               </div>
-              <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-amber-200/95 group-hover:text-amber-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+              <span className="text-[10px] sm:text-[11px] font-medium tracking-wide text-white/85 group-hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                 Reflect
               </span>
             </button>
@@ -1367,13 +1377,13 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
             {/* Collection button */}
             <button
               onClick={() => (user ? router.push("/dashboard/user/favorites") : goToAuth("login"))}
-              className="flex flex-col items-center gap-1 text-[#f3d6a0] hover:text-white transition-all active:scale-95 cursor-pointer group"
+              className="flex flex-col items-center gap-1 text-white/85 hover:text-white transition-all active:scale-95 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-lg px-1"
               aria-label="View collection"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border border-white/25 bg-white/10 hover:border-amber-400/60 hover:bg-white/20 text-white/95 group-hover:scale-105 transition-all duration-200 shadow-sm">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border border-white/20 bg-white/10 hover:border-white/40 hover:bg-white/15 text-white/95 group-hover:scale-105 transition-all duration-200 shadow-sm">
                 <Sparkles size={16} />
               </div>
-              <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-amber-200/95 group-hover:text-amber-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+              <span className="text-[10px] sm:text-[11px] font-medium tracking-wide text-white/85 group-hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                 Collection
               </span>
             </button>
@@ -1388,7 +1398,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
                 <button
                   type="button"
                   onClick={() => setIsRevealed(false)}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-black hover:brightness-110 active:scale-95 text-xs font-semibold transition cursor-pointer shadow-md"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#EFE7DC] hover:bg-[#F3DEC0] text-[#1A1714] border border-[#D6B98C]/60 active:scale-95 text-xs font-semibold transition cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C79C]/60"
                 >
                   <Sparkles size={12} />
                   <span>
@@ -1402,9 +1412,9 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
             <div className="mt-2.5 text-center">
               <button
                 onClick={() => goToAuth("login")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/25 hover:border-amber-400/50 text-xs text-white hover:text-amber-300 transition-all font-medium cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-neutral-950/75 hover:bg-neutral-900/90 backdrop-blur-md border border-white/20 hover:border-white/35 text-xs text-white/90 hover:text-white transition-all font-medium cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               >
-                <Sparkles size={11} className="text-amber-400" />
+                <Sparkles size={11} className="text-[#E6C79C]" />
                 <span>Sign in to save quotes to your collection</span>
               </button>
             </div>
@@ -1414,51 +1424,106 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
 
       {/* Auth Modal */}
       {showAuthModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0">
-          <div className="w-full max-w-sm rounded-2xl bg-neutral-900 border border-white/15 p-6 shadow-2xl relative animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 duration-300 text-white">
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0"
+          onClick={() => setShowAuthModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="auth-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-neutral-950 border border-white/15 p-6 shadow-2xl relative animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 duration-300 text-white"
+          >
             <button
               onClick={() => setShowAuthModal(false)}
-              className="absolute right-4 top-4 text-white/50 hover:text-white transition-colors cursor-pointer"
+              className="absolute right-4 top-4 text-white/50 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-full p-1"
               aria-label="Close"
             >
               <X size={18} />
             </button>
 
             <div className="flex justify-center mb-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 border border-white/15 text-[#F3DEC0]">
                 <Sparkles size={20} />
               </div>
             </div>
 
-            <h3 className="text-[17px] font-semibold text-white text-center mb-1">
+            <h3 id="auth-modal-title" className="text-[17px] font-semibold text-white text-center mb-1">
               Create an account to save this
             </h3>
-            <p className="text-[13px] text-white/60 text-center mb-4 leading-relaxed font-light">
+            <p className="text-[13px] text-neutral-400 text-center mb-4 leading-relaxed font-light">
               Save quotes to your collection, track your inspiration history, and more — for free.
             </p>
 
             {quoteText && (
               <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-3 mb-5">
-                <p className="text-[13px] text-amber-200/90 italic text-center line-clamp-2">&ldquo;{quoteText}&rdquo;</p>
+                <p className="text-[13px] text-white/85 italic text-center line-clamp-2">&ldquo;{quoteText}&rdquo;</p>
               </div>
             )}
 
             <button
               onClick={() => goToAuth("register")}
-              className="w-full h-11 rounded-md bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-110 text-black text-sm font-bold shadow-lg active:scale-[0.98] transition-all duration-150 cursor-pointer"
+              className="w-full h-11 rounded-full bg-[#EFE7DC] hover:bg-[#F3DEC0] border border-[#D6B98C]/60 text-[#1A1714] text-sm font-semibold shadow-lg active:scale-[0.98] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C79C]/60"
             >
               Create Account — It&apos;s Free
             </button>
 
-            <p className="mt-3.5 text-center text-[13px] text-white/60 font-light">
+            <p className="mt-3.5 text-center text-[13px] text-neutral-400 font-light">
               Already have an account?{" "}
               <button
                 onClick={() => goToAuth("login")}
-                className="font-medium text-amber-300 underline underline-offset-2 hover:text-amber-200 transition-colors cursor-pointer"
+                className="font-medium text-white underline underline-offset-2 hover:text-[#F3DEC0] transition-colors cursor-pointer"
               >
                 Log in
               </button>
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Reflect "Coming Soon" Modal (accessible to both guests and signed-in users) */}
+      {showReflectModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0"
+          onClick={() => setShowReflectModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reflect-coming-soon-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-neutral-950 border border-white/15 p-6 shadow-2xl relative animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 duration-300 text-white"
+          >
+            <button
+              type="button"
+              onClick={() => setShowReflectModal(false)}
+              className="absolute right-4 top-4 text-white/50 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-full p-1"
+              aria-label="Close"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="flex justify-center mb-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 border border-white/15 text-[#F3DEC0]">
+                <BookOpen size={20} />
+              </div>
+            </div>
+
+            <h3 id="reflect-coming-soon-title" className="text-[18px] font-semibold text-white text-center mb-2">
+              Coming Soon
+            </h3>
+            <p className="text-[13px] text-neutral-400 text-center mb-6 leading-relaxed font-light">
+              The Reflection Journal is on its way. Soon, you&apos;ll be able to capture your thoughts and personal reflections alongside your inspiration.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setShowReflectModal(false)}
+              className="w-full h-11 rounded-full bg-[#EFE7DC] hover:bg-[#F3DEC0] border border-[#D6B98C]/60 text-[#1A1714] text-sm font-semibold shadow-lg active:scale-[0.98] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C79C]/60"
+            >
+              Got it
+            </button>
           </div>
         </div>
       )}

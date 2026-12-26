@@ -97,7 +97,7 @@ export default function UserDashboardLayout({ children }) {
               role="user"
               onMenuClick={() => setIsMobileMenuOpen(true)}
             />
-            <div className="pb-28 lg:pb-16">
+            <div className="pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-16">
               {children}
             </div>
           </main>

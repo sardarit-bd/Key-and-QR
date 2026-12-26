@@ -1,25 +1,12 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import {
-  getBestShareArtwork,
-  getPublicShareUrl,
-  formatShareText,
-} from "@/utils/share.utils";
-
-function isMobileDevice() {
-  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
-  const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-    navigator.userAgent
-  );
-  const isSmallScreen = window.innerWidth <= 768;
-  return isMobileUA || (isSmallScreen && Boolean(navigator.maxTouchPoints) && navigator.maxTouchPoints > 1);
-}
 
 /**
  * Centralized Quote Share Hook
- * - On Mobile: Uses native OS share with artwork File attachment (when supported).
- * - On Desktop: Seamlessly opens the Share Quote Modal (WhatsApp, Facebook, X, Download, Copy).
+ * Opens the unified Share Quote Modal consistently across Android, iOS, and Desktop
+ * so users can explicitly choose between Share Link, Share Image, Download Artwork,
+ * Copy Link, or direct social channels (WhatsApp, Facebook, X).
  */
 export function useShareQuote() {
   const [isOpen, setIsOpen] = useState(false);
@@ -36,35 +23,8 @@ export function useShareQuote() {
   }, []);
 
   const shareQuote = useCallback(
-    async (data) => {
+    (data) => {
       if (!data) return;
-
-      const publicUrl = getPublicShareUrl(data);
-      const shareText = formatShareText(data);
-      const artworkUrl = data.imageUrl || getBestShareArtwork(data);
-
-      // 1. Mobile Native Share
-      if (
-        isMobileDevice() &&
-        typeof navigator !== "undefined" &&
-        typeof navigator.share === "function"
-      ) {
-        try {
-          await navigator.share({
-            title: "MyInspireTag Daily Inspiration",
-            text: `${shareText}\n\n${publicUrl}`,
-            url: publicUrl,
-          });
-          return; // Handled by mobile OS share sheet
-        } catch (err) {
-          if (err.name === "AbortError") {
-            return; // User cancelled share sheet
-          }
-          console.warn("Native share error, falling back to modal:", err);
-        }
-      }
-
-      // 2. Desktop or Fallback: Open Share Quote Modal
       openShareModal(data);
     },
     [openShareModal]

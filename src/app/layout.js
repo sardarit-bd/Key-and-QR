@@ -24,6 +24,12 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata = {
   title: "QKey - Your Gateway to Digital Solutions",
   description:
