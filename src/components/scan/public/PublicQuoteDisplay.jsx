@@ -108,10 +108,31 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
     setGiftCeremonyStep("done");
   };
 
-  const handleViewCurrentQuote = () => {
+  const [canvasRenderFailed, setCanvasRenderFailed] = useState(false);
+
+  const handleViewCurrentQuote = async () => {
     if (audioPlayerRef.current) {
       audioPlayerRef.current.prime();
     }
+
+    const currentCandidate = quoteData?.latestQuote || null;
+    const renderMode = resolveQuoteRenderMode(currentCandidate, quoteData);
+
+    // If latestQuote is missing or incomplete, re-fetch read-only public scan data
+    // (never call POST /scan/reveal to view the current quote).
+    if ((!currentCandidate || renderMode === "unavailable") && tagCode) {
+      try {
+        const res = await api.get(`/scan/public/${tagCode}`, { timeout: 5000 });
+        const refreshed = res?.data?.data;
+        if (refreshed?.latestQuote) {
+          setQuoteData(refreshed);
+        }
+      } catch {
+        // Proceed to safe unavailable fallback if refresh fails
+      }
+    }
+
+    setCanvasRenderFailed(false);
     setIsRevealed(true);
     if (audioPlayerRef.current) {
       audioPlayerRef.current.play().catch(() => {});
@@ -525,8 +546,14 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
     null;
 
   const hasRenderedImage = Boolean(renderedDesktopUrl || renderedMobileUrl);
-  const isVisualQuote = Boolean(hasFabricCanvas || hasRenderedImage);
-  const quoteRenderMode = resolveQuoteRenderMode(activeQuote, quoteData);
+  const isVisualQuote = Boolean((hasFabricCanvas && !canvasRenderFailed) || hasRenderedImage);
+  const quoteRenderMode = resolveQuoteRenderMode(activeQuote, quoteData, {
+    canvasFailed: canvasRenderFailed,
+  });
+
+  useEffect(() => {
+    setCanvasRenderFailed(false);
+  }, [activeQuote?._id, editorData]);
 
   // Comprehensive image resolution
   const resolvedBgUrl = useMemo(() => {
@@ -779,13 +806,14 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="absolute inset-0 w-full h-full bg-black overflow-hidden pointer-events-none -z-10"
       >
-        {hasFabricCanvas ? (
+        {hasFabricCanvas && !canvasRenderFailed ? (
           <VisualQuoteRenderer
             editorData={editorData}
             mode="auto"
             showAudioPlayer={false}
             fit="cover"
             className="w-full h-full"
+            onRenderError={() => setCanvasRenderFailed(true)}
           />
         ) : hasRenderedImage ? (
           <picture className="w-full h-full flex items-center justify-center">

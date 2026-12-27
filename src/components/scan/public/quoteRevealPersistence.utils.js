@@ -15,6 +15,12 @@ export function shouldRestoreRevealedQuote(quoteData) {
     return false;
   }
 
+  // If the 24h cooldown has expired and a new reveal is available, never force
+  // an old quote or gift message to auto-restore and block the reveal screen.
+  if (quoteData.canReveal === true && Number(quoteData.usedToday || 0) === 0) {
+    return false;
+  }
+
   if (quoteData.isPersonalMessage || quoteData.latestQuote?.isPersonalMessage) {
     return true;
   }
@@ -33,10 +39,11 @@ export function shouldRestoreRevealedQuote(quoteData) {
  * @param {object | null | undefined} quoteData
  * @returns {"visual" | "text" | "unavailable"}
  */
-export function resolveQuoteRenderMode(activeQuote, quoteData) {
+export function resolveQuoteRenderMode(activeQuote, quoteData, { canvasFailed = false } = {}) {
   const editorData = activeQuote?.editorData || quoteData?.editorData;
   const hasFabricCanvas = Boolean(
-    editorData &&
+    !canvasFailed &&
+      editorData &&
       ((editorData.mobile?.elements && editorData.mobile.elements.length > 0) ||
         (editorData.desktop?.elements && editorData.desktop.elements.length > 0) ||
         (editorData.elements && editorData.elements.length > 0))

@@ -153,3 +153,48 @@ test("returns unavailable instead of text mode when quote has neither visual dat
   assert.equal(resolveQuoteRenderMode({ text: "   " }, {}), "unavailable");
   assert.equal(resolveQuoteRenderMode(null, null), "unavailable");
 });
+
+test("expired 24h cooldown (canReveal: true, usedToday: 0) does not force-restore even if isPersonalMessage is true", () => {
+  assert.equal(
+    shouldRestoreRevealedQuote({
+      isPersonalMessage: true,
+      canReveal: true,
+      usedToday: 0,
+      giftCeremonyPending: false,
+      latestQuote: { _id: "q-old", text: "Old quote" },
+    }),
+    false
+  );
+});
+
+test("resolveQuoteRenderMode falls back cleanly when Fabric canvas fails (renderedImages -> text -> unavailable)", () => {
+  const withCanvasAndImage = {
+    editorData: { mobile: { elements: [{ type: "textbox", text: "Hi" }] } },
+    renderedImages: { mobile: { url: "https://cdn.example.com/fallback.webp" } },
+    text: "",
+  };
+  assert.equal(
+    resolveQuoteRenderMode(withCanvasAndImage, {}, { canvasFailed: true }),
+    "visual"
+  );
+
+  const withCanvasAndTextOnly = {
+    editorData: { mobile: { elements: [{ type: "textbox", text: "Hi" }] } },
+    renderedImages: null,
+    text: "Fallback quote text",
+  };
+  assert.equal(
+    resolveQuoteRenderMode(withCanvasAndTextOnly, {}, { canvasFailed: true }),
+    "text"
+  );
+
+  const withCanvasOnlyNoFallback = {
+    editorData: { mobile: { elements: [{ type: "textbox", text: "Hi" }] } },
+    renderedImages: null,
+    text: "",
+  };
+  assert.equal(
+    resolveQuoteRenderMode(withCanvasOnlyNoFallback, {}, { canvasFailed: true }),
+    "unavailable"
+  );
+});

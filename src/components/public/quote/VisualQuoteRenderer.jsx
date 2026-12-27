@@ -51,6 +51,7 @@ export default function VisualQuoteRenderer({
   fit = 'contain',
   className = '',
   onRenderComplete,
+  onRenderError,
 }) {
   const containerRef = useRef(null);
   const canvasWrapperRef = useRef(null);
@@ -213,7 +214,10 @@ export default function VisualQuoteRenderer({
       })
       .catch((err) => {
         console.warn('[VisualQuoteRenderer] Render error:', err);
-        if (isMounted) setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+          if (onRenderError) onRenderError(err);
+        }
       });
 
     return () => {
@@ -223,7 +227,7 @@ export default function VisualQuoteRenderer({
         activeCanvasRef.current = null;
       }
     };
-  }, [resolveActiveDesign, editorData, onRenderComplete, updateScaling]);
+  }, [resolveActiveDesign, editorData, onRenderComplete, onRenderError, updateScaling]);
 
   // Handle resize
   useEffect(() => {
