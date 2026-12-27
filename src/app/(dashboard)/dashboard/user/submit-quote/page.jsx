@@ -39,6 +39,7 @@ export default function SubmitQuotePage() {
   const [author, setAuthor] = useState('');
   const [category, setCategory] = useState('');
   const [policyConfirmed, setPolicyConfirmed] = useState(false);
+  const [showGuidelines, setShowGuidelines] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(null);
 
@@ -272,25 +273,51 @@ export default function SubmitQuotePage() {
             />
 
             {/* Required Policy Confirmation Checkbox */}
-            <label
-              htmlFor="policy-confirmation-checkbox"
-              className="flex items-start gap-3.5 rounded-xl border border-border bg-card dark:border-white/12 dark:bg-neutral-950/70 p-4 cursor-pointer select-none transition-colors hover:border-foreground/30 dark:hover:border-white/25"
-            >
-              <input
-                id="policy-confirmation-checkbox"
-                type="checkbox"
-                required
-                checked={policyConfirmed}
-                onChange={(e) => {
-                  setPolicyConfirmed(e.target.checked);
-                  if (e.target.checked && error) setError(null);
-                }}
-                className="mt-0.5 h-5 w-5 shrink-0 rounded border border-border dark:border-white/40 bg-transparent accent-neutral-900 dark:accent-[#EFE7DC] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-              <span className="text-xs sm:text-[13px] leading-relaxed text-foreground-secondary dark:text-neutral-200 font-light">
-                I confirm that my submission does not contain offensive language or profanity and understand that misuse may result in account restrictions.
-              </span>
-            </label>
+            <div className="rounded-xl border border-border bg-card dark:border-white/12 dark:bg-neutral-950/70 p-4 transition-colors hover:border-foreground/30 dark:hover:border-white/25">
+              <div className="flex items-start gap-3.5">
+                <input
+                  id="policy-confirmation-checkbox"
+                  type="checkbox"
+                  required
+                  checked={policyConfirmed}
+                  onChange={(e) => {
+                    setPolicyConfirmed(e.target.checked);
+                    if (e.target.checked && error) setError(null);
+                  }}
+                  className="mt-0.5 h-5 w-5 shrink-0 rounded border border-border dark:border-white/40 bg-transparent accent-neutral-900 dark:accent-[#EFE7DC] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+                <div className="flex-1 text-xs sm:text-[13px] leading-relaxed text-foreground-secondary dark:text-neutral-200 font-light">
+                  <label htmlFor="policy-confirmation-checkbox" className="cursor-pointer select-none">
+                    I confirm that my submission does not contain offensive language or profanity and understand that misuse may result in account restrictions.
+                  </label>{" "}
+                  <button
+                    type="button"
+                    aria-expanded={showGuidelines}
+                    aria-controls="submission-guidelines-disclosure"
+                    onClick={() => setShowGuidelines((prev) => !prev)}
+                    className="inline font-medium text-foreground underline underline-offset-2 hover:opacity-80 dark:text-[#EFE7DC] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+                  >
+                    {showGuidelines ? "Show less" : "Read more"}
+                  </button>
+                </div>
+              </div>
+
+              {showGuidelines && (
+                <div
+                  id="submission-guidelines-disclosure"
+                  className="mt-3 ml-8.5 rounded-lg border border-border/70 bg-muted/40 dark:border-white/10 dark:bg-white/5 p-3 text-xs leading-relaxed text-foreground-secondary dark:text-neutral-300 space-y-1.5"
+                >
+                  <p className="font-medium text-foreground dark:text-white">
+                    Submission Review &amp; Confirmation
+                  </p>
+                  <ul className="list-disc pl-4 space-y-1">
+                    <li>All contributions are reviewed before publication.</li>
+                    <li>Submissions must not contain offensive language or profanity.</li>
+                    <li>Misuse may result in account restrictions.</li>
+                  </ul>
+                </div>
+              )}
+            </div>
 
             {/* Error */}
             {error && (

@@ -448,6 +448,14 @@ export default function ShopGrid() {
                     </button>
                   )}
 
+                  <Link
+                    href="/return-policy"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#EDE4D0] bg-white px-3 py-1.5 text-xs font-medium text-[#5C5346] transition-colors hover:border-[#C9BB9C] hover:text-[#2E2A24]"
+                  >
+                    <RotateCcw size={12} className="text-[#8A7A5C]" />
+                    <span>30-day returns</span>
+                  </Link>
+
                   {/* View toggle */}
                   <div className="flex items-center gap-1 rounded-xl border border-[#EDE4D0] bg-white p-1">
                     <button

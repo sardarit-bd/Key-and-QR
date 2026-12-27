@@ -319,6 +319,7 @@ export default function OrderViewDialog({ open, onOpenChange, order, isLoading =
             {/* Pricing Summary */}
             <Section icon={CreditCard} title="Payment">
               <Row label="Subtotal" value={formatPrice(currentOrder.subtotal)} />
+              {currentOrder.giftFee > 0 && <Row label="Gift Personalization" value={formatPrice(currentOrder.giftFee)} />}
               {currentOrder.shippingCost > 0 && <Row label="Shipping" value={formatPrice(currentOrder.shippingCost)} />}
               {currentOrder.discount > 0 && <Row label="Discount" value={`-${formatPrice(currentOrder.discount)}`} className="text-emerald-400" />}
               <Row label="Total" value={formatPrice(currentOrder.grandTotal)} className="text-base font-bold text-foreground" />

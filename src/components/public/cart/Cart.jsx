@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import CartSkeleton from "@/components/ui/skeletons/CartSkeleton";
+import { calculateGiftPersonalizationFee } from "@/utils/giftPricing.utils";
 import toast from "react-hot-toast";
 
 export default function Cart() {
@@ -131,6 +132,8 @@ export default function Cart() {
     }, []);
 
     const subtotal = getTotalPrice();
+    const giftFee = calculateGiftPersonalizationFee({ items: cart });
+    const total = subtotal + giftFee;
     const totalItems = getTotalQuantity();
 
     // Validate cart on load
@@ -558,6 +561,12 @@ export default function Cart() {
                                     <span>Subtotal ({totalItems} items)</span>
                                     <span className="font-medium text-[#2E2A24] tabular-nums">${subtotal.toFixed(2)}</span>
                                 </div>
+                                {giftFee > 0 && (
+                                    <div className="flex justify-between text-[#8A7A5C]">
+                                        <span>Gift Personalization</span>
+                                        <span className="font-medium text-[#2E2A24] tabular-nums">${giftFee.toFixed(2)}</span>
+                                    </div>
+                                )}
                                 <div className="flex justify-between text-[#8A7A5C]">
                                     <span>Shipping</span>
                                     <span className="font-medium text-[#2E5B3A]">Free</span>
@@ -565,7 +574,7 @@ export default function Cart() {
 
                                 <div className="flex justify-between border-t border-[#EDE4D0]/70 pt-4 text-base font-bold text-[#2E2A24]">
                                     <span>Total</span>
-                                    <span className="tabular-nums">${subtotal.toFixed(2)}</span>
+                                    <span className="tabular-nums">${total.toFixed(2)}</span>
                                 </div>
                             </div>
 
