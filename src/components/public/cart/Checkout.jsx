@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import CheckoutSkeleton from "@/components/ui/skeletons/CheckoutSkeleton";
 import { CHECKOUT_CONFIG, formatPrice, getCountryName } from "@/config/checkout.config";
+import { calculateGiftPersonalizationFee } from "@/utils/giftPricing.utils";
 import { validateCheckoutForm } from "@/lib/validators/checkout.validator";
 import { cn } from "@/lib/utils";
 import { ChevronDown, ShieldCheck, Lock, Gift, Sparkles, AlertCircle } from "lucide-react";
@@ -311,8 +312,16 @@ export default function Checkout() {
 
     // Calculate totals
     const subtotal = checkoutItems.reduce((sum, item) => sum + (item.price * (item.qty || 1)), 0);
+    const giftFee =
+        orderId && existingOrder
+            ? Number(existingOrder.giftFee || 0)
+            : calculateGiftPersonalizationFee({
+                  items: checkoutItems,
+                  purchaseType: formData.purchaseType,
+                  giftMessage: formData.giftMessage,
+              });
     const shippingCost = CHECKOUT_CONFIG.shipping.cost;
-    const total = subtotal + shippingCost;
+    const total = subtotal + giftFee + shippingCost;
 
     // Validate cart before checkout
     const validateCart = async () => {
@@ -1104,6 +1113,24 @@ export default function Checkout() {
                                     })()}
                                 </div>
 
+                                <p className="text-center text-xs leading-relaxed text-[#6E6350]">
+                                    By completing your purchase, you agree to our{" "}
+                                    <Link
+                                        href="/terms"
+                                        className="font-medium text-[#2E2A24] underline underline-offset-2 hover:text-[#A6782B] transition-colors"
+                                    >
+                                        Terms &amp; Conditions
+                                    </Link>{" "}
+                                    and acknowledge our{" "}
+                                    <Link
+                                        href="/return-policy"
+                                        className="font-medium text-[#2E2A24] underline underline-offset-2 hover:text-[#A6782B] transition-colors"
+                                    >
+                                        Return &amp; Refund Policy
+                                    </Link>
+                                    .
+                                </p>
+
                                 <p className="flex items-center justify-center gap-1.5 text-xs text-[#A99B7F]">
                                     <ShieldCheck size={14} className="text-green-600" />
                                     Your payment information is encrypted and processed securely.
@@ -1162,6 +1189,12 @@ export default function Checkout() {
                                         <span>Subtotal</span>
                                         <span className="font-medium text-[#2E2A24] tabular-nums">{formatPrice(subtotal)}</span>
                                     </div>
+                                    {giftFee > 0 && (
+                                        <div className="flex justify-between text-[#8A7A5C]">
+                                            <span>Gift Personalization</span>
+                                            <span className="font-medium text-[#2E2A24] tabular-nums">{formatPrice(giftFee)}</span>
+                                        </div>
+                                    )}
                                     <div className="flex justify-between text-[#8A7A5C]">
                                         <span>Shipping</span>
                                         <span className="font-medium text-[#2E5B3A]">{CHECKOUT_CONFIG.shipping.label}</span>

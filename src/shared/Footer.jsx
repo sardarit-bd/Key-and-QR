@@ -31,6 +31,7 @@ const footerLinks = {
  ],
  support: [
  { label: "FAQ", href: "/faq" },
+ { label: "Return & Refund Policy", href: "/return-policy" },
  { label: "Shipping & Returns", href: "/shipping" },
  { label: "Privacy Policy", href: "/privacy" },
  { label: "Terms of Service", href: "/terms" },
