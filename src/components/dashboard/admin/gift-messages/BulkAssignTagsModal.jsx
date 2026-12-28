@@ -1,38 +1,81 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { adminQuotesService } from '@/services/dashboard-service/admin-quotes.service';
-import { CheckCircle, AlertTriangle, Loader2, Tag, X } from 'lucide-react';
+import {
+  DEFAULT_PAGE_SIZE,
+  PAGE_SIZE_OPTIONS,
+  getShowingRange,
+  normalizeTagSearch,
+  parseAvailableTagsResponse,
+} from './qrTagSelector.utils';
+import {
+  CheckCircle,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  RefreshCw,
+  Search,
+  Tag,
+  X,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }) {
   const [availableTags, setAvailableTags] = useState([]);
+  const [meta, setMeta] = useState({ page: 1, limit: DEFAULT_PAGE_SIZE, total: 0, totalPage: 1 });
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [loadingTags, setLoadingTags] = useState(true);
   const [selectedTagByGift, setSelectedTagByGift] = useState({});
+  const [selectedTagCodeById, setSelectedTagCodeById] = useState({});
   const [previewRows, setPreviewRows] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  const requestIdRef = useRef(0);
+
+  const fetchAvailableTags = useCallback(async ({ search = '', pageNum = 1, pageSize = DEFAULT_PAGE_SIZE } = {}) => {
+    const reqId = ++requestIdRef.current;
+    setLoadingTags(true);
+    try {
+      const res = await adminQuotesService.getAvailableTags({
+        search: normalizeTagSearch(search),
+        page: pageNum,
+        limit: pageSize,
+      });
+      if (reqId !== requestIdRef.current) return;
+      const parsed = parseAvailableTagsResponse(res, pageNum, pageSize);
+      setAvailableTags(parsed.items);
+      setMeta(parsed.meta);
+    } catch {
+      if (reqId === requestIdRef.current) {
+        toast.error('Failed to load available QR tags');
+      }
+    } finally {
+      if (reqId === requestIdRef.current) {
+        setLoadingTags(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    adminQuotesService
-      .getAvailableTags({ limit: 100 })
-      .then((res) => {
-        if (!active) return;
-        const list = res?.data?.tags || res?.data?.items || res?.data || [];
-        setAvailableTags(Array.isArray(list) ? list : []);
-      })
-      .catch(() => {
-        if (active) toast.error('Failed to load available QR tags');
-      })
-      .finally(() => {
-        if (active) setLoadingTags(false);
+    const normalized = normalizeTagSearch(searchInput);
+    const timer = setTimeout(() => {
+      setDebouncedSearch((prev) => {
+        if (prev !== normalized) setPage(1);
+        return normalized;
       });
-    return () => {
-      active = false;
-    };
-  }, []);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    fetchAvailableTags({ search: debouncedSearch, pageNum: page, pageSize: limit });
+  }, [debouncedSearch, page, limit, fetchAvailableTags]);
 
   const selectedTagIds = new Set(Object.values(selectedTagByGift).filter(Boolean));
   const allMatched = gifts.length > 0 && gifts.every((g) => Boolean(selectedTagByGift[g._id]));
@@ -170,8 +213,107 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
               <p className="text-xs text-foreground-secondary">
                 Select one unique available QR Tag for each approved gift. Duplicate selection is prevented automatically.
               </p>
+
+              {/* Search & Pagination toolbar for available tags */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-foreground-secondary" />
+                  <input
+                    type="text"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Filter available QR tags by code..."
+                    className="w-full min-w-0 box-border h-8 rounded-md border border-border bg-background pl-8 pr-7 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                  {searchInput && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchInput('');
+                        setDebouncedSearch('');
+                        setPage(1);
+                      }}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-foreground-secondary hover:text-foreground cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <select
+                    aria-label="Tags per page"
+                    value={limit}
+                    onChange={(e) => {
+                      setLimit(Number(e.target.value));
+                      setPage(1);
+                    }}
+                    className="h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground cursor-pointer"
+                  >
+                    {PAGE_SIZE_OPTIONS.map((size) => (
+                      <option key={size} value={size}>
+                        {size} / page
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    disabled={loadingTags}
+                    onClick={() => fetchAvailableTags({ search: debouncedSearch, pageNum: page, pageSize: limit })}
+                    className="h-8 w-8 cursor-pointer"
+                    title="Refresh available tags"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${loadingTags ? 'animate-spin' : ''}`} />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-foreground-secondary">
+                {(() => {
+                  const { start, end, total } = getShowingRange(meta.page, meta.limit, meta.total, availableTags.length);
+                  return (
+                    <span>
+                      {total > 0
+                        ? `Showing ${start}–${end} of ${total} available QR tag${total === 1 ? '' : 's'}`
+                        : '0 available QR tags found'}
+                    </span>
+                  );
+                })()}
+                {meta.totalPage > 1 && (
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={meta.page <= 1 || loadingTags}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="h-6 px-2 text-[11px] cursor-pointer"
+                    >
+                      <ChevronLeft className="h-3 w-3" />
+                      Prev
+                    </Button>
+                    <span className="px-1">
+                      {meta.page} / {meta.totalPage}
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={meta.page >= meta.totalPage || loadingTags}
+                      onClick={() => setPage((p) => Math.min(meta.totalPage, p + 1))}
+                      className="h-6 px-2 text-[11px] cursor-pointer"
+                    >
+                      Next
+                      <ChevronRight className="h-3 w-3" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+
               {gifts.map((gift, idx) => {
                 const currentTagId = selectedTagByGift[gift._id] || '';
+                const currentInPage = availableTags.some((t) => t._id === currentTagId);
                 return (
                   <div
                     key={gift._id}
@@ -187,15 +329,28 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
                     </div>
                     <select
                       value={currentTagId}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const nextId = e.target.value;
+                        const matched = availableTags.find((t) => t._id === nextId);
                         setSelectedTagByGift((prev) => ({
                           ...prev,
-                          [gift._id]: e.target.value,
-                        }))
-                      }
-                      className="h-9 rounded-md border border-border bg-background px-2.5 text-xs font-mono text-foreground min-w-[200px]"
+                          [gift._id]: nextId,
+                        }));
+                        if (matched) {
+                          setSelectedTagCodeById((prev) => ({
+                            ...prev,
+                            [nextId]: matched.tagCode,
+                          }));
+                        }
+                      }}
+                      className="h-9 w-full sm:w-auto sm:min-w-[200px] max-w-full min-w-0 box-border rounded-md border border-border bg-background px-2.5 text-xs font-mono text-foreground"
                     >
                       <option value="">Select available QR Tag...</option>
+                      {currentTagId && !currentInPage && selectedTagCodeById[currentTagId] && (
+                        <option value={currentTagId}>
+                          {selectedTagCodeById[currentTagId]} (selected)
+                        </option>
+                      )}
                       {availableTags.map((tag) => {
                         const takenByOther =
                           selectedTagIds.has(tag._id) && currentTagId !== tag._id;
@@ -253,7 +408,7 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
                 size="sm"
                 onClick={handlePreview}
                 disabled={!allMatched || submitting}
-                className="bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
+                className="cursor-pointer"
               >
                 {submitting ? 'Validating...' : 'Preview Mapping'}
               </Button>
