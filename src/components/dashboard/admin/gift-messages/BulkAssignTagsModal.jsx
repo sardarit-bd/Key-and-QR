@@ -1,38 +1,35 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { adminQuotesService } from '@/services/dashboard-service/admin-quotes.service';
-import { CheckCircle, AlertTriangle, Loader2, Tag, X } from 'lucide-react';
+import {
+  DEFAULT_PAGE_SIZE,
+  PAGE_SIZE_OPTIONS,
+} from './qrTagSelector.utils';
+import QrTagCombobox from './QrTagCombobox';
+import {
+  CheckCircle,
+  AlertTriangle,
+  Tag,
+  X,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }) {
-  const [availableTags, setAvailableTags] = useState([]);
-  const [loadingTags, setLoadingTags] = useState(true);
+  const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
   const [selectedTagByGift, setSelectedTagByGift] = useState({});
+  const [selectedTagCodeById, setSelectedTagCodeById] = useState({});
   const [previewRows, setPreviewRows] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    adminQuotesService
-      .getAvailableTags({ limit: 100 })
-      .then((res) => {
-        if (!active) return;
-        const list = res?.data?.tags || res?.data?.items || res?.data || [];
-        setAvailableTags(Array.isArray(list) ? list : []);
-      })
-      .catch(() => {
-        if (active) toast.error('Failed to load available QR tags');
-      })
-      .finally(() => {
-        if (active) setLoadingTags(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const selectedTagIds = new Set(Object.values(selectedTagByGift).filter(Boolean));
   const allMatched = gifts.length > 0 && gifts.every((g) => Boolean(selectedTagByGift[g._id]));
@@ -88,22 +85,24 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-2xl rounded-2xl border border-border bg-background shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <Tag className="h-4 w-4 text-amber-500" />
-            <h3 className="text-base font-semibold text-foreground">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <Tag className="h-4 w-4 text-primary shrink-0" />
+            <h3 className="text-base font-semibold text-foreground truncate">
               Bulk Assign QR Tags ({gifts.length} Approved Gift{gifts.length === 1 ? '' : 's'})
             </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-foreground-secondary hover:text-foreground cursor-pointer"
+            aria-label="Close"
+            className="text-foreground-secondary hover:text-foreground cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="p-5 overflow-y-auto space-y-4 flex-1 min-h-0">
           {result ? (
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
@@ -145,7 +144,7 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="font-mono font-semibold text-amber-600 dark:text-amber-400">
+                      <span className="font-mono font-semibold text-foreground">
                         {row.tagCode || row.tagId}
                       </span>
                       {row.eligible ? (
@@ -160,18 +159,38 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
                 ))}
               </div>
             </div>
-          ) : loadingTags ? (
-            <div className="py-8 flex items-center justify-center gap-2 text-sm text-foreground-secondary">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Loading available physical QR tags...
-            </div>
           ) : (
             <div className="space-y-3">
-              <p className="text-xs text-foreground-secondary">
-                Select one unique available QR Tag for each approved gift. Duplicate selection is prevented automatically.
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-foreground-secondary">
+                  Select one unique available QR Tag for each approved gift. Duplicate selection is prevented automatically.
+                </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-[11px] text-foreground-secondary">Dropdown page size:</span>
+                  <Select
+                    value={String(limit)}
+                    onValueChange={(val) => setLimit(Number(val))}
+                  >
+                    <SelectTrigger
+                      aria-label="Tags per page"
+                      className="h-8 min-w-[96px] rounded-md border-border bg-background text-xs text-foreground cursor-pointer"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent align="end">
+                      {PAGE_SIZE_OPTIONS.map((size) => (
+                        <SelectItem key={size} value={String(size)} className="text-xs cursor-pointer">
+                          {size} / page
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
               {gifts.map((gift, idx) => {
                 const currentTagId = selectedTagByGift[gift._id] || '';
+                const currentTagLabel = selectedTagCodeById[currentTagId] || '';
                 return (
                   <div
                     key={gift._id}
@@ -185,27 +204,33 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
                         &ldquo;{gift.text}&rdquo;
                       </p>
                     </div>
-                    <select
-                      value={currentTagId}
-                      onChange={(e) =>
-                        setSelectedTagByGift((prev) => ({
-                          ...prev,
-                          [gift._id]: e.target.value,
-                        }))
-                      }
-                      className="h-9 rounded-md border border-border bg-background px-2.5 text-xs font-mono text-foreground min-w-[200px]"
-                    >
-                      <option value="">Select available QR Tag...</option>
-                      {availableTags.map((tag) => {
-                        const takenByOther =
-                          selectedTagIds.has(tag._id) && currentTagId !== tag._id;
-                        return (
-                          <option key={tag._id} value={tag._id} disabled={takenByOther}>
-                            {tag.tagCode} {takenByOther ? '(selected)' : ''}
-                          </option>
-                        );
-                      })}
-                    </select>
+                    <div className="w-full sm:w-[240px] shrink-0">
+                      <QrTagCombobox
+                        value={currentTagId}
+                        selectedLabel={currentTagLabel}
+                        disabledTagIds={selectedTagIds}
+                        pageSize={limit}
+                        placeholder="Select available QR Tag..."
+                        onSelect={(tag) => {
+                          if (!tag) {
+                            setSelectedTagByGift((prev) => {
+                              const next = { ...prev };
+                              delete next[gift._id];
+                              return next;
+                            });
+                            return;
+                          }
+                          setSelectedTagByGift((prev) => ({
+                            ...prev,
+                            [gift._id]: tag._id,
+                          }));
+                          setSelectedTagCodeById((prev) => ({
+                            ...prev,
+                            [tag._id]: tag.tagCode,
+                          }));
+                        }}
+                      />
+                    </div>
                   </div>
                 );
               })}
@@ -213,7 +238,7 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-border bg-muted/20">
+        <div className="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-border bg-muted/20 shrink-0">
           {result ? (
             <Button size="sm" onClick={onClose} className="cursor-pointer">
               Done
@@ -253,7 +278,7 @@ export default function BulkAssignTagsModal({ gifts = [], onClose, onCompleted }
                 size="sm"
                 onClick={handlePreview}
                 disabled={!allMatched || submitting}
-                className="bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
+                className="cursor-pointer"
               >
                 {submitting ? 'Validating...' : 'Preview Mapping'}
               </Button>

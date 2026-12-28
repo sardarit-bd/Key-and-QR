@@ -13,13 +13,13 @@ export default function ProfileBadge({
   className = '',
 }) {
   const tones = {
-    neutral: 'border-white/10 bg-background-secondary/60 text-foreground-secondary',
-    accent: 'border-accent/30 bg-accent/10 text-accent',
-    premium: 'border-amber-500/30 bg-amber-500/10 text-amber-400',
-    green: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-    blue: 'border-blue-500/30 bg-blue-500/10 text-blue-400',
-    purple: 'border-purple-500/30 bg-purple-500/10 text-purple-400',
-    admin: 'border-purple-500/40 bg-purple-500/15 text-purple-300',
+    neutral: 'border-border bg-muted text-foreground-secondary',
+    accent: 'border-border bg-muted text-foreground',
+    premium: 'border-warning-border bg-warning-subtle text-warning',
+    green: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+    blue: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
+    purple: 'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300',
+    admin: 'border-border bg-muted text-foreground',
   };
 
   return (

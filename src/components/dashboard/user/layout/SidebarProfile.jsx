@@ -25,7 +25,7 @@ export default function SidebarProfile({ profile, isCollapsed, isCompact = false
       <div className="flex justify-center px-4 mb-4">
         <Link
           href={profileHref}
-          className="relative w-11 h-11 rounded-md bg-accent/10 flex items-center justify-center text-accent text-sm font-bold shadow-xs border border-accent/20 overflow-hidden hover:shadow-sm hover:border-accent/40 transition-all cursor-pointer"
+          className="relative w-11 h-11 rounded-md bg-muted flex items-center justify-center text-foreground text-sm font-bold shadow-xs border border-border overflow-hidden hover:shadow-sm hover:border-foreground/30 transition-all cursor-pointer"
           title={`${profile?.name || 'Profile'}`}
         >
           {hasAvatar ? (
@@ -53,10 +53,10 @@ export default function SidebarProfile({ profile, isCollapsed, isCompact = false
   if (isCompact) {
     return (
       <div className="mb-3">
-        <div className="relative flex items-center gap-3 p-3 rounded-2xl bg-card/60 backdrop-blur-md border border-border shadow-xs transition-all hover:border-accent/30">
+        <div className="relative flex items-center gap-3 p-3 rounded-2xl bg-card/60 backdrop-blur-md border border-border shadow-xs transition-all hover:border-foreground/20">
           {/* Avatar on the Left */}
           <Link href={profileHref} className="group relative shrink-0">
-            <div className="w-12 h-12 rounded-md bg-accent/10 border border-accent/20 flex items-center justify-center overflow-hidden text-accent font-bold text-base shadow-2xs group-hover:scale-105 transition-all duration-300">
+            <div className="w-12 h-12 rounded-md bg-muted border border-border flex items-center justify-center overflow-hidden text-foreground font-bold text-base shadow-2xs group-hover:scale-105 transition-all duration-300">
               {hasAvatar ? (
                 <img
                   src={avatarUrl}
@@ -80,15 +80,15 @@ export default function SidebarProfile({ profile, isCollapsed, isCompact = false
           <div className="min-w-0 flex-1">
             <Link
               href={profileHref}
-              className="block text-sm font-semibold text-foreground truncate hover:text-accent transition-colors"
+              className="block text-sm font-semibold text-foreground truncate hover:text-foreground-secondary transition-colors"
             >
               {profile?.name || 'User'}
             </Link>
             <p className="text-xs text-foreground-tertiary truncate">
               {profile?.email || ''}
             </p>
-            <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20 text-[10px] font-semibold text-accent">
-              <Shield className="w-3 h-3 shrink-0" />
+            <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-muted border border-border text-[11px] font-medium text-foreground-secondary leading-none">
+              <Shield className="w-3 h-3 shrink-0 text-foreground-secondary" />
               <span className="truncate">{profile?.subscriptionLabel || 'Free Plan'}</span>
             </div>
           </div>
@@ -100,11 +100,11 @@ export default function SidebarProfile({ profile, isCollapsed, isCompact = false
   return (
     <div className="px-4 mb-4">
       {/* Modern Card Effect */}
-      <div className="relative flex flex-col items-center p-4 rounded-2xl bg-card/60 backdrop-blur-md border border-border shadow-xs transition-all hover:shadow-sm hover:border-accent/30">
+      <div className="relative flex flex-col items-center p-4 rounded-2xl bg-card/60 backdrop-blur-md border border-border shadow-xs transition-all hover:shadow-sm hover:border-foreground/20">
         {/* Avatar Section */}
         <Link href={profileHref} className="group relative block mb-3">
-          <div className="w-14 h-14 rounded-full p-1 bg-background shadow-xs border border-border group-hover:border-accent/40 group-hover:scale-105 transition-all duration-300">
-            <div className="w-full h-full rounded-full bg-accent/10 flex items-center justify-center overflow-hidden text-accent font-bold text-lg">
+          <div className="w-14 h-14 rounded-full p-1 bg-background shadow-xs border border-border group-hover:border-foreground/30 group-hover:scale-105 transition-all duration-300">
+            <div className="w-full h-full rounded-full bg-muted flex items-center justify-center overflow-hidden text-foreground font-bold text-lg">
               {hasAvatar ? (
                 <img
                   src={avatarUrl}
@@ -127,16 +127,16 @@ export default function SidebarProfile({ profile, isCollapsed, isCompact = false
 
         {/* User Info Section */}
         <div className="text-center w-full">
-          <Link href={profileHref} className="block text-[15px] font-bold text-foreground mb-0.5 hover:text-accent transition-colors truncate">
+          <Link href={profileHref} className="block text-[15px] font-bold text-foreground mb-0.5 hover:text-foreground-secondary transition-colors truncate">
             {profile?.name || 'User'}
           </Link>
           <p className="text-[12px] text-foreground-tertiary mb-2.5 truncate">
             {profile?.email || ''}
           </p>
 
-          {/* Modern Badge */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/10 border border-accent/20 text-[11px] font-semibold text-accent">
-            <Shield className="w-3 h-3 shrink-0" />
+          {/* Compact Role / Plan Badge */}
+          <div className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-muted border border-border text-[11px] font-medium text-foreground-secondary leading-none">
+            <Shield className="w-3 h-3 shrink-0 text-foreground-secondary" />
             <span className="truncate">{profile?.subscriptionLabel || 'Free Plan'}</span>
           </div>
         </div>

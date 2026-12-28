@@ -114,10 +114,11 @@ export const adminQuotesService = {
     return response.data;
   },
 
-  /** Fetch available unassigned physical QR tags for assignment picker */
-  getAvailableTags: async ({ search = '', limit = 100 } = {}) => {
-    const params = { unused: true, limit };
-    if (search) params.search = search;
+  /** Fetch available unassigned physical QR tags for assignment picker (server-side paginated) */
+  getAvailableTags: async ({ search = '', page = 1, limit = 20 } = {}) => {
+    const params = { unused: true, page, limit };
+    const normalizedSearch = String(search ?? '').trim();
+    if (normalizedSearch) params.search = normalizedSearch;
     const response = await api.get('/tags', { params });
     return response.data;
   },

@@ -843,7 +843,7 @@ function QuoteModerationWidget({ quoteModeration = [] }) {
             </div>
             <Link
               href="/dashboard/admin/quotes/pending"
-              className="px-3 py-1.5 rounded-md bg-amber-500 text-black font-semibold text-xs hover:bg-amber-400 transition"
+              className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90 transition"
             >
               Review →
             </Link>

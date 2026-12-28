@@ -34,6 +34,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { adminQuotesService } from '@/services/dashboard-service/admin-quotes.service';
 import BulkAssignTagsModal from './BulkAssignTagsModal';
+import AssignQrTagModal from './AssignQrTagModal';
 import CreateManualGiftModal from './CreateManualGiftModal';
 import GiftMessageDetailModal from './GiftMessageDetailModal';
 import api from '@/lib/api';
@@ -502,7 +503,7 @@ export default function AdminGiftMessagesPage() {
                     <Button
                       size="sm"
                       onClick={() => setShowBulkAssignModal(true)}
-                      className="h-8 px-3 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
+                      className="h-8 px-3 rounded-md text-xs font-semibold cursor-pointer"
                     >
                       Bulk Assign Tags ({selectedApprovedIds.length})
                     </Button>
@@ -667,7 +668,7 @@ export default function AdminGiftMessagesPage() {
                           setAssignItem(item);
                           setTagCodeInput('');
                         }}
-                        className="h-9 px-3.5 rounded-md gap-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                        className="h-9 px-3.5 rounded-md gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap"
                       >
                         <Tag className="h-3.5 w-3.5" />
                         Assign to QR Tag
@@ -768,48 +769,18 @@ export default function AdminGiftMessagesPage() {
       </Dialog>
 
       {/* Assign Gift to Specific Physical QR Tag Dialog */}
-      <Dialog open={Boolean(assignItem)} onOpenChange={(o) => !o && setAssignItem(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Assign Gift Message to Physical QR Tag</DialogTitle>
-          </DialogHeader>
-          {assignItem && (
-            <div className="space-y-4">
-              <div className="rounded-xl border border-border bg-muted/40 p-3">
-                <p className="text-xs italic text-foreground">&ldquo;{assignItem.text}&rdquo;</p>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-foreground-secondary mb-1">
-                  Physical QR Tag Code <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={tagCodeInput}
-                  onChange={(e) => setTagCodeInput(e.target.value)}
-                  placeholder="e.g. TAG-2026-0001"
-                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-                />
-                <p className="mt-1.5 text-[11px] text-foreground-secondary">
-                  Assigns this specific gift message to the exact QR tag without overwriting any previously assigned gift on another tag.
-                </p>
-              </div>
-            </div>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAssignItem(null)} className="cursor-pointer">
-              Cancel
-            </Button>
-            <Button
-              onClick={handleAssignTag}
-              disabled={assignLoading}
-              className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-black font-semibold cursor-pointer"
-            >
-              <Tag className="h-4 w-4" />
-              {assignLoading ? 'Assigning...' : 'Assign to Tag'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AssignQrTagModal
+        gift={assignItem}
+        onClose={() => {
+          setAssignItem(null);
+          setTagCodeInput('');
+        }}
+        onAssigned={() => {
+          setAssignItem(null);
+          setTagCodeInput('');
+          fetchGiftMessages();
+        }}
+      />
 
       {/* Add Etsy / TikTok Paid Gift Order Dialog */}
       <Dialog open={showExternalModal} onOpenChange={setShowExternalModal}>
@@ -1010,7 +981,7 @@ export default function AdminGiftMessagesPage() {
               <Button
                 type="submit"
                 disabled={extSubmitting}
-                className="bg-amber-500 hover:bg-amber-600 text-black font-semibold cursor-pointer"
+                className="font-semibold cursor-pointer"
               >
                 {extSubmitting ? 'Saving...' : 'Create Paid Gift Order'}
               </Button>

@@ -17,9 +17,9 @@ import {
  * Supports:
  * - Page navigation with numbers and ellipsis
  * - Showing X-Y of Z items label
- * - Items per page selector dropdown
+ * - Items per page selector dropdown (custom Select)
  * - Compact mode for narrow cards or modals
- * - Gold / amber active page brand theme
+ * - Full light & dark mode via semantic dashboard theme tokens
  */
 export default function DataTablePagination({
   currentPage = 1,
@@ -35,7 +35,7 @@ export default function DataTablePagination({
   onItemsPerPageChange,
   onLimitChange,
   onPageSizeChange,
-  itemsPerPageOptions = [5, 10, 20, 50],
+  itemsPerPageOptions = [10, 25, 50],
   label = 'items',
   showSinglePage = false,
   showTotalInfo = true,
@@ -112,6 +112,27 @@ export default function DataTablePagination({
     }
   };
 
+  // Ensure currentLimit is always selectable even if a caller passes a custom default
+  const resolvedPageSizeOptions = useMemo(() => {
+    const base = Array.isArray(itemsPerPageOptions) && itemsPerPageOptions.length > 0
+      ? itemsPerPageOptions
+      : [10, 25, 50];
+    const unique = Array.from(new Set([...base, currentLimit])).filter(
+      (n) => typeof n === 'number' && n > 0
+    );
+    return unique.sort((a, b) => a - b);
+  }, [itemsPerPageOptions, currentLimit]);
+
+  const navBtnClass =
+    'h-8.5 px-2.5 rounded-md border border-border bg-card hover:bg-muted text-foreground-secondary hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center justify-center cursor-pointer shadow-2xs select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+  const getPageBtnClass = (isCurrent) =>
+    `h-8.5 min-w-8.5 px-2.5 rounded-md text-xs transition-colors flex items-center justify-center select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+      isCurrent
+        ? 'bg-primary text-primary-foreground border border-primary font-semibold shadow-2xs'
+        : 'bg-card border border-border hover:bg-muted text-foreground-secondary hover:text-foreground font-medium cursor-pointer shadow-2xs'
+    }`;
+
   // Compact mode or simple centered pagination
   if (compact || (!hasItems && !handleLimitChange)) {
     if (!hasMultiplePages && !showSinglePage) return null;
@@ -122,7 +143,7 @@ export default function DataTablePagination({
           type="button"
           onClick={handlePrevious}
           disabled={activePage <= 1}
-          className="h-8.5 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs select-none"
+          className={navBtnClass}
           aria-label="Previous page"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -133,7 +154,7 @@ export default function DataTablePagination({
             return (
               <span
                 key={`ellipsis-${idx}`}
-                className="h-8.5 w-7 flex items-center justify-center text-neutral-400 dark:text-neutral-500 text-xs select-none"
+                className="h-8.5 w-7 flex items-center justify-center text-foreground-tertiary text-xs select-none"
               >
                 …
               </span>
@@ -146,11 +167,7 @@ export default function DataTablePagination({
               key={`page-${p}`}
               type="button"
               onClick={() => handlePageChange?.(p)}
-              className={`h-8.5 min-w-8.5 px-2.5 rounded-md text-xs transition-all flex items-center justify-center select-none ${
-                isCurrent
-                  ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold shadow-2xs'
-                  : 'bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-medium cursor-pointer shadow-2xs'
-              }`}
+              className={getPageBtnClass(isCurrent)}
               aria-label={`Go to page ${p}`}
               aria-current={isCurrent ? 'page' : undefined}
             >
@@ -163,7 +180,7 @@ export default function DataTablePagination({
           type="button"
           onClick={handleNext}
           disabled={activePage >= totalPagesCount}
-          className="h-8.5 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs select-none"
+          className={navBtnClass}
           aria-label="Next page"
         >
           <ChevronRight className="w-4 h-4" />
@@ -174,24 +191,24 @@ export default function DataTablePagination({
 
   return (
     <div
-      className={`pt-4 sm:pt-5 border-t border-neutral-200 dark:border-neutral-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm select-none ${className}`}
+      className={`pt-4 sm:pt-5 border-t border-border/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm select-none ${className}`}
     >
       {/* Left: Result Range Info */}
-      <div className="text-neutral-500 dark:text-neutral-400 font-medium order-2 sm:order-1 text-center sm:text-left">
+      <div className="text-foreground-secondary font-medium order-2 sm:order-1 text-center sm:text-left">
         {showTotalInfo && hasItems ? (
           <>
             Showing{' '}
-            <span className="text-neutral-900 dark:text-neutral-100 font-semibold tabular-nums">
+            <span className="text-foreground font-semibold tabular-nums">
               {startRange}–{endRange}
             </span>{' '}
             of{' '}
-            <span className="text-neutral-900 dark:text-neutral-100 font-semibold tabular-nums">
+            <span className="text-foreground font-semibold tabular-nums">
               {itemsCount}
             </span>{' '}
             {label}
           </>
         ) : (
-          <span className="text-neutral-400 dark:text-neutral-500">
+          <span className="text-foreground-tertiary">
             Page {activePage} of {Math.max(1, totalPagesCount)}
           </span>
         )}
@@ -203,7 +220,7 @@ export default function DataTablePagination({
           type="button"
           disabled={activePage <= 1}
           onClick={handlePrevious}
-          className="h-8.5 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs"
+          className={navBtnClass}
           aria-label="Previous Page"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -214,7 +231,7 @@ export default function DataTablePagination({
             return (
               <span
                 key={`ellipsis-${idx}`}
-                className="h-8.5 w-6 flex items-center justify-center text-neutral-400 dark:text-neutral-500 text-xs font-medium"
+                className="h-8.5 w-6 flex items-center justify-center text-foreground-tertiary text-xs font-medium"
               >
                 …
               </span>
@@ -227,11 +244,7 @@ export default function DataTablePagination({
               key={`page-${pNum}`}
               type="button"
               onClick={() => handlePageChange?.(pNum)}
-              className={`h-8.5 min-w-8.5 px-2.5 rounded-md text-xs transition-all flex items-center justify-center ${
-                isCurrent
-                  ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold shadow-2xs'
-                  : 'bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 font-medium cursor-pointer shadow-2xs'
-              }`}
+              className={getPageBtnClass(isCurrent)}
               aria-label={`Go to page ${pNum}`}
               aria-current={isCurrent ? 'page' : undefined}
             >
@@ -244,7 +257,7 @@ export default function DataTablePagination({
           type="button"
           disabled={activePage >= totalPagesCount}
           onClick={handleNext}
-          className="h-8.5 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center cursor-pointer shadow-2xs"
+          className={navBtnClass}
           aria-label="Next Page"
         >
           <ChevronRight className="w-4 h-4" />
@@ -261,21 +274,24 @@ export default function DataTablePagination({
               handlePageChange?.(1);
             }}
           >
-            <SelectTrigger className="h-8.5 text-xs rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 hover:border-neutral-300 dark:hover:border-neutral-700 text-neutral-700 dark:text-neutral-300 px-2.5 min-w-[96px] shadow-2xs focus:ring-1 focus:ring-amber-500/30 focus:border-amber-500/40">
+            <SelectTrigger
+              aria-label="Items per page"
+              className="h-8.5 text-xs rounded-md border border-border bg-card hover:bg-muted/60 text-foreground px-2.5 min-w-[104px] shadow-2xs transition-colors"
+            >
               <SelectValue placeholder={`Show ${currentLimit}`} />
             </SelectTrigger>
             <SelectContent
               position="popper"
               side="top"
               align="end"
-              sideOffset={4}
-              className="rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xl z-50 py-1"
+              sideOffset={6}
+              className="rounded-md bg-popover text-popover-foreground border border-border shadow-md z-50"
             >
-              {itemsPerPageOptions.map((opt) => (
+              {resolvedPageSizeOptions.map((opt) => (
                 <SelectItem
                   key={opt}
                   value={String(opt)}
-                  className="text-xs rounded-lg cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800 focus:bg-amber-500/10 focus:text-amber-800 dark:focus:text-amber-300"
+                  className="text-xs cursor-pointer"
                 >
                   Show {opt}
                 </SelectItem>
@@ -283,7 +299,7 @@ export default function DataTablePagination({
             </SelectContent>
           </Select>
         ) : (
-          <div className="w-0 sm:w-[96px]" />
+          <div className="w-0 sm:w-[104px]" />
         )}
       </div>
     </div>

@@ -68,7 +68,7 @@ export default function AdminActionRequired({ actionRequired = {} }) {
   ].filter(Boolean);
 
   const COLOR_MAP = {
-    amber:  { bg: 'bg-amber-500/10', border: 'border-amber-500/25', icon: 'text-amber-600 dark:text-amber-400', btn: 'bg-amber-500 text-black hover:bg-amber-400' },
+    amber:  { bg: 'bg-amber-500/10', border: 'border-amber-500/25', icon: 'text-amber-600 dark:text-amber-400', btn: 'bg-primary text-primary-foreground hover:bg-primary/90' },
     rose:   { bg: 'bg-rose-500/10',  border: 'border-rose-500/25',  icon: 'text-rose-600 dark:text-rose-400',  btn: 'bg-destructive text-destructive-foreground hover:bg-destructive/90' },
     purple: { bg: 'bg-card', border: 'border-border', icon: 'text-foreground', btn: 'bg-[#1E2025] hover:bg-[#282B32] text-white border border-[#323640] shadow-sm' },
   };

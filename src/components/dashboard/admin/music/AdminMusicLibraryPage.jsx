@@ -7,6 +7,8 @@ import toast from 'react-hot-toast';
 import {
   Music,
   Upload,
+  CloudUpload,
+  ChevronDown,
   Search,
   Archive,
   RotateCcw,
@@ -18,18 +20,41 @@ import {
   Loader2,
   AlertCircle,
   HardDrive,
-  ChevronLeft,
-  ChevronRight,
   RefreshCw,
   ExternalLink,
 } from 'lucide-react';
 import adminMusicService from '@/services/dashboard-service/admin-music.service';
-import MusicAudioPreview, { formatDuration } from './MusicAudioPreview';
+import MusicTrackRow from '@/components/admin/music-library/MusicTrackRow';
 import { Button } from '@/components/ui/button';
+import Pagination from '@/components/ui/Pagination';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import ConfirmDialog from '@/components/dashboard/admin/shared/ConfirmDialog';
+
+const WAVEFORM_BARS = [28, 48, 72, 38, 60, 88, 52, 96, 68, 82, 42, 64, 34, 56, 26];
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_EXTENSIONS = ['.mp3', '.wav', '.aac', '.m4a', '.ogg', '.flac'];
-const PAGE_LIMIT = 15;
+const DEFAULT_PAGE_LIMIT = 15;
 
 function formatBytes(bytes) {
   if (!bytes || bytes <= 0) return '0 KB';
@@ -60,22 +85,29 @@ export default function AdminMusicLibraryPage() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('active');
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_PAGE_LIMIT);
 
   // Multi-file upload queue state
   const [uploadQueue, setUploadQueue] = useState([]);
   const [batchCategory, setBatchCategory] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const [uploadSummary, setUploadSummary] = useState(null);
 
-  // Inline edit state
-  const [editingId, setEditingId] = useState(null);
+  // Modal edit & delete confirmation state
+  const [editingTrack, setEditingTrack] = useState(null);
   const [editTitle, setEditTitle] = useState('');
   const [editCategory, setEditCategory] = useState('');
-
-  // Inline delete confirmation & usage details drawer state
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [deleteTargetTrack, setDeleteTargetTrack] = useState(null);
   const [usageAssetId, setUsageAssetId] = useState(null);
   const [usagePage, setUsagePage] = useState(1);
+  const autoClearTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (autoClearTimerRef.current) clearTimeout(autoClearTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -93,11 +125,11 @@ export default function AdminMusicLibraryPage() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ['admin-music', { page, limit: PAGE_LIMIT, search: debouncedSearch, category: categoryFilter, status: statusFilter }],
+    queryKey: ['admin-music', { page, limit, search: debouncedSearch, category: categoryFilter, status: statusFilter }],
     queryFn: () =>
       adminMusicService.getMusic({
         page,
-        limit: PAGE_LIMIT,
+        limit,
         search: debouncedSearch,
         category: categoryFilter,
         status: statusFilter,
@@ -139,7 +171,7 @@ export default function AdminMusicLibraryPage() {
       return true;
     });
   }, [listResponse?.data]);
-  const meta = listResponse?.meta || { page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1 };
+  const meta = listResponse?.meta || { page: 1, limit, total: 0, totalPages: 1 };
 
   const activeCount = activeCountRes?.meta?.total ?? 0;
   const archivedCount = archivedCountRes?.meta?.total ?? 0;
@@ -375,11 +407,24 @@ export default function AdminMusicLibraryPage() {
 
     if (uploadedCount > 0) {
       toast.success(`Uploaded ${uploadedCount} audio ${uploadedCount === 1 ? 'track' : 'tracks'} to Music Library.`);
-    } else if (duplicateCount > 0 && failedCount === 0) {
-      toast('Selected audio file(s) already exist in Music Library.', { icon: 'ℹ️' });
-    } else if (failedCount > 0) {
+    }
+    if (duplicateCount > 0) {
+      toast(
+        `${duplicateCount} ${duplicateCount === 1 ? 'file already exists' : 'files already exist'} in Music Library.`,
+        { icon: 'ℹ️' }
+      );
+    }
+    if (failedCount > 0) {
       toast.error(`${failedCount} ${failedCount === 1 ? 'file' : 'files'} failed to upload.`);
     }
+
+    // Automatically clear completed & duplicate entries from active queue while preserving queued/failed items
+    if (autoClearTimerRef.current) clearTimeout(autoClearTimerRef.current);
+    autoClearTimerRef.current = setTimeout(() => {
+      setUploadQueue((prev) =>
+        prev.filter((item) => item.status === 'queued' || item.status === 'failed' || item.status === 'uploading')
+      );
+    }, 1800);
 
     invalidateMusicQueries();
   };
@@ -400,8 +445,8 @@ export default function AdminMusicLibraryPage() {
   const updateMutation = useMutation({
     mutationFn: ({ id, title, category }) => adminMusicService.updateMusic(id, { title, category }),
     onSuccess: () => {
-      toast.success('Music details updated.');
-      setEditingId(null);
+      toast.success('Music track updated.');
+      setEditingTrack(null);
       invalidateMusicQueries();
     },
     onError: (err) => {
@@ -429,10 +474,10 @@ export default function AdminMusicLibraryPage() {
   // Safe delete mutation
   const deleteMutation = useMutation({
     mutationFn: (id) => adminMusicService.deleteMusic(id),
-    onSuccess: () => {
+    onSuccess: (_res, deletedId) => {
       toast.success('Unused music track permanently deleted.');
-      setConfirmDeleteId(null);
-      if (usageAssetId === confirmDeleteId) setUsageAssetId(null);
+      setDeleteTargetTrack(null);
+      if (usageAssetId === deletedId) setUsageAssetId(null);
       invalidateMusicQueries();
     },
     onError: (err) => {
@@ -445,22 +490,28 @@ export default function AdminMusicLibraryPage() {
       } else {
         toast.error(msg || 'Failed to delete music track.');
       }
-      setConfirmDeleteId(null);
+      setDeleteTargetTrack(null);
     },
   });
 
   const startEdit = (track) => {
-    setEditingId(track._id);
+    setEditingTrack(track);
     setEditTitle(track.title || '');
     setEditCategory(track.category || '');
   };
 
-  const handleSaveEdit = (id) => {
+  const handleSaveEdit = (e) => {
+    e?.preventDefault?.();
+    if (!editingTrack || updateMutation.isPending) return;
     if (!editTitle.trim()) {
-      toast.error('Title cannot be empty.');
+      toast.error('Track title cannot be empty.');
       return;
     }
-    updateMutation.mutate({ id, title: editTitle.trim(), category: editCategory.trim() });
+    updateMutation.mutate({
+      id: editingTrack._id,
+      title: editTitle.trim(),
+      category: editCategory.trim(),
+    });
   };
 
   const usageDetail = usageDetailRes?.data || null;
@@ -473,19 +524,7 @@ export default function AdminMusicLibraryPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 space-y-6">
-      <div className="flex items-center justify-end">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => refetch()}
-          className="rounded-md border-border bg-card text-xs font-medium cursor-pointer"
-        >
-          <RefreshCw size={13} className="mr-1.5" />
-          Refresh
-        </Button>
-      </div>
-
+    <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6 font-sans">
       {/* Overview Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="rounded-2xl border border-border/60 bg-card p-4">
@@ -504,7 +543,7 @@ export default function AdminMusicLibraryPage() {
           <p className="text-[11px] font-medium text-foreground-tertiary uppercase tracking-wider">
             Archived
           </p>
-          <p className="text-2xl font-bold text-amber-500 mt-1">{archivedCount}</p>
+          <p className="text-2xl font-bold text-warning mt-1">{archivedCount}</p>
         </div>
         <div className="rounded-2xl border border-border/60 bg-card p-4">
           <p className="text-[11px] font-medium text-foreground-tertiary uppercase tracking-wider flex items-center gap-1">
@@ -515,21 +554,60 @@ export default function AdminMusicLibraryPage() {
         </div>
       </div>
 
-      {/* Multi-File Audio Upload Card (supports 1 or many files in one queue) */}
+      {/* Compact Multi-File Audio Upload Card */}
       <form
         onSubmit={handleUploadSubmit}
-        className="rounded-2xl border border-border/70 bg-card p-5 space-y-4 shadow-sm"
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!isUploading) setIsDragOver(true);
+        }}
+        onDragLeave={() => setIsDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragOver(false);
+          if (isUploading) return;
+          const droppedFiles = e.dataTransfer?.files;
+          if (droppedFiles?.length) {
+            handleFileSelect({ target: { files: droppedFiles, value: '' } });
+          }
+        }}
+        className={`rounded-xl border-2 border-dashed px-4 py-4 sm:px-5 space-y-4 transition-colors duration-150 ${
+          isDragOver
+            ? 'border-primary bg-primary/5'
+            : 'border-border/80 bg-card hover:border-primary/45'
+        }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-2">
-              <Upload size={16} className="text-primary" />
-              Upload Audio Tracks
-            </h2>
-            <p className="text-xs text-foreground-tertiary mt-0.5">
-              Select one or multiple audio files (MP3, WAV, AAC, M4A, OGG, FLAC &middot; Max 10 MB each) &middot; Automatic SHA-256 duplicate protection.
-            </p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Left: Cloud Upload Icon + Title & Supporting Text */}
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/15 text-primary flex items-center justify-center shrink-0">
+              <CloudUpload size={21} strokeWidth={1.9} />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold text-foreground leading-tight">
+                Upload Audio Tracks
+              </h2>
+              <p className="text-xs text-foreground-tertiary mt-0.5 truncate">
+                MP3, WAV, AAC, M4A, OGG, FLAC &middot; Max 10 MB each &middot; SHA-256 duplicate protection
+              </p>
+            </div>
           </div>
+
+          {/* Middle: Subtle Decorative Audio Waveform (Desktop) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:flex items-center gap-1 h-9 px-3 shrink-0 select-none"
+          >
+            {WAVEFORM_BARS.map((height, idx) => (
+              <span
+                key={idx}
+                style={{ height: `${height}%` }}
+                className="w-1 rounded-full bg-primary/25 transition-all duration-200"
+              />
+            ))}
+          </div>
+
+          {/* Right: Split Upload Button with Functional Dropdown */}
           <input
             ref={fileInputRef}
             type="file"
@@ -538,17 +616,69 @@ export default function AdminMusicLibraryPage() {
             onChange={handleFileSelect}
             className="hidden"
           />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isUploading}
-            onClick={() => fileInputRef.current?.click()}
-            className="rounded-md cursor-pointer self-start sm:self-auto"
-          >
-            <Upload size={14} className="mr-1.5" />
-            {uploadQueue.length > 0 ? 'Add More Audio Files' : 'Select Audio Files'}
-          </Button>
+          <div className="inline-flex items-center rounded-lg bg-primary text-primary-foreground shadow-xs self-start md:self-auto shrink-0 overflow-hidden">
+            <button
+              type="button"
+              disabled={isUploading}
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-2 h-10 px-4 text-xs sm:text-sm font-medium hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Upload size={15} />
+              <span>{uploadQueue.length > 0 ? 'Add More Files' : 'Select Audio Files'}</span>
+            </button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  aria-label="More upload options"
+                  className="inline-flex items-center justify-center h-10 w-9 border-l border-primary-foreground/20 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  <ChevronDown size={15} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-xs cursor-pointer"
+                >
+                  <Upload size={13} className="mr-2" />
+                  Select Audio Files
+                </DropdownMenuItem>
+                {queuedCount > 0 && (
+                  <DropdownMenuItem
+                    onClick={() => runQueueUpload(['queued'])}
+                    className="text-xs cursor-pointer"
+                  >
+                    <CloudUpload size={13} className="mr-2" />
+                    Upload {queuedCount} Queued {queuedCount === 1 ? 'File' : 'Files'}
+                  </DropdownMenuItem>
+                )}
+                {retryableFailedCount > 0 && (
+                  <DropdownMenuItem
+                    onClick={handleRetryFailed}
+                    className="text-xs cursor-pointer text-destructive focus:text-destructive"
+                  >
+                    <RefreshCw size={13} className="mr-2" />
+                    Retry Failed ({retryableFailedCount})
+                  </DropdownMenuItem>
+                )}
+                {uploadQueue.length > 0 && (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setUploadQueue([]);
+                      setUploadSummary(null);
+                    }}
+                    className="text-xs cursor-pointer"
+                  >
+                    <X size={13} className="mr-2" />
+                    Clear Upload Queue
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
         {uploadQueue.length > 0 && (
@@ -647,7 +777,7 @@ export default function AdminMusicLibraryPage() {
                           item.status === 'uploaded'
                             ? 'bg-emerald-500/15 text-emerald-500'
                             : item.status === 'duplicate'
-                              ? 'bg-amber-500/15 text-amber-500'
+                              ? 'bg-warning-subtle text-warning'
                               : item.status === 'failed'
                                 ? 'bg-destructive/15 text-destructive'
                                 : item.status === 'uploading'
@@ -695,20 +825,32 @@ export default function AdminMusicLibraryPage() {
             </div>
 
             {/* Final Batch Summary */}
-            {uploadSummary && !isUploading && (
-              <div className="rounded-xl border border-border/60 bg-muted/40 px-3.5 py-2.5 flex flex-wrap items-center gap-4 text-xs">
-                <span className="font-semibold text-foreground">Upload Summary:</span>
-                <span className="text-emerald-500 font-medium">
-                  {uploadSummary.uploaded} newly uploaded
-                </span>
-                <span className="text-amber-500 font-medium">
-                  {uploadSummary.duplicates} already existed
-                </span>
-                <span className="text-destructive font-medium">
-                  {uploadSummary.failed} failed
-                </span>
-              </div>
-            )}
+          </div>
+        )}
+
+        {/* Compact Session Upload Summary (persists cleanly even after completed queue items auto-clear) */}
+        {uploadSummary && !isUploading && (
+          <div className="rounded-lg border border-border/60 bg-muted/40 px-3.5 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="font-semibold text-foreground">Upload Summary:</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                {uploadSummary.uploaded} newly uploaded
+              </span>
+              <span className="text-warning font-medium">
+                {uploadSummary.duplicates} already existed
+              </span>
+              <span className="text-destructive font-medium">
+                {uploadSummary.failed} failed
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUploadSummary(null)}
+              aria-label="Dismiss upload summary"
+              className="p-1 rounded-md text-foreground-tertiary hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
+            >
+              <X size={13} />
+            </button>
           </div>
         )}
       </form>
@@ -727,22 +869,28 @@ export default function AdminMusicLibraryPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <Select
             value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
+            onValueChange={(value) => {
+              setCategoryFilter(value);
               setPage(1);
             }}
-            aria-label="Filter by category"
-            className="h-10 px-3 rounded-md border border-border bg-card text-xs font-medium text-foreground focus:outline-none focus:border-primary"
           >
-            <option value="all">All Categories</option>
-            {availableCategories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              aria-label="Filter by category"
+              className="w-44 h-10 rounded-md border-border bg-card text-xs font-medium text-foreground"
+            >
+              <SelectValue placeholder="All Categories" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {availableCategories.map((cat) => (
+                <SelectItem key={cat} value={cat}>
+                  {cat}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           <div className="inline-flex rounded-xl border border-border bg-card p-1">
             {[
@@ -864,7 +1012,7 @@ export default function AdminMusicLibraryPage() {
                 </div>
               )}
 
-              <p className="text-[11px] text-amber-500">
+              <p className="text-[11px] text-warning">
                 Tracks referenced by quotes cannot be permanently deleted. Archive to hide from new quotes while preserving existing playback.
               </p>
             </div>
@@ -913,213 +1061,164 @@ export default function AdminMusicLibraryPage() {
       {/* Modern Audio Track List (Unified Desktop, Tablet & Mobile) */}
       {!isLoading && !isError && tracks.length > 0 && (
         <>
-          <div className="rounded-xl border border-border/60 bg-card overflow-hidden divide-y divide-border/50">
-            {tracks.map((track) => {
-              const isEditing = editingId === track._id;
-              const isConfirmingDelete = confirmDeleteId === track._id;
-              const isUsed = (track.usageCount || 0) > 0;
-
-              return (
-                <div
-                  key={track._id}
-                  className="px-4 sm:px-5 py-3.5 hover:bg-muted/25 transition-colors flex flex-col lg:flex-row lg:items-center gap-3.5 lg:gap-5"
-                >
-                  {/* Left: Track Icon + Title + Metadata */}
-                  <div className="flex items-center gap-3.5 min-w-0 lg:w-[34%] shrink-0">
-                    <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/15 text-primary flex items-center justify-center shrink-0">
-                      <Music size={18} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      {isEditing ? (
-                        <div className="flex flex-col sm:flex-row gap-2">
-                          <input
-                            type="text"
-                            value={editTitle}
-                            onChange={(e) => setEditTitle(e.target.value)}
-                            placeholder="Track title"
-                            className="flex-1 min-w-0 h-8 px-2.5 rounded-md border border-border bg-background text-xs text-foreground"
-                          />
-                          <input
-                            type="text"
-                            value={editCategory}
-                            onChange={(e) => setEditCategory(e.target.value)}
-                            placeholder="Category"
-                            className="sm:w-32 h-8 px-2.5 rounded-md border border-border bg-background text-xs text-foreground"
-                          />
-                        </div>
-                      ) : (
-                        <>
-                          <div className="flex items-center gap-2 min-w-0">
-                            <p className="font-semibold text-sm text-foreground truncate">
-                              {track.title}
-                            </p>
-                            <span className="shrink-0 px-2 py-0.5 rounded-sm bg-muted text-foreground-secondary text-[11px] font-medium">
-                              {track.category || 'Uncategorized'}
-                            </span>
-                          </div>
-                          <p className="text-xs text-foreground-tertiary truncate mt-0.5">
-                            {track.originalName} &middot; {formatBytes(track.fileSize)} &middot; {formatDate(track.createdAt)}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Middle: Audio Playback Scrubber */}
-                  <div className="flex-1 min-w-0 lg:max-w-md">
-                    <MusicAudioPreview
-                      url={track.url}
-                      durationSec={track.durationSec}
-                      className="w-full"
-                    />
-                  </div>
-
-                  {/* Right: Usage + Status + Actions */}
-                  <div className="flex items-center justify-between lg:justify-end gap-2.5 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-border/50 shrink-0">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openUsageDetails(track._id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-primary/10 text-primary hover:bg-primary/20 text-[11px] font-semibold cursor-pointer transition-colors"
-                        title="View quotes using this track"
-                      >
-                        <Info size={12} />
-                        <span>
-                          {track.usageCount || 0} {track.usageCount === 1 ? 'quote' : 'quotes'}
-                        </span>
-                      </button>
-
-                      <span
-                        className={`inline-flex px-2 py-1 rounded-sm text-[11px] font-semibold capitalize ${
-                          track.status === 'active'
-                            ? 'bg-emerald-500/15 text-emerald-500'
-                            : 'bg-amber-500/15 text-amber-500'
-                        }`}
-                      >
-                        {track.status}
-                      </span>
-                    </div>
-
-                    {isEditing ? (
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleSaveEdit(track._id)}
-                          disabled={updateMutation.isPending}
-                          className="p-1.5 rounded-md bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 cursor-pointer"
-                          title="Save"
-                        >
-                          <Check size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingId(null)}
-                          className="p-1.5 rounded-md bg-muted text-foreground-secondary hover:text-foreground cursor-pointer"
-                          title="Cancel"
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-                    ) : isConfirmingDelete ? (
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => deleteMutation.mutate(track._id)}
-                          disabled={deleteMutation.isPending}
-                          className="px-2.5 py-1 rounded-md bg-destructive text-destructive-foreground text-[11px] font-semibold cursor-pointer"
-                        >
-                          {deleteMutation.isPending ? 'Deleting...' : 'Confirm'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="px-2 py-1 rounded-md border border-border text-[11px] cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="inline-flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => startEdit(track)}
-                          className="p-1.5 rounded-md text-foreground-secondary hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
-                          title="Edit title & category"
-                          aria-label="Edit track"
-                        >
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            archiveMutation.mutate({
-                              id: track._id,
-                              archived: track.status !== 'archived',
-                            })
-                          }
-                          disabled={archiveMutation.isPending}
-                          className="p-1.5 rounded-md text-foreground-secondary hover:text-amber-500 hover:bg-amber-500/10 cursor-pointer transition-colors"
-                          title={track.status === 'archived' ? 'Restore to active' : 'Archive track'}
-                          aria-label={track.status === 'archived' ? 'Restore track' : 'Archive track'}
-                        >
-                          {track.status === 'archived' ? <RotateCcw size={15} /> : <Archive size={15} />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(track._id)}
-                          disabled={isUsed}
-                          className="p-1.5 rounded-md text-foreground-secondary hover:text-destructive hover:bg-destructive/10 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
-                          title={
-                            isUsed
-                              ? 'In use by quotes — archive instead'
-                              : 'Delete unused track'
-                          }
-                          aria-label="Delete track"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+          <div className="space-y-2">
+            {tracks.map((track) => (
+              <MusicTrackRow
+                key={track._id}
+                track={track}
+                formatBytes={formatBytes}
+                formatDate={formatDate}
+                onStartEdit={startEdit}
+                onRequestDelete={setDeleteTargetTrack}
+                onToggleArchive={(t) =>
+                  archiveMutation.mutate({
+                    id: t._id,
+                    archived: t.status !== 'archived',
+                  })
+                }
+                isArchiving={archiveMutation.isPending}
+                onOpenUsage={openUsageDetails}
+              />
+            ))}
           </div>
 
-          {/* Server-Side Pagination */}
-          {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2">
-              <p className="text-xs text-foreground-tertiary">
-                Page <strong className="text-foreground">{meta.page}</strong> of{' '}
-                <strong className="text-foreground">{meta.totalPages}</strong> ({meta.total} tracks)
-              </p>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={meta.page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-md text-xs cursor-pointer"
-                >
-                  <ChevronLeft size={14} className="mr-1" />
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={meta.page >= meta.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                  className="rounded-md text-xs cursor-pointer"
-                >
-                  Next
-                  <ChevronRight size={14} className="ml-1" />
-                </Button>
-              </div>
-            </div>
-          )}
+          {/* Unified Server-Side Pagination */}
+          <Pagination
+            currentPage={meta.page}
+            totalPages={meta.totalPages}
+            totalItems={meta.total}
+            itemsPerPage={limit}
+            onPageChange={setPage}
+            onItemsPerPageChange={(newLimit) => {
+              setLimit(newLimit);
+              setPage(1);
+            }}
+            itemsPerPageOptions={[10, 15, 25, 50]}
+            label="tracks"
+          />
         </>
       )}
+
+      {/* Edit Music Track Modal */}
+      <Dialog
+        open={Boolean(editingTrack)}
+        onOpenChange={(open) => {
+          if (!open && !updateMutation.isPending) setEditingTrack(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md bg-card border-border">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold text-foreground">
+              Edit Music Track
+            </DialogTitle>
+            <DialogDescription className="text-xs text-foreground-secondary">
+              Update track title and category metadata. Audio file and quote associations remain unchanged.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSaveEdit} className="space-y-4 pt-1">
+            {editingTrack && (
+              <div className="rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs text-foreground-secondary flex items-center justify-between gap-2">
+                <span className="truncate font-medium text-foreground">
+                  {editingTrack.originalName}
+                </span>
+                <span className="shrink-0 text-foreground-tertiary">
+                  {formatBytes(editingTrack.fileSize)}
+                </span>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor="edit-music-title" className="block text-xs font-medium text-foreground">
+                Track Title
+              </label>
+              <input
+                id="edit-music-title"
+                type="text"
+                required
+                maxLength={150}
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                disabled={updateMutation.isPending}
+                placeholder="Enter track title"
+                className="w-full h-9 px-3 rounded-md border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="edit-music-category" className="block text-xs font-medium text-foreground">
+                Category
+              </label>
+              <input
+                id="edit-music-category"
+                type="text"
+                maxLength={100}
+                list="music-category-suggestions"
+                value={editCategory}
+                onChange={(e) => setEditCategory(e.target.value)}
+                disabled={updateMutation.isPending}
+                placeholder="e.g. ambient, piano, faith"
+                className="w-full h-9 px-3 rounded-md border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+              <datalist id="music-category-suggestions">
+                {availableCategories.map((cat) => (
+                  <option key={cat} value={cat} />
+                ))}
+              </datalist>
+            </div>
+
+            <DialogFooter className="pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={updateMutation.isPending}
+                onClick={() => setEditingTrack(null)}
+                className="rounded-md cursor-pointer"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={updateMutation.isPending || !editTitle.trim()}
+                className="rounded-md cursor-pointer"
+              >
+                {updateMutation.isPending ? (
+                  <>
+                    <Loader2 size={14} className="mr-1.5 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  'Save Changes'
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Track Confirmation Dialog */}
+      <ConfirmDialog
+        open={Boolean(deleteTargetTrack)}
+        onOpenChange={(open) => {
+          if (!open && !deleteMutation.isPending) setDeleteTargetTrack(null);
+        }}
+        variant="delete"
+        title="Delete Music Track"
+        description={
+          deleteTargetTrack
+            ? `Permanently delete "${deleteTargetTrack.title}"? This removes the audio file from cloud storage and cannot be undone.`
+            : 'Permanently delete this track?'
+        }
+        confirmLabel={deleteMutation.isPending ? 'Deleting...' : 'Delete Track'}
+        onConfirm={() => {
+          if (deleteTargetTrack?._id) {
+            deleteMutation.mutate(deleteTargetTrack._id);
+          }
+        }}
+        isLoading={deleteMutation.isPending}
+      />
     </div>
   );
 }
