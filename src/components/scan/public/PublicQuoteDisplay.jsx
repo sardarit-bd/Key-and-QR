@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -555,6 +555,10 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
     setCanvasRenderFailed(false);
   }, [activeQuote?._id, editorData]);
 
+  const handleCanvasRenderError = useCallback(() => {
+    setCanvasRenderFailed(true);
+  }, []);
+
   // Comprehensive image resolution
   const resolvedBgUrl = useMemo(() => {
     const rawImage =
@@ -813,7 +817,7 @@ export default function PublicQuoteDisplay({ data, tagCode }) {
             showAudioPlayer={false}
             fit="cover"
             className="w-full h-full"
-            onRenderError={() => setCanvasRenderFailed(true)}
+            onRenderError={handleCanvasRenderError}
           />
         ) : hasRenderedImage ? (
           <picture className="w-full h-full flex items-center justify-center">

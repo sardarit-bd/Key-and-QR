@@ -57,6 +57,12 @@ export default function VisualQuoteRenderer({
   const canvasWrapperRef = useRef(null);
   const activeCanvasRef = useRef(null);
 
+  // Keep latest callbacks in refs so callback identity changes never tear down the Fabric canvas
+  const onRenderCompleteRef = useRef(onRenderComplete);
+  const onRenderErrorRef = useRef(onRenderError);
+  onRenderCompleteRef.current = onRenderComplete;
+  onRenderErrorRef.current = onRenderError;
+
   const [loading, setLoading] = useState(true);
   const [activeMode, setActiveMode] = useState('desktop');
   const [scale, setScale] = useState(1);
@@ -210,13 +216,13 @@ export default function VisualQuoteRenderer({
         if (canvasEl) canvasEl.style.touchAction = 'pan-y';
         setLoading(false);
         updateScaling();
-        if (onRenderComplete) onRenderComplete();
+        if (onRenderCompleteRef.current) onRenderCompleteRef.current();
       })
       .catch((err) => {
         console.warn('[VisualQuoteRenderer] Render error:', err);
         if (isMounted) {
           setLoading(false);
-          if (onRenderError) onRenderError(err);
+          if (onRenderErrorRef.current) onRenderErrorRef.current(err);
         }
       });
 
@@ -227,7 +233,7 @@ export default function VisualQuoteRenderer({
         activeCanvasRef.current = null;
       }
     };
-  }, [resolveActiveDesign, editorData, onRenderComplete, onRenderError, updateScaling]);
+  }, [resolveActiveDesign, editorData, updateScaling]);
 
   // Handle resize
   useEffect(() => {
