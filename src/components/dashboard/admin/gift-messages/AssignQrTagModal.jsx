@@ -9,6 +9,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { adminQuotesService } from '@/services/dashboard-service/admin-quotes.service';
 import {
   DEFAULT_PAGE_SIZE,
@@ -269,18 +276,24 @@ export default function AssignQrTagModal({ gift, onClose, onAssigned }) {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <select
-                      aria-label="Tags per page"
-                      value={limit}
-                      onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                      className="h-9 rounded-md border border-border bg-background px-2.5 text-xs text-foreground cursor-pointer"
+                    <Select
+                      value={String(limit)}
+                      onValueChange={(val) => handlePageSizeChange(Number(val))}
                     >
-                      {PAGE_SIZE_OPTIONS.map((size) => (
-                        <option key={size} value={size}>
-                          {size} / page
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        aria-label="Tags per page"
+                        className="h-9 min-w-[104px] rounded-md border-border bg-background text-xs text-foreground cursor-pointer"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent align="end">
+                        {PAGE_SIZE_OPTIONS.map((size) => (
+                          <SelectItem key={size} value={String(size)} className="text-xs cursor-pointer">
+                            {size} / page
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <Button
                       type="button"
                       variant="outline"
