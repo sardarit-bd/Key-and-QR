@@ -291,15 +291,17 @@ const AvatarUploader = forwardRef(function AvatarUploader(
   };
   const avatarClass = avatarSizes[size] || avatarSizes.lg;
 
-  // Expose save()/reset()/remove() to the parent page (edit-mode coordination).
+  // Expose save()/reset()/remove()/openPicker()/stageRemoval() to the parent page.
   useImperativeHandle(ref, () => ({
     save: () => performUpload(),
     reset: resetLocal,
     hasPending: () => isPending,
     hasRemoval: () => avatarRemovedFlag,
     remove: () => performRemove(),
+    stageRemoval: () => handleRemove(),
+    openPicker: () => fileInputRef.current?.click(),
     isUploading: () => isUploading,
-  }), [performUpload, resetLocal, isPending, avatarRemovedFlag, performRemove, isUploading]);
+  }), [performUpload, resetLocal, isPending, avatarRemovedFlag, performRemove, handleRemove, isUploading]);
 
   // Progress ring — stroke-dashoffset drives the circular indicator.
   const ringOffset = RING_CIRCUMFERENCE - (progress / 100) * RING_CIRCUMFERENCE;
@@ -427,13 +429,12 @@ const AvatarUploader = forwardRef(function AvatarUploader(
                   strokeDashoffset={ringOffset}
                   style={{
                     transition: 'stroke-dashoffset 0.2s ease-out',
-                    filter: 'drop-shadow(0 0 6px rgba(253,182,92,0.6))',
                   }}
                 />
                 <defs>
                   <linearGradient id="avatar-progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#f59e0b" />
-                    <stop offset="100%" stopColor="#a855f7" />
+                    <stop offset="0%" stopColor="var(--primary)" />
+                    <stop offset="100%" stopColor="var(--ring)" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -534,34 +535,36 @@ const AvatarUploader = forwardRef(function AvatarUploader(
         </div>
       )}
 
-      {/* Pending / action row */}
-      <div className="mt-2 flex items-center gap-2">
-        {isPending && !isUploading && editing && (
-          <>
-            <span className="inline-flex items-center gap-1 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-[11px] font-medium text-accent">
-              New avatar staged — save to apply
-            </span>
+      {/* Pending / action row (hidden in compact mode so Hero height stays stable) */}
+      {!compact && (
+        <div className="mt-2 flex items-center gap-2">
+          {isPending && !isUploading && editing && (
+            <>
+              <span className="inline-flex items-center gap-1 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-[11px] font-medium text-accent">
+                New avatar staged — save to apply
+              </span>
+              <button
+                type="button"
+                onClick={resetLocal}
+                className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-background-secondary/40 px-3 py-1 text-[11px] font-medium text-foreground-tertiary transition-all duration-300 hover:text-foreground cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" /> Discard
+              </button>
+            </>
+          )}
+
+          {!isPending && !isUploading && displayImage && editing && (
             <button
               type="button"
-              onClick={resetLocal}
-              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-background-secondary/40 px-3 py-1 text-[11px] font-medium text-foreground-tertiary transition-all duration-300 hover:text-foreground cursor-pointer"
+              onClick={handleRemove}
+              aria-label="Remove avatar"
+              className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-[11px] font-medium text-destructive transition-all duration-300 hover:bg-destructive hover:text-destructive-foreground cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" /> Discard
+              <Trash2 className="w-3.5 h-3.5" /> Remove
             </button>
-          </>
-        )}
-
-        {!isPending && !isUploading && displayImage && editing && (
-          <button
-            type="button"
-            onClick={handleRemove}
-            aria-label="Remove avatar"
-            className="inline-flex items-center gap-1 rounded-full border border-red-500/25 bg-red-500/10 px-3 py-1 text-[11px] font-medium text-red-400/90 transition-all duration-300 hover:bg-red-500/20 hover:text-red-400 cursor-pointer"
-          >
-            <Trash2 className="w-3.5 h-3.5" /> Remove
-          </button>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* Error message */}
       <AnimatePresence>

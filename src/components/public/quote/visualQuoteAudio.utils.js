@@ -55,6 +55,7 @@ export function syncMediaSource(media, state, nextSource, { loop = true, volume 
       media.src = nextSource;
     }
     state.prevSource = nextSource;
+    state.playRequestToken = (state.playRequestToken || 0) + 1;
     if (!alreadyTracked) {
       state.autoplaySource = null;
     }
@@ -71,6 +72,13 @@ export function syncMediaSource(media, state, nextSource, { loop = true, volume 
 /**
  * Safely plays a media track while keeping `state.prevSource`, `state.autoplaySource`,
  * and UI `isPlaying` state synchronized. Never throws unhandled rejections.
+ *
+ * - Uses a monotonic request token + optional `isStillActive()` check so superseded
+ *   or stale in-flight `play()` promises cannot start after a track switch or another
+ *   player becoming active.
+ * - Triggers `onFadeIn` ONLY after `media.play()` resolves so delayed buffering never
+ *   leaves a playing track stuck at volume 0.
+ * - Recovers from prior media errors by reloading the source on retry.
  */
 export async function playMediaSafely(
   media,
@@ -81,6 +89,7 @@ export async function playMediaSafely(
     volume = 1,
     locationHref = '',
     markAutoplayAttempted = false,
+    isStillActive,
     onStopAll,
     onFadeIn,
     onPlayStateChange,
@@ -98,16 +107,51 @@ export async function playMediaSafely(
     return { started: false, reason: 'empty_source' };
   }
 
+  // Recover cleanly from prior media loading error on retry
+  if (media.error) {
+    try {
+      media.src = source || activeSrc;
+      media.load?.();
+    } catch {
+      // Ignore reload errors; play() will surface any persistent failure
+    }
+  }
+
   if (markAutoplayAttempted && (source || state.prevSource)) {
     state.autoplaySource = source || state.prevSource;
   }
 
+  const requestToken = (state.playRequestToken || 0) + 1;
+  state.playRequestToken = requestToken;
+
+  const targetVolume = clampVolume(volume, 1);
+
   try {
     onStopAll?.();
     media.muted = false;
-    onFadeIn?.(media, volume, 200);
     await media.play();
+
+    // Verify this playback request was not superseded while play() was buffering
+    const tokenSuperseded = state.playRequestToken !== requestToken;
+    const playerInactive = typeof isStillActive === 'function' && !isStillActive();
+    if (tokenSuperseded || playerInactive) {
+      try {
+        media.pause();
+      } catch {
+        // Ignore pause errors on superseded stream
+      }
+      onPlayStateChange?.(false);
+      return { started: false, reason: 'superseded' };
+    }
+
     const playing = !media.paused;
+    if (playing) {
+      if (typeof onFadeIn === 'function') {
+        onFadeIn(media, targetVolume, 200);
+      } else {
+        media.volume = targetVolume;
+      }
+    }
     onPlayStateChange?.(playing);
     return { started: playing, reason: playing ? null : 'paused' };
   } catch (err) {
@@ -119,11 +163,15 @@ export async function playMediaSafely(
   }
 }
 
-export function cleanupMediaElement(media, { cancelFade } = {}) {
+export function cleanupMediaElement(media, { cancelFade, state } = {}) {
   cancelFade?.();
+  if (state) {
+    state.playRequestToken = (state.playRequestToken || 0) + 1;
+  }
   if (!media) return;
   try {
     media.pause();
+    media.removeAttribute?.('src');
     media.src = '';
   } catch {
     // Ignore teardown errors

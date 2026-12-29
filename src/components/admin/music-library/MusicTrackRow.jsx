@@ -12,7 +12,7 @@ import {
   Trash2,
   Info,
 } from 'lucide-react';
-import { stopAllAudio, STOP_ALL_AUDIO_EVENT } from '@/lib/audioCoordinator';
+import { stopAllAudio, getActiveAudioId, STOP_ALL_AUDIO_EVENT } from '@/lib/audioCoordinator';
 import { formatDuration } from '@/components/dashboard/admin/music/MusicAudioPreview';
 import MusicArtworkTile from './MusicArtworkTile';
 
@@ -47,6 +47,7 @@ export default function MusicTrackRow({
 }) {
   const audioRef = useRef(null);
   const instanceIdRef = useRef(`music_row_${track._id || Math.random().toString(36).slice(2, 9)}`);
+  const playRequestIdRef = useRef(0);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -59,10 +60,27 @@ export default function MusicTrackRow({
   const maxDuration = duration > 0 ? duration : track.durationSec || 0;
   const downloadUrl = getCloudinaryDownloadUrl(track.url);
 
+  // Reset audio element cleanly when track URL changes
+  useEffect(() => {
+    playRequestIdRef.current += 1;
+    const audio = audioRef.current;
+    if (audio && !audio.paused) {
+      try {
+        audio.pause();
+      } catch {
+        // ignore
+      }
+    }
+    setHasLoadedSrc(false);
+    setIsPlaying(false);
+    setCurrentTime(0);
+  }, [track.url]);
+
   // Pause automatically when any other audio stream starts via global audioCoordinator
   useEffect(() => {
     const handleStopAll = (e) => {
       if (e.detail?.exceptId !== instanceIdRef.current) {
+        playRequestIdRef.current += 1;
         if (audioRef.current && !audioRef.current.paused) {
           try {
             audioRef.current.pause();
@@ -75,6 +93,7 @@ export default function MusicTrackRow({
     };
     window.addEventListener(STOP_ALL_AUDIO_EVENT, handleStopAll);
     return () => {
+      playRequestIdRef.current += 1;
       window.removeEventListener(STOP_ALL_AUDIO_EVENT, handleStopAll);
       if (audioRef.current) {
         try {
@@ -91,22 +110,34 @@ export default function MusicTrackRow({
     if (!audio || !track.url) return;
 
     if (isPlaying) {
+      playRequestIdRef.current += 1;
       audio.pause();
       setIsPlaying(false);
       return;
     }
 
+    const reqId = ++playRequestIdRef.current;
     stopAllAudio(instanceIdRef.current);
 
-    if (!hasLoadedSrc) {
+    if (!hasLoadedSrc || audio.error || audio.readyState === 0) {
       audio.src = track.url;
+      audio.load();
       setHasLoadedSrc(true);
     }
 
     try {
       await audio.play();
+      if (playRequestIdRef.current !== reqId || getActiveAudioId() !== instanceIdRef.current) {
+        audio.pause();
+        setIsPlaying(false);
+        return;
+      }
       setIsPlaying(true);
-    } catch {
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        setHasLoadedSrc(false);
+        console.warn('[MusicTrackRow] Playback failed:', err?.message || err);
+      }
       setIsPlaying(false);
     }
   }, [isPlaying, track.url, hasLoadedSrc]);
@@ -146,7 +177,12 @@ export default function MusicTrackRow({
           setIsPlaying(false);
           setCurrentTime(0);
         }}
+        onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
+        onError={() => {
+          setIsPlaying(false);
+          setHasLoadedSrc(false);
+        }}
       />
 
       <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4">

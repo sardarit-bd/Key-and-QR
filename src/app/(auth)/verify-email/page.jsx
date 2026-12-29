@@ -27,6 +27,7 @@ function VerifyEmailContent() {
 
   const rawRedirect = searchParams.get("redirect") || "/dashboard/user";
   const emailParam = searchParams.get("email") || user?.email || "";
+  const initialSentParam = searchParams.get("sent");
 
   const [otp, setOtp] = useState("");
   const [email, setEmail] = useState(emailParam);
@@ -34,6 +35,11 @@ function VerifyEmailContent() {
   const [isResending, setIsResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState("");
+  const [deliveryNotice, setDeliveryNotice] = useState(
+    initialSentParam === "false"
+      ? "We could not deliver your verification code automatically. Please click Resend Code to try again."
+      : ""
+  );
 
   useEffect(() => {
     if (!email && user?.email) {
@@ -123,10 +129,29 @@ function VerifyEmailContent() {
     if (isResending || cooldown > 0) return;
     setIsResending(true);
     setError("");
+    setDeliveryNotice("");
     try {
-      await authService.resendVerification(email ? { email: email.trim() } : {});
-      toast.success("A new 6-digit verification code has been sent to your email.");
-      setCooldown(60);
+      const res = await authService.resendVerification(email ? { email: email.trim() } : {});
+      const payload = res?.data || {};
+
+      if (payload.alreadyVerified) {
+        toast.success("Your email is already verified.");
+        router.replace(getSafeDestination());
+        return;
+      }
+
+      if (payload.sent === true) {
+        toast.success("A new 6-digit verification code has been sent to your email.");
+        setCooldown(60);
+      } else if (payload.simulated === true) {
+        const msg = "Email delivery is simulated in local development because SMTP is not configured.";
+        setDeliveryNotice(msg);
+        toast(msg);
+      } else {
+        const msg = "Verification email could not be delivered right now. Please try again.";
+        setError(msg);
+        toast.error(msg);
+      }
     } catch (err) {
       const msg =
         err?.response?.data?.message ||
@@ -153,6 +178,12 @@ function VerifyEmailContent() {
               <span className="font-medium text-foreground">{email || "your email"}</span>.
             </p>
           </div>
+
+          {deliveryNotice && !error && (
+            <div className="rounded-lg border border-warning-border bg-warning-subtle px-3.5 py-2.5 text-sm text-warning">
+              {deliveryNotice}
+            </div>
+          )}
 
           {error && (
             <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">

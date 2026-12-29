@@ -6,6 +6,7 @@ import heroService from '@/services/hero-service/hero.service';
 export const HERO_KEYS = {
   all: ['hero'],
   content: ['hero', 'content'],
+  draft: ['hero', 'draft'],
   shop: ['hero', 'shop'],
   announcement: ['hero', 'announcement-banner'],
 };
@@ -19,6 +20,12 @@ const DEFAULT_HERO = {
   primaryCta: { label: 'Shop Collection', href: '/shop' },
   secondaryCta: { label: 'How It Works', href: '/how-it-works' },
   heroImage: { url: '/hero/hero-bg.webp', publicId: '', alt: '' },
+  mediaType: 'image',
+  desktopMedia: { url: '', publicId: '', posterUrl: '', alt: '' },
+  mobileMedia: { url: '', publicId: '', posterUrl: '', alt: '' },
+  overlay: { enabled: true, opacity: 0.85, color: '#FAF9F7' },
+  layout: { textAlign: 'left', verticalAlign: 'center' },
+  visibility: { showEyebrow: true, showSecondaryCta: true, showFeatures: true },
   features: [
     { icon: 'Gift', title: 'Gift a Personal Message', description: '', enabled: true, order: 1 },
     { icon: 'Sun', title: 'Discover Daily Inspiration', description: '', enabled: true, order: 2 },
@@ -95,6 +102,73 @@ export function useUpdateHero() {
  * Alias for useUpdateHero.
  */
 export const useUpdateHomepageHero = useUpdateHero;
+
+export function useHeroDraft(enabled = true) {
+  return useQuery({
+    queryKey: HERO_KEYS.draft,
+    queryFn: async () => {
+      const res = await heroService.getHeroDraft();
+      return res?.data || null;
+    },
+    enabled,
+    staleTime: 30 * 1000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useSaveHeroDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ payload, expectedVersion }) => {
+      const res = await heroService.saveHeroDraft(payload, expectedVersion);
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.draft, data);
+    },
+  });
+}
+
+export function usePublishHeroDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.publishHeroDraft();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.draft, data);
+      queryClient.invalidateQueries({ queryKey: HERO_KEYS.all });
+    },
+  });
+}
+
+export function useResetHeroDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.resetHeroDraft();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.draft, data);
+    },
+  });
+}
+
+export function useResetHeroToDefaults() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.resetHeroToDefaults();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.draft, data);
+    },
+  });
+}
 
 /**
  * Fetch the shop hero image content.

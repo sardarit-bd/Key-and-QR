@@ -7,15 +7,17 @@ import ActionMenu from '../shared/ActionMenu';
 import { getCategoryBadgeClass, getPrettyCategoryLabel } from '@/components/public/quote/category';
 
 const STATUS_STYLES = {
-  active_activated: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  active_pending:   'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  disabled:         'bg-red-500/10 text-red-400 border-red-500/20',
+  unused:    'bg-blue-500/10 text-blue-400 border-blue-500/20',
+  assigned:  'bg-amber-500/10 text-amber-400 border-amber-500/20',
+  activated: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+  disabled:  'bg-red-500/10 text-red-400 border-red-500/20',
 };
 
 const STATUS_LABELS = {
-  active_activated: 'Active',
-  active_pending: 'Pending',
-  disabled: 'Disabled',
+  unused:    'Unused',
+  assigned:  'Assigned',
+  activated: 'Activated',
+  disabled:  'Disabled',
 };
 
 function formatDate(iso) {
@@ -25,7 +27,9 @@ function formatDate(iso) {
 
 function getStatusKey(tag) {
   if (!tag.isActive) return 'disabled';
-  return tag.isActivated ? 'active_activated' : 'active_pending';
+  if (tag.owner || tag.isActivated) return 'activated';
+  if (tag.assignedOrderId || tag.assignedGiftId) return 'assigned';
+  return 'unused';
 }
 
 function TagCard({ tag, isSelected = false, onToggleSelect, onShowQR, onToggleStatus, onResetToUnused, onDelete }) {
@@ -33,7 +37,7 @@ function TagCard({ tag, isSelected = false, onToggleSelect, onShowQR, onToggleSt
   const style = STATUS_STYLES[sk];
   const label = STATUS_LABELS[sk];
   const isDisabled = !tag.isActive;
-  const isAssigned = !!(tag.owner || tag.assignedOrderId || tag.isActivated);
+  const isAssigned = !!(tag.owner || tag.assignedOrderId || tag.assignedGiftId || tag.isActivated);
   const canResetToUnused = !!(
     isAssigned ||
     isDisabled ||
