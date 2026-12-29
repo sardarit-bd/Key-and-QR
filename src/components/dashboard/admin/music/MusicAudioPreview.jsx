@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Play, Pause } from 'lucide-react';
-import { stopAllAudio, STOP_ALL_AUDIO_EVENT } from '@/lib/audioCoordinator';
+import { stopAllAudio, getActiveAudioId, STOP_ALL_AUDIO_EVENT } from '@/lib/audioCoordinator';
 
 export function formatDuration(seconds) {
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) {
@@ -16,6 +16,7 @@ export function formatDuration(seconds) {
 export default function MusicAudioPreview({ url, durationSec = null, className = '' }) {
   const audioRef = useRef(null);
   const instanceIdRef = useRef(`music_preview_${Math.random().toString(36).slice(2, 9)}`);
+  const playRequestIdRef = useRef(0);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -24,10 +25,27 @@ export default function MusicAudioPreview({ url, durationSec = null, className =
   );
   const [hasLoadedSrc, setHasLoadedSrc] = useState(false);
 
+  // Reset audio element cleanly when preview URL changes
+  useEffect(() => {
+    playRequestIdRef.current += 1;
+    const audio = audioRef.current;
+    if (audio && !audio.paused) {
+      try {
+        audio.pause();
+      } catch {
+        // ignore
+      }
+    }
+    setHasLoadedSrc(false);
+    setIsPlaying(false);
+    setCurrentTime(0);
+  }, [url]);
+
   // Pause automatically when any other audio stream starts via global audioCoordinator
   useEffect(() => {
     const handleStopAll = (e) => {
       if (e.detail?.exceptId !== instanceIdRef.current) {
+        playRequestIdRef.current += 1;
         if (audioRef.current && !audioRef.current.paused) {
           try {
             audioRef.current.pause();
@@ -40,6 +58,7 @@ export default function MusicAudioPreview({ url, durationSec = null, className =
     };
     window.addEventListener(STOP_ALL_AUDIO_EVENT, handleStopAll);
     return () => {
+      playRequestIdRef.current += 1;
       window.removeEventListener(STOP_ALL_AUDIO_EVENT, handleStopAll);
       if (audioRef.current) {
         try {
@@ -56,22 +75,34 @@ export default function MusicAudioPreview({ url, durationSec = null, className =
     if (!audio || !url) return;
 
     if (isPlaying) {
+      playRequestIdRef.current += 1;
       audio.pause();
       setIsPlaying(false);
       return;
     }
 
+    const reqId = ++playRequestIdRef.current;
     stopAllAudio(instanceIdRef.current);
 
-    if (!hasLoadedSrc) {
+    if (!hasLoadedSrc || audio.error || audio.readyState === 0) {
       audio.src = url;
+      audio.load();
       setHasLoadedSrc(true);
     }
 
     try {
       await audio.play();
+      if (playRequestIdRef.current !== reqId || getActiveAudioId() !== instanceIdRef.current) {
+        audio.pause();
+        setIsPlaying(false);
+        return;
+      }
       setIsPlaying(true);
-    } catch {
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        setHasLoadedSrc(false);
+        console.warn('[MusicAudioPreview] Playback failed:', err?.message || err);
+      }
       setIsPlaying(false);
     }
   }, [isPlaying, url, hasLoadedSrc]);
@@ -101,7 +132,12 @@ export default function MusicAudioPreview({ url, durationSec = null, className =
           setIsPlaying(false);
           setCurrentTime(0);
         }}
+        onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
+        onError={() => {
+          setIsPlaying(false);
+          setHasLoadedSrc(false);
+        }}
       />
 
       <button

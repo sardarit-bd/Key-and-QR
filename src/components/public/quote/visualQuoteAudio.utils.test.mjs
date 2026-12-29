@@ -253,3 +253,154 @@ test("silent priming URI is never treated as a real playable track", async () =>
   assert.equal(isPlaying, false);
   assert.equal(isSameMediaSource("https://app.example.com/audio/a.mp3", "/audio/a.mp3"), true);
 });
+
+
+// ============================================================================
+// Task 3 Regression Tests: Fade timing, race conditions, retry & cleanup
+// ============================================================================
+
+function createDeferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+test("fade-in starts ONLY after media.play() resolves and delayed buffering never leaves volume at 0", async () => {
+  const deferred = createDeferred();
+  const events = [];
+  const media = createMockMedia({
+    async playBehavior() {
+      events.push("play_started");
+      await deferred.promise;
+      events.push("play_resolved");
+    },
+  });
+  const state = { prevSource: null, autoplaySource: null };
+
+  const playPromise = playMediaSafely(media, state, {
+    source: "https://cdn.example.com/audio/buffered.mp3",
+    volume: 0.75,
+    onFadeIn: (m, targetVol) => {
+      events.push("fade_in");
+      assert.equal(m.paused, false, "media must already be playing when fade-in starts");
+      m.volume = targetVol;
+    },
+  });
+
+  // While play() is still pending (buffering), fade-in must NOT have started
+  await Promise.resolve();
+  assert.deepEqual(events, ["play_started"]);
+  assert.equal(media.volume, 0.75);
+
+  deferred.resolve();
+  const res = await playPromise;
+  assert.equal(res.started, true);
+  assert.deepEqual(events, ["play_started", "play_resolved", "fade_in"]);
+  assert.equal(media.volume, 0.75);
+});
+
+test("switching tracks while a previous play() promise is pending supersedes the stale request", async () => {
+  const firstDeferred = createDeferred();
+  let callIndex = 0;
+  const media = createMockMedia({
+    async playBehavior() {
+      callIndex += 1;
+      if (callIndex === 1) {
+        await firstDeferred.promise;
+      }
+    },
+  });
+  const state = { prevSource: null, autoplaySource: null };
+
+  // Start track 1 (slow to buffer)
+  const p1 = playMediaSafely(media, state, {
+    source: "https://cdn.example.com/audio/track-1.mp3",
+  });
+
+  // Immediately switch to track 2 before track 1 resolves
+  const p2 = playMediaSafely(media, state, {
+    source: "https://cdn.example.com/audio/track-2.mp3",
+  });
+
+  const res2 = await p2;
+  assert.equal(res2.started, true);
+  assert.equal(media.src, "https://cdn.example.com/audio/track-2.mp3");
+
+  // Now track 1's stale play() resolves — it must be treated as superseded
+  firstDeferred.resolve();
+  const res1 = await p1;
+  assert.equal(res1.started, false);
+  assert.equal(res1.reason, "superseded");
+});
+
+test("inactive player (isStillActive returns false after play resolves) pauses immediately", async () => {
+  const deferred = createDeferred();
+  let activePlayer = "player-A";
+  const media = createMockMedia({
+    async playBehavior() {
+      await deferred.promise;
+    },
+  });
+  const state = { prevSource: null, autoplaySource: null };
+
+  const playPromise = playMediaSafely(media, state, {
+    source: "https://cdn.example.com/audio/track-a.mp3",
+    isStillActive: () => activePlayer === "player-A",
+  });
+
+  // Another player takes over while player-A is buffering
+  activePlayer = "player-B";
+  deferred.resolve();
+
+  const res = await playPromise;
+  assert.equal(res.started, false);
+  assert.equal(res.reason, "superseded");
+  assert.equal(media.paused, true);
+});
+
+test("retry after a prior media.error reloads the source and plays cleanly", async () => {
+  let loadCalls = 0;
+  const media = createMockMedia();
+  media.error = { code: 2, message: "MEDIA_ERR_NETWORK" };
+  media.load = () => {
+    loadCalls += 1;
+    media.error = null;
+  };
+  const state = { prevSource: null, autoplaySource: null };
+
+  const res = await playMediaSafely(media, state, {
+    source: "https://cdn.example.com/audio/retry-track.mp3",
+    volume: 0.9,
+  });
+
+  assert.equal(loadCalls, 1);
+  assert.equal(res.started, true);
+  assert.equal(media.paused, false);
+});
+
+test("cleanupMediaElement invalidates any in-flight play() request on unmount", async () => {
+  const deferred = createDeferred();
+  const media = createMockMedia({
+    async playBehavior() {
+      await deferred.promise;
+    },
+  });
+  const state = { prevSource: null, autoplaySource: null };
+
+  const playPromise = playMediaSafely(media, state, {
+    source: "https://cdn.example.com/audio/unmount-track.mp3",
+  });
+
+  // Component unmounts before play() resolves
+  cleanupMediaElement(media, { state });
+  deferred.resolve();
+
+  const res = await playPromise;
+  assert.equal(res.started, false);
+  assert.equal(res.reason, "superseded");
+  assert.equal(media.paused, true);
+});

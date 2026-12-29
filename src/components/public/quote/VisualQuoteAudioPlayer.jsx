@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 import { Play, Pause } from 'lucide-react';
-import { stopAllAudio, STOP_ALL_AUDIO_EVENT } from '@/lib/audioCoordinator';
+import { stopAllAudio, getActiveAudioId, STOP_ALL_AUDIO_EVENT } from '@/lib/audioCoordinator';
 import {
   SILENT_AUDIO_URI,
   clampVolume,
@@ -52,6 +52,10 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
     if (!media) return;
     cancelFade();
     const safeTarget = clampVolume(targetVolume, 1);
+    if (media.paused) {
+      media.volume = safeTarget;
+      return;
+    }
     const safeDuration = Math.max(1, Number(durationMs) || 200);
     try {
       media.volume = 0;
@@ -146,6 +150,7 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
       volume: targetVolume,
       locationHref,
       markAutoplayAttempted: true,
+      isStillActive: () => getActiveAudioId() === instanceIdRef.current,
       onStopAll: () => stopAllAudio(instanceIdRef.current),
       onFadeIn: fadeAudioIn,
       onPlayStateChange: setIsPlaying,
@@ -173,6 +178,7 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
         volume: track?.volume ?? 1,
         locationHref,
         markAutoplayAttempted: true,
+        isStillActive: () => getActiveAudioId() === instanceIdRef.current,
         onStopAll: () => stopAllAudio(instanceIdRef.current),
         onFadeIn: fadeAudioIn,
         onPlayStateChange: setIsPlaying,
@@ -250,7 +256,7 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
   // Teardown when component unmounts: cancel volume animation frame and silence media
   useEffect(() => {
     return () => {
-      cleanupMediaElement(mediaRef.current, { cancelFade });
+      cleanupMediaElement(mediaRef.current, { cancelFade, state: playbackStateRef.current });
     };
   }, [cancelFade]);
 
@@ -270,6 +276,7 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
         volume: track?.volume ?? 1,
         locationHref,
         markAutoplayAttempted: true,
+        isStillActive: () => getActiveAudioId() === instanceIdRef.current,
         onStopAll: () => stopAllAudio(instanceIdRef.current),
         onFadeIn: fadeAudioIn,
         onPlayStateChange: setIsPlaying,
@@ -289,10 +296,9 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
         <video
           ref={mediaRef}
           data-audio-id={instanceIdRef.current}
-          src={track?.source || ''}
+          src={track?.source || undefined}
           loop={isLooping}
           playsInline={true}
-          crossOrigin="anonymous"
           preload="auto"
           onPlay={() => {
             if (mediaRef.current?.src !== SILENT_AUDIO_URI) {
@@ -314,10 +320,9 @@ const VisualQuoteAudioPlayer = forwardRef(function VisualQuoteAudioPlayer({
         <audio
           ref={mediaRef}
           data-audio-id={instanceIdRef.current}
-          src={track?.source || ''}
+          src={track?.source || undefined}
           loop={isLooping}
           playsInline={true}
-          crossOrigin="anonymous"
           preload="auto"
           onPlay={() => {
             if (mediaRef.current?.src !== SILENT_AUDIO_URI) {
