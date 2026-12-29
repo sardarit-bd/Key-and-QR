@@ -15,7 +15,7 @@ const STATUS_STYLES = {
 
 const STATUS_LABELS = {
   unused:    'Unused',
-  assigned:  'Assigned to Order',
+  assigned:  'Assigned',
   activated: 'Activated',
   disabled:  'Disabled',
 };
@@ -28,7 +28,7 @@ function formatDate(iso) {
 function getStatusKey(tag) {
   if (!tag.isActive) return 'disabled';
   if (tag.owner || tag.isActivated) return 'activated';
-  if (tag.assignedOrderId) return 'assigned';
+  if (tag.assignedOrderId || tag.assignedGiftId) return 'assigned';
   return 'unused';
 }
 
@@ -47,7 +47,7 @@ function TagRow({
   const style = STATUS_STYLES[sk];
   const label = STATUS_LABELS[sk];
   const isDisabled = !tag.isActive;
-  const isAssigned = !!(tag.owner || tag.assignedOrderId || tag.isActivated);
+  const isAssigned = !!(tag.owner || tag.assignedOrderId || tag.assignedGiftId || tag.isActivated);
   const canResetToUnused = !!(
     isAssigned ||
     isDisabled ||

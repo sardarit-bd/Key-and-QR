@@ -366,7 +366,7 @@ export default function AdminTagsPage() {
 
   // Permanent Delete (Guardrailed for unassigned tags)
   const handleDelete = useCallback((tag) => {
-    if (tag.isActivated || tag.owner || tag.assignedOrderId) {
+    if (tag.isActivated || tag.owner || tag.assignedOrderId || tag.assignedGiftId) {
       toast.error('Assigned or activated tags cannot be deleted. You can disable them instead.', {
         duration: 4000,
         icon: '⚠️',
