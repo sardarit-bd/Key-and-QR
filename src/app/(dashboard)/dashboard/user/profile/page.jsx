@@ -490,7 +490,18 @@ export default function ProfilePage() {
                   <ProfileDivider />
 
                   <ProfileInfoRow label="Email" icon={Mail}>
-                    <span className="text-muted-foreground break-all">{user.email}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-muted-foreground break-all">{user.email}</span>
+                      {!user.isEmailVerified && (
+                        <Link
+                          href="/verify-email"
+                          className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted"
+                        >
+                          Verify Email
+                          <ChevronRight className="w-3 h-3" />
+                        </Link>
+                      )}
+                    </div>
                   </ProfileInfoRow>
 
                   <ProfileDivider />
