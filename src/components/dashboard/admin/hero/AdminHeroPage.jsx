@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import {
   Sparkles,
@@ -13,29 +13,61 @@ import {
   Upload,
   RotateCcw,
   ExternalLink,
-  Layers,
-  MousePointerClick,
   FileText,
   ImageIcon as LucideImageIcon,
+  Monitor,
+  Tablet,
+  Smartphone,
+  Type,
+  Palette,
+  LayoutGrid,
+  ArrowUp,
+  ArrowDown,
+  ChevronDown,
+  ChevronUp,
+  Rocket,
+  Undo2,
+  AlertTriangle,
 } from 'lucide-react';
 import Card from '@/components/dashboard/user/dashboard/Card';
 import {
-  useHeroContent,
-  useUpdateHero,
+  useHeroDraft,
+  useSaveHeroDraft,
+  usePublishHeroDraft,
+  useResetHeroDraft,
+  useResetHeroToDefaults,
   useUploadHeroImage,
   DEFAULT_HERO,
 } from '@/hooks/dashboard/useAdminHero';
+import useProfileUnsavedGuard from '@/components/dashboard/shared/profile/useProfileUnsavedGuard';
+import heroService from '@/services/hero-service/hero.service';
 import CategoryIconPicker from '@/components/dashboard/admin/categories/CategoryIconPicker';
-import { getCategoryIcon } from '@/components/public/quote/category';
+import HeroRenderer from '@/components/public/home/HeroRenderer';
+import { clampOpacity } from '@/components/public/home/heroMedia.utils';
+import {
+  ALLOWED_OBJECT_POSITIONS,
+  resolveHeroTypography,
+  resolveHeroColors,
+  resolveHeroButtons,
+  resolveHeroSpacing,
+  resolveHeroAnimation,
+  resolveSafeHex,
+} from '@/components/public/home/heroStyle.utils';
 
 const INPUT_CLASS =
-  'w-full h-10 px-3.5 rounded-md border border-border/80 bg-background/90 text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all';
+  'w-full h-10 px-3 rounded-md border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-ring/30 transition-colors';
 const TEXTAREA_CLASS =
-  'w-full px-3.5 py-2.5 rounded-md border border-border/80 bg-background/90 text-sm text-foreground placeholder:text-foreground-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all min-h-[90px]';
-const LABEL_CLASS =
-  'block text-xs font-semibold uppercase tracking-wider text-foreground-secondary mb-1.5';
-const SECTION_TITLE_CLASS =
-  'text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2';
+  'w-full px-3 py-2.5 rounded-md border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-ring/30 transition-colors min-h-[84px]';
+const LABEL_CLASS = 'block text-xs font-medium text-muted-foreground mb-1.5';
+
+const TABS = [
+  { id: 'content', label: 'Content', icon: FileText },
+  { id: 'media', label: 'Media', icon: LucideImageIcon },
+  { id: 'typography', label: 'Typography', icon: Type },
+  { id: 'colors', label: 'Colors & Buttons', icon: Palette },
+  { id: 'layout', label: 'Layout', icon: LayoutGrid },
+  { id: 'motion', label: 'Motion & Visibility', icon: Sparkles },
+];
 
 function FormField({ label, children, hint, required = false }) {
   return (
@@ -44,148 +76,164 @@ function FormField({ label, children, hint, required = false }) {
         {label} {required && <span className="text-destructive">*</span>}
       </label>
       {children}
-      {hint && <p className="text-[11px] text-foreground-tertiary">{hint}</p>}
+      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }
 
-function FeatureItem({ feature, index, total, onChange, onRemove }) {
+function ColorInput({ label, value, fallback, onChange }) {
+  const safeHex = resolveSafeHex(value, fallback);
+  const pickerHex = safeHex.slice(0, 7);
   return (
-    <div className="rounded-2xl border border-border/70 bg-card/60 p-4 sm:p-5 space-y-4 transition-all hover:border-border">
-      <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-3">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-xs font-bold text-primary">
-            #{index + 1}
-          </span>
-          <span className="text-sm font-semibold text-foreground">
-            {feature.title || `Feature ${index + 1}`}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={feature.enabled !== false}
-              onChange={(e) => onChange(index, { ...feature, enabled: e.target.checked })}
-              aria-label={`Enable feature ${index + 1}`}
-              className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
-            />
-            <span className="text-xs text-foreground-secondary font-medium">Visible</span>
-          </label>
-
-          {total > 1 && (
-            <button
-              type="button"
-              onClick={() => onRemove(index)}
-              title="Delete feature"
-              className="p-1.5 rounded-md text-foreground-tertiary hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
-            >
-              <Trash2 size={15} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className={LABEL_CLASS}>Feature Icon</label>
-          <CategoryIconPicker
-            value={feature.icon || 'Sparkles'}
-            onSelect={(name) => onChange(index, { ...feature, icon: name || 'Sparkles' })}
-            color="#C8A06B"
-          />
-        </div>
-
-        <FormField label="Feature Title" required>
-          <input
-            type="text"
-            value={feature.title || ''}
-            onChange={(e) => onChange(index, { ...feature, title: e.target.value })}
-            maxLength={150}
-            placeholder="e.g. Discover Daily Inspiration"
-            className={INPUT_CLASS}
-          />
-        </FormField>
-      </div>
-
-      <FormField label="Description (Optional)">
+    <div className="space-y-1">
+      <label className={LABEL_CLASS}>{label}</label>
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          value={pickerHex}
+          onChange={(e) => onChange(e.target.value)}
+          aria-label={`${label} picker`}
+          className="h-10 w-10 rounded-md border border-border bg-background p-1 cursor-pointer shrink-0"
+        />
         <input
           type="text"
-          value={feature.description || ''}
-          onChange={(e) => onChange(index, { ...feature, description: e.target.value })}
-          maxLength={300}
-          placeholder="Brief supplementary text"
-          className={INPUT_CLASS}
+          value={value || ''}
+          onChange={(e) => onChange(e.target.value)}
+          maxLength={9}
+          placeholder={fallback}
+          className={`${INPUT_CLASS} font-mono text-xs`}
         />
-      </FormField>
+      </div>
     </div>
   );
+}
+
+function CollapsibleAdvanced({ title = 'Advanced Settings', children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-lg border border-border bg-muted/20">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+      >
+        <span>{title}</span>
+        {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+      </button>
+      {open && <div className="px-4 pb-4 pt-2 border-t border-border/60 space-y-4">{children}</div>}
+    </div>
+  );
+}
+
+function buildFormFromSnapshot(heroData) {
+  return {
+    eyebrow: heroData?.eyebrow ?? DEFAULT_HERO.eyebrow,
+    title: heroData?.title ?? DEFAULT_HERO.title,
+    description: heroData?.description ?? DEFAULT_HERO.description,
+    primaryCta: {
+      label: heroData?.primaryCta?.label ?? DEFAULT_HERO.primaryCta.label,
+      href: heroData?.primaryCta?.href ?? DEFAULT_HERO.primaryCta.href,
+    },
+    secondaryCta: {
+      label: heroData?.secondaryCta?.label ?? DEFAULT_HERO.secondaryCta.label,
+      href: heroData?.secondaryCta?.href ?? DEFAULT_HERO.secondaryCta.href,
+    },
+    heroImage: {
+      url: heroData?.heroImage?.url ?? DEFAULT_HERO.heroImage.url,
+      publicId: heroData?.heroImage?.publicId ?? '',
+      alt: heroData?.heroImage?.alt ?? '',
+    },
+    mediaType: heroData?.mediaType === 'video' ? 'video' : 'image',
+    desktopMedia: {
+      url: heroData?.desktopMedia?.url ?? '',
+      publicId: heroData?.desktopMedia?.publicId ?? '',
+      posterUrl: heroData?.desktopMedia?.posterUrl ?? '',
+      alt: heroData?.desktopMedia?.alt ?? '',
+      objectFit: heroData?.desktopMedia?.objectFit || 'cover',
+      objectPosition: heroData?.desktopMedia?.objectPosition || '80% center',
+    },
+    mobileMedia: {
+      url: heroData?.mobileMedia?.url ?? '',
+      publicId: heroData?.mobileMedia?.publicId ?? '',
+      posterUrl: heroData?.mobileMedia?.posterUrl ?? '',
+      alt: heroData?.mobileMedia?.alt ?? '',
+      objectFit: heroData?.mobileMedia?.objectFit || 'cover',
+      objectPosition: heroData?.mobileMedia?.objectPosition || '80% center',
+    },
+    overlay: {
+      enabled: heroData?.overlay?.enabled !== undefined ? Boolean(heroData.overlay.enabled) : true,
+      opacity: clampOpacity(heroData?.overlay?.opacity, 0.85),
+      color: heroData?.overlay?.color || '#FAF9F7',
+    },
+    layout: {
+      textAlign: heroData?.layout?.textAlign || 'left',
+      verticalAlign: heroData?.layout?.verticalAlign || 'center',
+    },
+    visibility: {
+      showEyebrow:
+        heroData?.visibility?.showEyebrow !== undefined ? Boolean(heroData.visibility.showEyebrow) : true,
+      showSecondaryCta:
+        heroData?.visibility?.showSecondaryCta !== undefined ? Boolean(heroData.visibility.showSecondaryCta) : true,
+      showFeatures:
+        heroData?.visibility?.showFeatures !== undefined ? Boolean(heroData.visibility.showFeatures) : true,
+    },
+    typography: resolveHeroTypography(heroData),
+    colors: resolveHeroColors(heroData),
+    buttons: resolveHeroButtons(heroData),
+    spacing: resolveHeroSpacing(heroData),
+    animation: resolveHeroAnimation(heroData),
+    features:
+      Array.isArray(heroData?.features) && heroData.features.length > 0
+        ? heroData.features.map((f, i) => ({
+            icon: f.icon || 'Sparkles',
+            title: f.title || '',
+            description: f.description || '',
+            enabled: f.enabled !== false,
+            order: f.order ?? i + 1,
+          }))
+        : DEFAULT_HERO.features.map((f, i) => ({ ...f, order: i + 1 })),
+    enabled: heroData?.enabled !== false,
+  };
 }
 
 export default function AdminHeroPage() {
-  const { data: heroData, isLoading, isError, error, refetch } = useHeroContent();
-  const updateHero = useUpdateHero();
+  const { data: draftEnvelope, isLoading, isError, error, refetch } = useHeroDraft();
+  const saveDraftMutation = useSaveHeroDraft();
+  const publishMutation = usePublishHeroDraft();
+  const resetDraftMutation = useResetHeroDraft();
+  const resetDefaultsMutation = useResetHeroToDefaults();
   const uploadImage = useUploadHeroImage();
 
+  const [activeTab, setActiveTab] = useState('content');
   const [form, setForm] = useState(null);
+  const [loadedSerialized, setLoadedSerialized] = useState('');
+  const [confirmModal, setConfirmModal] = useState(null); // 'publish' | 'resetDraft' | 'resetDefaults' | null
   const [isSaving, setIsSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [uploadingSlot, setUploadingSlot] = useState(null);
+  const [videoProgress, setVideoProgress] = useState(0);
+  const [previewMode, setPreviewMode] = useState('desktop'); // 'desktop' | 'tablet' | 'mobile'
 
-  // Initialize form state
   useEffect(() => {
-    if (!form && heroData) {
-      setForm({
-        eyebrow: heroData.eyebrow ?? DEFAULT_HERO.eyebrow,
-        title: heroData.title ?? DEFAULT_HERO.title,
-        description: heroData.description ?? DEFAULT_HERO.description,
-        primaryCta: {
-          label: heroData.primaryCta?.label ?? DEFAULT_HERO.primaryCta.label,
-          href: heroData.primaryCta?.href ?? DEFAULT_HERO.primaryCta.href,
-        },
-        secondaryCta: {
-          label: heroData.secondaryCta?.label ?? DEFAULT_HERO.secondaryCta.label,
-          href: heroData.secondaryCta?.href ?? DEFAULT_HERO.secondaryCta.href,
-        },
-        heroImage: {
-          url: heroData.heroImage?.url ?? DEFAULT_HERO.heroImage.url,
-          publicId: heroData.heroImage?.publicId ?? '',
-          alt: heroData.heroImage?.alt ?? '',
-        },
-        features:
-          Array.isArray(heroData.features) && heroData.features.length > 0
-            ? heroData.features.map((f, i) => ({
-                icon: f.icon || 'Sparkles',
-                title: f.title || '',
-                description: f.description || '',
-                enabled: f.enabled !== false,
-                order: f.order ?? i + 1,
-              }))
-            : DEFAULT_HERO.features.map((f, i) => ({ ...f, order: i + 1 })),
-        enabled: heroData.enabled !== false,
-      });
+    if (!form && draftEnvelope?.draft) {
+      const initial = buildFormFromSnapshot(draftEnvelope.draft);
+      setForm(initial);
+      setLoadedSerialized(JSON.stringify(initial));
     }
-  }, [heroData, form]);
+  }, [draftEnvelope, form]);
+
+  const hasUnsavedChanges = useMemo(() => {
+    if (!form || !loadedSerialized) return false;
+    return JSON.stringify(form) !== loadedSerialized;
+  }, [form, loadedSerialized]);
+
+  useProfileUnsavedGuard(true, hasUnsavedChanges);
 
   const setField = useCallback((field) => (val) => {
     setForm((prev) => (prev ? { ...prev, [field]: val } : prev));
   }, []);
 
-  const setCta = useCallback((which, field) => (val) => {
-    setForm((prev) =>
-      prev
-        ? {
-            ...prev,
-            [which]: { ...prev[which], [field]: val },
-          }
-        : prev
-    );
-  }, []);
-
-  const setHeroImage = useCallback((patch) => {
-    setForm((prev) =>
-      prev ? { ...prev, heroImage: { ...prev.heroImage, ...patch } } : prev
-    );
+  const setNested = useCallback((section, key, val) => {
+    setForm((prev) => (prev ? { ...prev, [section]: { ...prev[section], [key]: val } } : prev));
   }, []);
 
   const setFeature = useCallback((index, updated) => {
@@ -194,6 +242,17 @@ export default function AdminHeroPage() {
       const features = [...prev.features];
       features[index] = updated;
       return { ...prev, features };
+    });
+  }, []);
+
+  const moveFeature = useCallback((index, direction) => {
+    setForm((prev) => {
+      if (!prev) return prev;
+      const target = index + direction;
+      if (target < 0 || target >= prev.features.length) return prev;
+      const next = [...prev.features];
+      [next[index], next[target]] = [next[target], next[index]];
+      return { ...prev, features: next.map((f, i) => ({ ...f, order: i + 1 })) };
     });
   }, []);
 
@@ -208,59 +267,85 @@ export default function AdminHeroPage() {
         ...prev,
         features: [
           ...prev.features,
-          {
-            icon: 'Sparkles',
-            title: '',
-            description: '',
-            enabled: true,
-            order: prev.features.length + 1,
-          },
+          { icon: 'Sparkles', title: '', description: '', enabled: true, order: prev.features.length + 1 },
         ],
       };
     });
   }, []);
 
   const removeFeature = useCallback((index) => {
-    setForm((prev) => {
-      if (!prev) return prev;
-      const features = prev.features.filter((_, i) => i !== index);
-      return { ...prev, features };
-    });
+    setForm((prev) => (prev ? { ...prev, features: prev.features.filter((_, i) => i !== index) } : prev));
   }, []);
 
-  const handleImageUpload = async (e) => {
+  const handleMediaSlotUpload = async (slot, kind, e, field = 'url') => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || uploadingSlot) return;
 
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please upload an image file (PNG, JPG, WebP)');
-      return;
-    }
-
-    setUploading(true);
+    const slotKey = `${slot}_${kind}_${field}`;
+    setUploadingSlot(slotKey);
+    setVideoProgress(0);
     try {
-      const result = await uploadImage.mutateAsync(file);
-      setHeroImage({ url: result.url, publicId: result.publicId || '' });
-      toast.success('Hero image uploaded successfully');
+      if (kind === 'video') {
+        const result = await heroService.uploadHeroVideo(file, {
+          folder: 'hero/videos',
+          onProgress: (pct) => setVideoProgress(pct),
+        });
+        setForm((prev) =>
+          prev
+            ? { ...prev, [slot]: { ...prev[slot], url: result.url, publicId: result.publicId || '' } }
+            : prev
+        );
+        toast.success(
+          result.serverSizeEnforcement
+            ? 'Video uploaded (server-enforced 50 MB limit).'
+            : 'Video uploaded (frontend-enforced 50 MB limit).'
+        );
+      } else {
+        if (!file.type.startsWith('image/')) {
+          toast.error('Please upload an image file (PNG, JPG, WebP)');
+          return;
+        }
+        const result = await uploadImage.mutateAsync(file);
+        setForm((prev) => {
+          if (!prev) return prev;
+          const nextSlot =
+            field === 'posterUrl'
+              ? { ...prev[slot], posterUrl: result.url }
+              : { ...prev[slot], url: result.url, publicId: result.publicId || '' };
+          const next = { ...prev, [slot]: nextSlot };
+          if (slot === 'desktopMedia' && field === 'url') {
+            next.heroImage = { ...prev.heroImage, url: result.url, publicId: result.publicId || '' };
+          }
+          return next;
+        });
+        toast.success(field === 'posterUrl' ? 'Poster image uploaded' : 'Image uploaded successfully');
+      }
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Upload failed');
     } finally {
-      setUploading(false);
+      setUploadingSlot(null);
+      setVideoProgress(0);
       if (e.target) e.target.value = '';
     }
   };
 
-  const handleResetToDefaultImage = () => {
-    setHeroImage({
-      url: '/hero/hero-bg.webp',
-      publicId: '',
-      alt: 'Luxury QR keychain memory charm',
-    });
+  const handleResetDefaultMedia = () => {
+    setForm((prev) =>
+      prev
+        ? {
+            ...prev,
+            mediaType: 'image',
+            heroImage: { url: '/hero/hero-bg.webp', publicId: '', alt: 'Luxury QR keychain memory charm' },
+            desktopMedia: { ...prev.desktopMedia, url: '', publicId: '', posterUrl: '' },
+            mobileMedia: { ...prev.mobileMedia, url: '', publicId: '', posterUrl: '' },
+          }
+        : prev
+    );
     toast.success('Reset to default hero image');
   };
 
-  const handleSave = async () => {
-    if (!form) return;
+  const handleSaveDraft = async () => {
+    if (!form || isSaving || uploadingSlot) return;
     setIsSaving(true);
     try {
       const payload = {
@@ -270,6 +355,21 @@ export default function AdminHeroPage() {
         primaryCta: form.primaryCta,
         secondaryCta: form.secondaryCta,
         heroImage: form.heroImage,
+        mediaType: form.mediaType,
+        desktopMedia: form.desktopMedia,
+        mobileMedia: form.mobileMedia,
+        overlay: {
+          enabled: Boolean(form.overlay?.enabled),
+          opacity: clampOpacity(form.overlay?.opacity, 0.85),
+          color: form.overlay?.color || '#FAF9F7',
+        },
+        layout: form.layout,
+        visibility: form.visibility,
+        typography: form.typography,
+        colors: form.colors,
+        buttons: form.buttons,
+        spacing: form.spacing,
+        animation: form.animation,
         features: form.features.map((f, i) => ({
           icon: f.icon || 'Sparkles',
           title: f.title || '',
@@ -280,49 +380,99 @@ export default function AdminHeroPage() {
         enabled: form.enabled !== false,
       };
 
-      await updateHero.mutateAsync(payload);
-      toast.success('Homepage Hero content saved successfully');
+      const saved = await saveDraftMutation.mutateAsync({
+        payload,
+        expectedVersion: draftEnvelope?.version ?? null,
+      });
+      const synced = buildFormFromSnapshot(saved?.draft || payload);
+      setForm(synced);
+      setLoadedSerialized(JSON.stringify(synced));
+      toast.success('Draft saved (public homepage unchanged)');
     } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Failed to save hero section');
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to save draft');
     } finally {
       setIsSaving(false);
     }
   };
 
-  // Loading state
+  const handleConfirmPublish = async () => {
+    setConfirmModal(null);
+    setIsSaving(true);
+    try {
+      if (hasUnsavedChanges) {
+        await saveDraftMutation.mutateAsync({
+          payload: form,
+          expectedVersion: draftEnvelope?.version ?? null,
+        });
+      }
+      const published = await publishMutation.mutateAsync();
+      const synced = buildFormFromSnapshot(published?.published || form);
+      setForm(synced);
+      setLoadedSerialized(JSON.stringify(synced));
+      toast.success('Homepage Hero published live!');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to publish hero');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleConfirmResetDraft = async () => {
+    setConfirmModal(null);
+    setIsSaving(true);
+    try {
+      const resetRes = await resetDraftMutation.mutateAsync();
+      const synced = buildFormFromSnapshot(resetRes?.draft || resetRes?.published);
+      setForm(synced);
+      setLoadedSerialized(JSON.stringify(synced));
+      toast.success('Draft restored to last published configuration');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to reset draft');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleConfirmResetDefaults = async () => {
+    setConfirmModal(null);
+    setIsSaving(true);
+    try {
+      const resetRes = await resetDefaultsMutation.mutateAsync();
+      const synced = buildFormFromSnapshot(resetRes?.draft);
+      setForm(synced);
+      setLoadedSerialized(JSON.stringify(synced));
+      toast.success('Draft reset to system defaults (not published yet)');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to reset to defaults');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   if (isLoading && !form) {
     return (
-      <div className="min-h-screen p-4 sm:p-6 md:p-8 animate-pulse space-y-6 max-w-7xl mx-auto">
-        <div className="h-12 bg-card rounded-2xl border border-border w-80" />
+      <div className="w-full p-4 sm:p-6 lg:p-8 animate-pulse space-y-6">
+        <div className="h-10 bg-card rounded-xl border border-border w-72" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="h-64 bg-card rounded-2xl border border-border" />
-            <div className="h-64 bg-card rounded-2xl border border-border" />
-          </div>
-          <div className="lg:col-span-5">
-            <div className="h-96 bg-card rounded-2xl border border-border" />
-          </div>
+          <div className="lg:col-span-7 h-96 bg-card rounded-xl border border-border" />
+          <div className="lg:col-span-5 h-96 bg-card rounded-xl border border-border" />
         </div>
       </div>
     );
   }
 
-  // Error state
   if (isError && !form) {
     return (
       <div className="min-h-[70vh] p-4 flex items-center justify-center">
         <Card className="max-w-md w-full p-8 text-center space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-destructive/10 text-destructive flex items-center justify-center">
-            <LucideImageIcon size={28} />
-          </div>
           <h2 className="text-lg font-bold text-foreground">Failed to Load Homepage Hero</h2>
-          <p className="text-xs text-foreground-secondary">{error?.message || 'Could not fetch CMS data.'}</p>
+          <p className="text-xs text-muted-foreground">{error?.message || 'Could not fetch CMS data.'}</p>
           <button
             type="button"
             onClick={() => refetch()}
-            className="px-5 py-2.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors text-sm cursor-pointer"
+            className="px-4 py-2 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 text-sm cursor-pointer"
           >
-            Retry Loading
+            Retry
           </button>
         </Card>
       </div>
@@ -331,386 +481,911 @@ export default function AdminHeroPage() {
 
   if (!form) return null;
 
-  const visibleFeatures = form.features.filter((f) => f.enabled !== false);
-
   return (
-    <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6">
-      {/* Top Header */}
+    <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6 pb-24">
+      {/* Header */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-end gap-4"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5"
       >
-        <div className="flex items-center gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              Homepage Hero CMS
+            </h1>
+            {hasUnsavedChanges ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-subtle px-2.5 py-0.5 text-[11px] font-medium text-warning">
+                Unsaved Changes
+              </span>
+            ) : draftEnvelope?.hasUnpublishedChanges ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                Draft Saved
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                Published
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            {draftEnvelope?.publishedAt
+              ? `Last published ${new Date(draftEnvelope.publishedAt).toLocaleString()}`
+              : 'Visual editor for hero content, media, typography, colors, layout, and motion.'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-border bg-card text-xs font-medium text-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={form.enabled !== false}
+              onChange={(e) => setField('enabled')(e.target.checked)}
+              className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
+            />
+            <span>{form.enabled !== false ? 'Hero Active' : 'Hero Hidden'}</span>
+          </label>
+
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-border bg-card hover:bg-muted text-foreground text-xs font-medium transition-colors"
+          >
+            <ExternalLink size={14} /> View Live
+          </a>
+
           <button
             type="button"
-            onClick={handleSave}
-            disabled={isSaving || updateHero.isPending}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 active:scale-[0.98] transition-all shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            onClick={() => setConfirmModal('resetDraft')}
+            disabled={isSaving || (!draftEnvelope?.hasUnpublishedChanges && !hasUnsavedChanges)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-border bg-card hover:bg-muted text-foreground text-xs font-medium transition-colors disabled:opacity-40 cursor-pointer"
           >
-            {isSaving || updateHero.isPending ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                Saving Changes...
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                Save Changes
-              </>
-            )}
+            <Undo2 size={14} /> Reset Draft
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setConfirmModal('resetDefaults')}
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-destructive/30 bg-destructive/10 hover:bg-destructive hover:text-destructive-foreground text-destructive text-xs font-medium transition-colors disabled:opacity-40 cursor-pointer"
+          >
+            <RotateCcw size={14} /> Reset All to Defaults
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveDraft}
+            disabled={isSaving || Boolean(uploadingSlot)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-border bg-card hover:bg-muted text-foreground text-xs sm:text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+            <span>Save Draft</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setConfirmModal('publish')}
+            disabled={isSaving || Boolean(uploadingSlot)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs sm:text-sm font-medium hover:bg-primary/90 shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            <Rocket size={14} />
+            <span>Publish</span>
           </button>
         </div>
       </motion.div>
 
-      {/* Main Two-Column Layout */}
+      {/* Tab Navigation */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-border">
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setActiveTab(id)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-t-md text-xs font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+              activeTab === id
+                ? 'border-primary text-foreground bg-muted/40'
+                : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/20'
+            }`}
+          >
+            <Icon size={14} />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Editor + Sticky Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Editor Form (7 Cols on desktop) */}
+        {/* LEFT: Active Tab Panel */}
         <div className="lg:col-span-7 space-y-6">
-          {/* SECTION: Visibility Toggle */}
-          <Card className="p-5 sm:p-6 border-border/80 bg-card">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h3 className="text-sm font-bold text-foreground">Hero Section Active</h3>
-                <p className="text-xs text-foreground-tertiary mt-0.5">
-                  Enable or temporarily hide the hero section on the live homepage.
-                </p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.enabled !== false}
-                  onChange={(e) => setField('enabled')(e.target.checked)}
-                  aria-label="Toggle hero visibility"
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5" />
-              </label>
-            </div>
-          </Card>
-
-          {/* SECTION 1: Content Texts */}
-          <Card className="p-5 sm:p-6 border-border/80 bg-card space-y-4">
-            <div className="flex items-center justify-between border-b border-border/50 pb-3">
-              <h2 className={SECTION_TITLE_CLASS}>
-                <FileText size={16} className="text-primary" />
-                Hero Content
-              </h2>
-              <span className="text-[11px] text-foreground-tertiary">Text & Copy</span>
-            </div>
-
-            <FormField label="Eyebrow Badge" hint="Short promotional tag shown above the main title">
-              <input
-                type="text"
-                value={form.eyebrow || ''}
-                onChange={(e) => setField('eyebrow')(e.target.value)}
-                maxLength={200}
-                placeholder="e.g. ONE SCAN. A BETTER YOU."
-                className={INPUT_CLASS}
-              />
-            </FormField>
-
-            <FormField label="Headline Heading" hint="Main title of the homepage" required>
-              <textarea
-                value={form.title || ''}
-                onChange={(e) => setField('title')(e.target.value)}
-                maxLength={300}
-                placeholder="Carry inspiration. Share what matters."
-                className={`${TEXTAREA_CLASS} min-h-[75px]`}
-              />
-            </FormField>
-
-            <FormField label="Description Text" hint="Engaging summary below the main headline">
-              <textarea
-                value={form.description || ''}
-                onChange={(e) => setField('description')(e.target.value)}
-                maxLength={1000}
-                placeholder="A meaningful shell charm with a surprise inside..."
-                className={`${TEXTAREA_CLASS} min-h-[90px]`}
-              />
-            </FormField>
-          </Card>
-
-          {/* SECTION 2: Call to Actions */}
-          <Card className="p-5 sm:p-6 border-border/80 bg-card space-y-4">
-            <div className="flex items-center justify-between border-b border-border/50 pb-3">
-              <h2 className={SECTION_TITLE_CLASS}>
-                <MousePointerClick size={16} className="text-primary" />
-                Call to Actions
-              </h2>
-              <span className="text-[11px] text-foreground-tertiary">Action Buttons</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-3 p-4 rounded-xl bg-muted/30 border border-border/60">
-                <span className="text-xs font-bold text-foreground">Primary CTA Button</span>
-                <FormField label="Button Label">
+          {/* TAB 1: CONTENT */}
+          {activeTab === 'content' && (
+            <>
+              <Card className="p-5 sm:p-6 border-border bg-card space-y-4">
+                <h2 className="text-sm font-semibold text-foreground">Hero Copy</h2>
+                <FormField label="Eyebrow Badge">
                   <input
                     type="text"
-                    value={form.primaryCta?.label || ''}
-                    onChange={(e) => setCta('primaryCta', 'label')(e.target.value)}
-                    maxLength={100}
-                    placeholder="Shop Collection"
+                    value={form.eyebrow}
+                    onChange={(e) => setField('eyebrow')(e.target.value)}
+                    maxLength={200}
                     className={INPUT_CLASS}
                   />
                 </FormField>
-                <FormField label="Button Link">
-                  <input
-                    type="text"
-                    value={form.primaryCta?.href || ''}
-                    onChange={(e) => setCta('primaryCta', 'href')(e.target.value)}
-                    maxLength={500}
-                    placeholder="/shop"
-                    className={INPUT_CLASS}
+                <FormField label="Headline" required>
+                  <textarea
+                    value={form.title}
+                    onChange={(e) => setField('title')(e.target.value)}
+                    maxLength={300}
+                    rows={2}
+                    className={TEXTAREA_CLASS}
                   />
                 </FormField>
-              </div>
-
-              <div className="space-y-3 p-4 rounded-xl bg-muted/30 border border-border/60">
-                <span className="text-xs font-bold text-foreground">Secondary CTA Button</span>
-                <FormField label="Button Label">
-                  <input
-                    type="text"
-                    value={form.secondaryCta?.label || ''}
-                    onChange={(e) => setCta('secondaryCta', 'label')(e.target.value)}
-                    maxLength={100}
-                    placeholder="How It Works"
-                    className={INPUT_CLASS}
+                <FormField label="Description">
+                  <textarea
+                    value={form.description}
+                    onChange={(e) => setField('description')(e.target.value)}
+                    maxLength={1000}
+                    rows={3}
+                    className={TEXTAREA_CLASS}
                   />
                 </FormField>
-                <FormField label="Button Link">
-                  <input
-                    type="text"
-                    value={form.secondaryCta?.href || ''}
-                    onChange={(e) => setCta('secondaryCta', 'href')(e.target.value)}
-                    maxLength={500}
-                    placeholder="/how-it-works"
-                    className={INPUT_CLASS}
-                  />
-                </FormField>
-              </div>
-            </div>
-          </Card>
+              </Card>
 
-          {/* SECTION 3: Feature Highlights with CategoryIconPicker */}
-          <Card className="p-5 sm:p-6 border-border/80 bg-card space-y-4">
-            <div className="flex items-center justify-between border-b border-border/50 pb-3">
-              <div>
-                <h2 className={SECTION_TITLE_CLASS}>
-                  <Layers size={16} className="text-primary" />
-                  Feature Highlights
-                </h2>
-                <p className="text-[11px] text-foreground-tertiary mt-0.5">
-                  Pillars displayed underneath the CTA buttons (icons resolved via icon registry).
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={addFeature}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <Plus size={14} /> Add Feature
-              </button>
-            </div>
+              <Card className="p-5 sm:p-6 border-border bg-card space-y-4">
+                <h2 className="text-sm font-semibold text-foreground">Call to Actions</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
+                    <p className="text-xs font-semibold text-foreground">Primary Button</p>
+                    <FormField label="Label">
+                      <input
+                        type="text"
+                        value={form.primaryCta?.label || ''}
+                        onChange={(e) => setNested('primaryCta', 'label', e.target.value)}
+                        maxLength={100}
+                        className={INPUT_CLASS}
+                      />
+                    </FormField>
+                    <FormField label="Link">
+                      <input
+                        type="text"
+                        value={form.primaryCta?.href || ''}
+                        onChange={(e) => setNested('primaryCta', 'href', e.target.value)}
+                        maxLength={500}
+                        className={INPUT_CLASS}
+                      />
+                    </FormField>
+                  </div>
+                  <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
+                    <p className="text-xs font-semibold text-foreground">Secondary Button</p>
+                    <FormField label="Label">
+                      <input
+                        type="text"
+                        value={form.secondaryCta?.label || ''}
+                        onChange={(e) => setNested('secondaryCta', 'label', e.target.value)}
+                        maxLength={100}
+                        className={INPUT_CLASS}
+                      />
+                    </FormField>
+                    <FormField label="Link">
+                      <input
+                        type="text"
+                        value={form.secondaryCta?.href || ''}
+                        onChange={(e) => setNested('secondaryCta', 'href', e.target.value)}
+                        maxLength={500}
+                        className={INPUT_CLASS}
+                      />
+                    </FormField>
+                  </div>
+                </div>
+              </Card>
 
-            <div className="space-y-3">
-              {form.features.map((feature, idx) => (
-                <FeatureItem
-                  key={idx}
-                  feature={feature}
-                  index={idx}
-                  total={form.features.length}
-                  onChange={setFeature}
-                  onRemove={removeFeature}
-                />
-              ))}
-
-              {form.features.length === 0 && (
-                <div className="py-8 text-center border-2 border-dashed border-border rounded-xl">
-                  <p className="text-xs text-foreground-tertiary">No feature highlights added.</p>
+              <Card className="p-5 sm:p-6 border-border bg-card space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-foreground">Feature Highlights</h2>
                   <button
                     type="button"
                     onClick={addFeature}
-                    className="mt-2 text-xs text-primary font-semibold hover:underline"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-foreground text-xs font-medium cursor-pointer"
                   >
-                    + Add first feature
+                    <Plus size={14} /> Add Feature
                   </button>
                 </div>
-              )}
-            </div>
-          </Card>
-
-          {/* SECTION 4: Hero Background Image */}
-          <Card className="p-5 sm:p-6 border-border/80 bg-card space-y-4">
-            <div className="flex items-center justify-between border-b border-border/50 pb-3">
-              <h2 className={SECTION_TITLE_CLASS}>
-                <LucideImageIcon size={16} className="text-primary" />
-                Hero Background Image
-              </h2>
-              <span className="text-[11px] text-foreground-tertiary">Cloudinary Storage</span>
-            </div>
-
-            <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 space-y-4">
-              <div className="flex flex-col sm:flex-row items-start gap-4">
-                <div className="relative w-full sm:w-56 h-36 rounded-xl overflow-hidden border border-border bg-black/5 flex-shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={form.heroImage?.url || '/hero/hero-bg.webp'}
-                    alt={form.heroImage?.alt || 'Hero background'}
-                    className="w-full h-full object-cover object-center"
-                  />
+                <div className="space-y-3">
+                  {form.features.map((feat, idx) => (
+                    <div key={feat._id || idx} className="rounded-xl border border-border bg-muted/20 p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2.5">
+                        <span className="text-xs font-semibold text-foreground">
+                          #{idx + 1} {feat.title || 'Untitled Feature'}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => moveFeature(idx, -1)}
+                            disabled={idx === 0}
+                            aria-label="Move feature up"
+                            className="p-1 rounded border border-border bg-card hover:bg-muted disabled:opacity-30 cursor-pointer"
+                          >
+                            <ArrowUp size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveFeature(idx, 1)}
+                            disabled={idx === form.features.length - 1}
+                            aria-label="Move feature down"
+                            className="p-1 rounded border border-border bg-card hover:bg-muted disabled:opacity-30 cursor-pointer"
+                          >
+                            <ArrowDown size={13} />
+                          </button>
+                          <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground ml-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={feat.enabled !== false}
+                              onChange={(e) => setFeature(idx, { ...feat, enabled: e.target.checked })}
+                              className="h-3.5 w-3.5 accent-primary cursor-pointer"
+                            />
+                            Visible
+                          </label>
+                          {form.features.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeFeature(idx)}
+                              aria-label="Remove feature"
+                              className="p-1 rounded text-muted-foreground hover:text-destructive cursor-pointer ml-1"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className={LABEL_CLASS}>Icon</label>
+                          <CategoryIconPicker
+                            value={feat.icon || 'Sparkles'}
+                            onSelect={(name) => setFeature(idx, { ...feat, icon: name || 'Sparkles' })}
+                            color={form.colors?.eyebrow || '#C8A06B'}
+                          />
+                        </div>
+                        <FormField label="Title" required>
+                          <input
+                            type="text"
+                            value={feat.title || ''}
+                            onChange={(e) => setFeature(idx, { ...feat, title: e.target.value })}
+                            maxLength={150}
+                            className={INPUT_CLASS}
+                          />
+                        </FormField>
+                      </div>
+                      <FormField label="Description (Optional)">
+                        <input
+                          type="text"
+                          value={feat.description || ''}
+                          onChange={(e) => setFeature(idx, { ...feat, description: e.target.value })}
+                          maxLength={300}
+                          className={INPUT_CLASS}
+                        />
+                      </FormField>
+                    </div>
+                  ))}
                 </div>
+              </Card>
+            </>
+          )}
 
-                <div className="flex-1 space-y-3 w-full">
+          {/* TAB 2: MEDIA */}
+          {activeTab === 'media' && (
+            <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
+                <h2 className="text-sm font-semibold text-foreground">Background Media</h2>
+                <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-xs">
+                  {['image', 'video'].map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setField('mediaType')(mode)}
+                      className={`px-3 py-1 rounded font-medium capitalize cursor-pointer ${
+                        form.mediaType === mode
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {mode}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[
+                  { key: 'desktopMedia', label: 'Desktop Media', emptyText: 'Uses default Hero image' },
+                  { key: 'mobileMedia', label: 'Mobile Media (Optional)', emptyText: 'Falls back to Desktop media' },
+                ].map(({ key, label, emptyText }) => {
+                  const slot = form[key] || {};
+                  const displayUrl =
+                    slot.url || (key === 'desktopMedia' && form.mediaType === 'image' ? form.heroImage?.url : '');
+                  const isSlotUploading = uploadingSlot?.startsWith(`${key}_`);
+                  return (
+                    <div key={key} className="rounded-xl border border-border bg-muted/20 p-4 space-y-3">
+                      <p className="text-xs font-semibold text-foreground">{label}</p>
+                      {displayUrl ? (
+                        form.mediaType === 'video' && slot.url ? (
+                          <video
+                            src={slot.url}
+                            poster={slot.posterUrl || undefined}
+                            muted
+                            playsInline
+                            controls
+                            className="w-full h-32 rounded-lg object-cover bg-black/10 border border-border"
+                          />
+                        ) : (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={displayUrl}
+                            alt={slot.alt || form.heroImage?.alt || label}
+                            className="w-full h-32 rounded-lg object-cover border border-border"
+                          />
+                        )
+                      ) : (
+                        <div className="w-full h-32 rounded-lg border border-dashed border-border flex items-center justify-center text-xs text-muted-foreground text-center px-3">
+                          {emptyText}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-2">
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 cursor-pointer">
+                          {isSlotUploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+                          {isSlotUploading
+                            ? form.mediaType === 'video'
+                              ? `Uploading ${videoProgress}%`
+                              : 'Uploading…'
+                            : form.mediaType === 'video'
+                            ? 'Upload Video'
+                            : 'Upload Image'}
+                          <input
+                            type="file"
+                            accept={form.mediaType === 'video' ? 'video/mp4,video/webm' : 'image/*'}
+                            onChange={(e) => handleMediaSlotUpload(key, form.mediaType, e, 'url')}
+                            disabled={Boolean(uploadingSlot)}
+                            className="hidden"
+                          />
+                        </label>
+
+                        {form.mediaType === 'video' && (
+                          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-foreground text-xs font-medium cursor-pointer">
+                            <Upload size={12} /> Poster
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleMediaSlotUpload(key, 'image', e, 'posterUrl')}
+                              disabled={Boolean(uploadingSlot)}
+                              className="hidden"
+                            />
+                          </label>
+                        )}
+
+                        {slot.url && (
+                          <button
+                            type="button"
+                            onClick={() => setNested(key, 'url', '')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-destructive/30 text-destructive text-xs font-medium hover:bg-destructive/10 cursor-pointer"
+                          >
+                            <Trash2 size={12} /> Remove
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <FormField label="Fit">
+                          <select
+                            value={slot.objectFit || 'cover'}
+                            onChange={(e) => setNested(key, 'objectFit', e.target.value)}
+                            className={INPUT_CLASS}
+                          >
+                            <option value="cover">Cover</option>
+                            <option value="contain">Contain</option>
+                          </select>
+                        </FormField>
+                        <FormField label="Focal Point">
+                          <select
+                            value={slot.objectPosition || '80% center'}
+                            onChange={(e) => setNested(key, 'objectPosition', e.target.value)}
+                            className={INPUT_CLASS}
+                          >
+                            {ALLOWED_OBJECT_POSITIONS.map((pos) => (
+                              <option key={pos} value={pos}>
+                                {pos}
+                              </option>
+                            ))}
+                          </select>
+                        </FormField>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-end gap-3 pt-2 border-t border-border/60">
+                <div className="flex-1">
                   <FormField label="Image Alt Description">
                     <input
                       type="text"
                       value={form.heroImage?.alt || ''}
-                      onChange={(e) => setHeroImage({ alt: e.target.value })}
+                      onChange={(e) => setNested('heroImage', 'alt', e.target.value)}
                       maxLength={300}
-                      placeholder="e.g. Luxury QR keychain memory charm"
                       className={INPUT_CLASS}
                     />
                   </FormField>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetDefaultMedia}
+                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-md border border-border bg-card hover:bg-muted text-foreground text-xs font-medium cursor-pointer shrink-0"
+                >
+                  <RotateCcw size={13} /> Reset Default Media
+                </button>
+              </div>
+            </Card>
+          )}
 
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-medium text-xs hover:bg-primary/90 transition-all cursor-pointer shadow-sm">
-                      {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                      {uploading ? 'Uploading to Cloudinary...' : 'Upload New Image'}
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageUpload}
-                        disabled={uploading}
-                        className="hidden"
-                        aria-label="Upload hero image"
-                      />
-                    </label>
+          {/* TAB 3: TYPOGRAPHY */}
+          {activeTab === 'typography' && (
+            <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
+              <h2 className="text-sm font-semibold text-foreground">Typography</h2>
+              <FormField label="Font Family">
+                <select
+                  value={form.typography.fontFamily}
+                  onChange={(e) => setNested('typography', 'fontFamily', e.target.value)}
+                  className={INPUT_CLASS}
+                >
+                  <option value="inter">Inter (Modern Sans)</option>
+                  <option value="playfair">Playfair Display (Editorial Serif)</option>
+                  <option value="cormorant">Cormorant Garamond (Luxury Serif)</option>
+                </select>
+              </FormField>
 
-                    <button
-                      type="button"
-                      onClick={handleResetToDefaultImage}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-border text-foreground-secondary font-medium text-xs hover:bg-muted transition-colors cursor-pointer"
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <FormField label="Headline Desktop Size">
+                  <select
+                    value={form.typography.headline.sizeDesktop}
+                    onChange={(e) =>
+                      setNested('typography', 'headline', { ...form.typography.headline, sizeDesktop: e.target.value })
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    <option value="md">Medium</option>
+                    <option value="lg">Large</option>
+                    <option value="xl">Extra Large</option>
+                    <option value="2xl">2XL</option>
+                  </select>
+                </FormField>
+                <FormField label="Headline Mobile Size">
+                  <select
+                    value={form.typography.headline.sizeMobile}
+                    onChange={(e) =>
+                      setNested('typography', 'headline', { ...form.typography.headline, sizeMobile: e.target.value })
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    <option value="sm">Small</option>
+                    <option value="md">Medium</option>
+                    <option value="lg">Large</option>
+                    <option value="xl">Extra Large</option>
+                  </select>
+                </FormField>
+                <FormField label="Headline Weight">
+                  <select
+                    value={form.typography.headline.weight}
+                    onChange={(e) =>
+                      setNested('typography', 'headline', { ...form.typography.headline, weight: e.target.value })
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    <option value="normal">Normal</option>
+                    <option value="medium">Medium</option>
+                    <option value="semibold">Semibold</option>
+                    <option value="bold">Bold</option>
+                  </select>
+                </FormField>
+              </div>
+
+              <CollapsibleAdvanced title="Advanced Typography (Line Height, Tracking, Transform)">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <FormField label="Headline Line Height">
+                    <select
+                      value={form.typography.headline.lineHeight}
+                      onChange={(e) =>
+                        setNested('typography', 'headline', { ...form.typography.headline, lineHeight: e.target.value })
+                      }
+                      className={INPUT_CLASS}
                     >
-                      <RotateCcw size={13} /> Reset Default
-                    </button>
+                      <option value="tight">Tight</option>
+                      <option value="snug">Snug</option>
+                      <option value="normal">Normal</option>
+                      <option value="relaxed">Relaxed</option>
+                    </select>
+                  </FormField>
+                  <FormField label="Headline Tracking">
+                    <select
+                      value={form.typography.headline.letterSpacing}
+                      onChange={(e) =>
+                        setNested('typography', 'headline', { ...form.typography.headline, letterSpacing: e.target.value })
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      <option value="tight">Tight</option>
+                      <option value="normal">Normal</option>
+                      <option value="wide">Wide</option>
+                    </select>
+                  </FormField>
+                  <FormField label="Headline Transform">
+                    <select
+                      value={form.typography.headline.transform}
+                      onChange={(e) =>
+                        setNested('typography', 'headline', { ...form.typography.headline, transform: e.target.value })
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      <option value="none">None</option>
+                      <option value="uppercase">Uppercase</option>
+                      <option value="capitalize">Capitalize</option>
+                    </select>
+                  </FormField>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <FormField label="Description Desktop">
+                    <select
+                      value={form.typography.description.sizeDesktop}
+                      onChange={(e) =>
+                        setNested('typography', 'description', { ...form.typography.description, sizeDesktop: e.target.value })
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      <option value="sm">Small</option>
+                      <option value="md">Medium</option>
+                      <option value="lg">Large</option>
+                    </select>
+                  </FormField>
+                  <FormField label="Description Mobile">
+                    <select
+                      value={form.typography.description.sizeMobile}
+                      onChange={(e) =>
+                        setNested('typography', 'description', { ...form.typography.description, sizeMobile: e.target.value })
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      <option value="xs">XS</option>
+                      <option value="sm">Small</option>
+                      <option value="md">Medium</option>
+                    </select>
+                  </FormField>
+                  <FormField label="Eyebrow Size">
+                    <select
+                      value={form.typography.eyebrow.size}
+                      onChange={(e) =>
+                        setNested('typography', 'eyebrow', { ...form.typography.eyebrow, size: e.target.value })
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      <option value="xs">XS</option>
+                      <option value="sm">Small</option>
+                    </select>
+                  </FormField>
+                </div>
+              </CollapsibleAdvanced>
+            </Card>
+          )}
+
+          {/* TAB 4: COLORS & BUTTONS */}
+          {activeTab === 'colors' && (
+            <>
+              <Card className="p-5 sm:p-6 border-border bg-card space-y-4">
+                <h2 className="text-sm font-semibold text-foreground">Colors &amp; Overlay</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <ColorInput label="Section Background" value={form.colors.sectionBg} fallback="#FAF9F7" onChange={(v) => setNested('colors', 'sectionBg', v)} />
+                  <ColorInput label="Eyebrow Color" value={form.colors.eyebrow} fallback="#C8A06B" onChange={(v) => setNested('colors', 'eyebrow', v)} />
+                  <ColorInput label="Headline Color" value={form.colors.headline} fallback="#111827" onChange={(v) => setNested('colors', 'headline', v)} />
+                  <ColorInput label="Description Color" value={form.colors.description} fallback="#4B5563" onChange={(v) => setNested('colors', 'description', v)} />
+                  <ColorInput label="Feature Title Color" value={form.colors.featureTitle} fallback="#111827" onChange={(v) => setNested('colors', 'featureTitle', v)} />
+                  <ColorInput label="Feature Icon Color" value={form.colors.featureIcon} fallback="#000000" onChange={(v) => setNested('colors', 'featureIcon', v)} />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-border/60">
+                  <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer self-center">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(form.overlay?.enabled)}
+                      onChange={(e) => setNested('overlay', 'enabled', e.target.checked)}
+                      className="h-4 w-4 accent-primary cursor-pointer"
+                    />
+                    Enable Overlay
+                  </label>
+                  <FormField label={`Overlay Opacity (${Math.round((form.overlay?.opacity ?? 0.85) * 100)}%)`}>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={form.overlay?.opacity ?? 0.85}
+                      onChange={(e) => setNested('overlay', 'opacity', clampOpacity(e.target.value, 0.85))}
+                      className="w-full accent-primary cursor-pointer"
+                    />
+                  </FormField>
+                  <ColorInput label="Overlay Color" value={form.overlay?.color} fallback="#FAF9F7" onChange={(v) => setNested('overlay', 'color', v)} />
+                </div>
+              </Card>
+
+              <Card className="p-5 sm:p-6 border-border bg-card space-y-4">
+                <h2 className="text-sm font-semibold text-foreground">Button Styles</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <FormField label="Button Size">
+                    <select value={form.buttons.size} onChange={(e) => setNested('buttons', 'size', e.target.value)} className={INPUT_CLASS}>
+                      <option value="sm">Small</option>
+                      <option value="md">Medium</option>
+                      <option value="lg">Large</option>
+                    </select>
+                  </FormField>
+                  <FormField label="Border Radius">
+                    <select value={form.buttons.radius} onChange={(e) => setNested('buttons', 'radius', e.target.value)} className={INPUT_CLASS}>
+                      <option value="none">Square</option>
+                      <option value="sm">Small</option>
+                      <option value="md">Medium</option>
+                      <option value="lg">Large</option>
+                      <option value="full">Pill</option>
+                    </select>
+                  </FormField>
+                  <FormField label={`Button Gap (${form.buttons.gap}px)`}>
+                    <input
+                      type="range"
+                      min={0}
+                      max={48}
+                      step={2}
+                      value={form.buttons.gap}
+                      onChange={(e) => setNested('buttons', 'gap', Number(e.target.value))}
+                      className="w-full accent-primary cursor-pointer"
+                    />
+                  </FormField>
+                </div>
+
+                <CollapsibleAdvanced title="Primary & Secondary Button Colors">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <ColorInput label="Primary Background" value={form.buttons.primary.bg} fallback="#111827" onChange={(v) => setNested('buttons', 'primary', { ...form.buttons.primary, bg: v })} />
+                    <ColorInput label="Primary Text" value={form.buttons.primary.text} fallback="#FFFFFF" onChange={(v) => setNested('buttons', 'primary', { ...form.buttons.primary, text: v })} />
+                    <ColorInput label="Secondary Text" value={form.buttons.secondary.text} fallback="#1F2937" onChange={(v) => setNested('buttons', 'secondary', { ...form.buttons.secondary, text: v })} />
+                    <ColorInput label="Secondary Border" value={form.buttons.secondary.border} fallback="#D1D5DB" onChange={(v) => setNested('buttons', 'secondary', { ...form.buttons.secondary, border: v })} />
                   </div>
+                </CollapsibleAdvanced>
+              </Card>
+            </>
+          )}
+
+          {/* TAB 5: LAYOUT & RESPONSIVE */}
+          {activeTab === 'layout' && (
+            <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
+              <h2 className="text-sm font-semibold text-foreground">Layout &amp; Spacing</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField label="Horizontal Alignment">
+                  <select value={form.layout.textAlign} onChange={(e) => setNested('layout', 'textAlign', e.target.value)} className={INPUT_CLASS}>
+                    <option value="left">Left</option>
+                    <option value="center">Center</option>
+                    <option value="right">Right</option>
+                  </select>
+                </FormField>
+                <FormField label="Vertical Alignment">
+                  <select value={form.layout.verticalAlign} onChange={(e) => setNested('layout', 'verticalAlign', e.target.value)} className={INPUT_CLASS}>
+                    <option value="top">Top</option>
+                    <option value="center">Center</option>
+                    <option value="bottom">Bottom</option>
+                  </select>
+                </FormField>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border/60">
+                <FormField label={`Desktop Min Height (${form.spacing.minHeightDesktop}vh)`}>
+                  <input type="range" min={40} max={100} value={form.spacing.minHeightDesktop} onChange={(e) => setNested('spacing', 'minHeightDesktop', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                </FormField>
+                <FormField label={`Mobile Min Height (${form.spacing.minHeightMobile}vh)`}>
+                  <input type="range" min={40} max={100} value={form.spacing.minHeightMobile} onChange={(e) => setNested('spacing', 'minHeightMobile', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                </FormField>
+                <FormField label={`Content Max Width (${form.spacing.contentMaxWidth}px)`}>
+                  <input type="range" min={320} max={1200} step={10} value={form.spacing.contentMaxWidth} onChange={(e) => setNested('spacing', 'contentMaxWidth', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                </FormField>
+                <FormField label={`Content Gap (${form.spacing.contentGap}px)`}>
+                  <input type="range" min={8} max={64} step={2} value={form.spacing.contentGap} onChange={(e) => setNested('spacing', 'contentGap', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                </FormField>
+              </div>
+
+              <CollapsibleAdvanced title="Vertical Padding (Desktop & Mobile)">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField label={`Desktop Padding Y (${form.spacing.paddingYDesktop}px)`}>
+                    <input type="range" min={16} max={200} step={4} value={form.spacing.paddingYDesktop} onChange={(e) => setNested('spacing', 'paddingYDesktop', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                  </FormField>
+                  <FormField label={`Mobile Padding Y (${form.spacing.paddingYMobile}px)`}>
+                    <input type="range" min={16} max={160} step={4} value={form.spacing.paddingYMobile} onChange={(e) => setNested('spacing', 'paddingYMobile', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                  </FormField>
+                </div>
+              </CollapsibleAdvanced>
+            </Card>
+          )}
+
+          {/* TAB 6: MOTION & VISIBILITY */}
+          {activeTab === 'motion' && (
+            <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
+              <h2 className="text-sm font-semibold text-foreground">Motion &amp; Visibility</h2>
+
+              <div className="space-y-4">
+                <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.animation.enabled)}
+                    onChange={(e) => setNested('animation', 'enabled', e.target.checked)}
+                    className="h-4 w-4 accent-primary cursor-pointer"
+                  />
+                  Enable Entrance Animations (respects prefers-reduced-motion)
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <FormField label="Animation Preset">
+                    <select value={form.animation.preset} onChange={(e) => setNested('animation', 'preset', e.target.value)} className={INPUT_CLASS}>
+                      <option value="none">None</option>
+                      <option value="fade">Fade</option>
+                      <option value="slideUp">Slide Up</option>
+                      <option value="zoom">Zoom</option>
+                    </select>
+                  </FormField>
+                  <FormField label={`Duration (${form.animation.durationMs}ms)`}>
+                    <input type="range" min={100} max={1500} step={50} value={form.animation.durationMs} onChange={(e) => setNested('animation', 'durationMs', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                  </FormField>
+                  <FormField label={`Stagger (${form.animation.staggerMs}ms)`}>
+                    <input type="range" min={0} max={300} step={20} value={form.animation.staggerMs} onChange={(e) => setNested('animation', 'staggerMs', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                  </FormField>
                 </div>
               </div>
-            </div>
-          </Card>
+
+              <div className="pt-4 border-t border-border/60 space-y-3">
+                <p className="text-xs font-semibold text-foreground">Section Element Visibility</p>
+                <div className="flex flex-wrap gap-5">
+                  {[
+                    { key: 'showEyebrow', label: 'Show Eyebrow Badge' },
+                    { key: 'showSecondaryCta', label: 'Show Secondary CTA' },
+                    { key: 'showFeatures', label: 'Show Feature Highlights' },
+                  ].map(({ key, label }) => (
+                    <label key={key} className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.visibility?.[key] !== false}
+                        onChange={(e) => setNested('visibility', key, e.target.checked)}
+                        className="h-4 w-4 accent-primary cursor-pointer"
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </Card>
+          )}
         </div>
 
-        {/* RIGHT COLUMN: Live Interactive Preview (5 Cols on desktop, sticky) */}
+        {/* RIGHT: Sticky Live Preview (Desktop / Tablet / Mobile) */}
         <div className="lg:col-span-5 lg:sticky lg:top-6 space-y-4">
-          <Card className="p-4 sm:p-5 border-border/80 bg-card shadow-sm space-y-3">
-            <div className="flex items-center justify-between border-b border-border/50 pb-3">
-              <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground">
-                <Eye size={14} className="text-primary" /> Live Layout Preview
+          <Card className="p-4 sm:p-5 border-border bg-card shadow-sm space-y-4">
+            <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-3">
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground">
+                <Eye size={14} className="text-muted-foreground" /> Live Preview
               </span>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                Interactive
-              </span>
-            </div>
 
-            {/* Mock Preview Card Container */}
-            <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-2xl overflow-hidden border border-border/80 bg-[#FAF9F7] dark:bg-zinc-900 shadow-inner">
-              {/* Background */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={form.heroImage?.url || '/hero/hero-bg.webp'}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover object-[80%_center]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#FAF9F7] via-[#FAF9F7]/90 to-transparent dark:from-zinc-950 dark:via-zinc-950/90 dark:to-transparent" />
-
-              {/* Content overlay */}
-              <div className="relative z-10 h-full p-4 sm:p-6 flex flex-col justify-between overflow-y-auto hide-scrollbar">
-                <div className="space-y-2">
-                  <div className="inline-flex items-center gap-1.5">
-                    <span className="text-[#C8A06B] text-xs">✦</span>
-                    <span className="text-[9px] tracking-[0.2em] text-[#C8A06B] font-bold uppercase">
-                      {form.eyebrow || 'ONE SCAN. A BETTER YOU.'}
-                    </span>
-                  </div>
-
-                  <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-tight line-clamp-2">
-                    {form.title || 'Carry inspiration. Share what matters.'}
-                  </h3>
-
-                  <p className="text-[11px] text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed">
-                    {form.description || 'A meaningful shell charm with a surprise inside...'}
-                  </p>
-
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <span className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg text-[10px] font-semibold">
-                      {form.primaryCta?.label || 'Shop Collection'}
-                    </span>
-                    <span className="px-3 py-1.5 border border-border text-foreground rounded-lg text-[10px] font-semibold">
-                      {form.secondaryCta?.label || 'How It Works'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Features list */}
-                <div className="grid grid-cols-3 gap-2 pt-3 border-t border-gray-200/60 dark:border-zinc-800">
-                  {visibleFeatures.slice(0, 3).map((feat, idx) => {
-                    const IconComp = getCategoryIcon(feat.icon);
-                    return (
-                      <div key={idx} className="flex flex-col items-center text-center gap-1">
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-card shadow-xs border border-border/60">
-                          <IconComp size={12} className="text-foreground" />
-                        </div>
-                        <span className="text-[9px] font-medium text-gray-900 dark:text-white line-clamp-1">
-                          {feat.title || `Feature ${idx + 1}`}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+              <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-xs">
+                {[
+                  { id: 'desktop', label: 'Desktop', icon: Monitor },
+                  { id: 'tablet', label: 'Tablet', icon: Tablet },
+                  { id: 'mobile', label: 'Mobile', icon: Smartphone },
+                ].map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setPreviewMode(id)}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded font-medium transition-colors cursor-pointer ${
+                      previewMode === id
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Icon size={12} /> {label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="pt-2 text-center">
-              <a
-                href="/"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary hover:text-primary transition-colors"
-              >
-                <span>View Public Homepage</span>
-                <ExternalLink size={12} />
-              </a>
+            <div
+              className={`relative mx-auto overflow-hidden rounded-xl border border-border shadow-inner transition-all ${
+                previewMode === 'mobile'
+                  ? 'w-[260px] aspect-[9/16]'
+                  : previewMode === 'tablet'
+                  ? 'w-[340px] max-w-full aspect-[4/5]'
+                  : 'w-full aspect-[16/10]'
+              }`}
+            >
+              <HeroRenderer
+                config={form}
+                isMobile={previewMode === 'mobile'}
+                isPreview
+              />
             </div>
+
+            <p className="text-[11px] text-muted-foreground text-center">
+              Live preview uses the shared HeroRenderer and reflects all unsaved changes immediately.
+            </p>
           </Card>
         </div>
       </div>
 
-      {/* Sticky Bottom Bar on Mobile */}
-      <div className="lg:hidden sticky bottom-4 z-40 bg-card/95 backdrop-blur-md border border-border/80 rounded-2xl p-3 shadow-xl flex items-center justify-between gap-3">
-        <p className="text-xs text-foreground-secondary font-medium">Unsaved changes</p>
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={isSaving || updateHero.isPending}
-          className="px-5 py-2 rounded-md bg-primary text-primary-foreground text-xs font-semibold shadow-md cursor-pointer disabled:opacity-60"
+      {/* Confirmation Dialogs (Publish / Reset Draft / Reset All to System Defaults) */}
+      {confirmModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setConfirmModal(null)}
         >
-          {isSaving || updateHero.isPending ? 'Saving...' : 'Save Changes'}
-        </button>
-      </div>
+          <div
+            className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
+                {confirmModal === 'publish' ? <Rocket size={18} /> : <AlertTriangle size={18} className="text-destructive" />}
+              </span>
+              <div>
+                <h3 className="text-base font-semibold text-foreground">
+                  {confirmModal === 'publish'
+                    ? 'Publish Hero Changes?'
+                    : confirmModal === 'resetDraft'
+                    ? 'Reset Draft to Published?'
+                    : 'Reset All to System Defaults?'}
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                  {confirmModal === 'publish'
+                    ? 'Your current draft (including any unsaved edits) will immediately become visible on the public Homepage.'
+                    : confirmModal === 'resetDraft'
+                    ? 'This discards your unpublished draft and restores the last published Hero configuration. The live Homepage will not change.'
+                    : 'This replaces your draft with the factory default Hero settings. Your live Homepage will remain unchanged until you explicitly Publish.'}
+                </p>
+              </div>
+            </div>
 
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            borderRadius: '12px',
-            background: 'var(--popover)',
-            color: 'var(--popover-foreground)',
-            border: '1px solid var(--border)',
-          },
-        }}
-      />
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmModal(null)}
+                className="px-4 py-2 rounded-md border border-border bg-card hover:bg-muted text-foreground text-xs font-medium cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={
+                  confirmModal === 'publish'
+                    ? handleConfirmPublish
+                    : confirmModal === 'resetDraft'
+                    ? handleConfirmResetDraft
+                    : handleConfirmResetDefaults
+                }
+                className={`px-4 py-2 rounded-md text-xs font-medium cursor-pointer ${
+                  confirmModal === 'publish'
+                    ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                    : 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                }`}
+              >
+                {confirmModal === 'publish'
+                  ? 'Confirm & Publish'
+                  : confirmModal === 'resetDraft'
+                  ? 'Restore Published'
+                  : 'Reset Draft to Defaults'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
