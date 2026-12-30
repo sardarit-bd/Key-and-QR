@@ -291,6 +291,20 @@ export const SIDEBAR_CONFIG = {
           visibility: MENU_VISIBILITY.ADMIN,
         },
         {
+          id: "admin-content-how-it-works",
+          title: "How It Works (Home)",
+          icon: Sparkles,
+          href: "/dashboard/admin/content/how-it-works",
+          visibility: MENU_VISIBILITY.ADMIN,
+        },
+        {
+          id: "admin-content-how-it-works-page",
+          title: "How It Works Page",
+          icon: FileText,
+          href: "/dashboard/admin/content/how-it-works-page",
+          visibility: MENU_VISIBILITY.ADMIN,
+        },
+        {
           id: "admin-content-shop-hero",
           title: "Shop Hero",
           icon: ShoppingBag,

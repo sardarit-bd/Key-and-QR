@@ -57,6 +57,8 @@ const EXACT_ROUTE_TITLES = {
   '/dashboard/admin/categories': 'Categories',
   '/dashboard/admin/subscriptions': 'Subscriptions',
   '/dashboard/admin/content/homepage-hero': 'Homepage Hero',
+  '/dashboard/admin/content/how-it-works': 'How It Works (Home)',
+  '/dashboard/admin/content/how-it-works-page': 'How It Works Page',
   '/dashboard/admin/content/shop-hero': 'Shop Hero',
   '/dashboard/admin/content/announcement': 'Announcement Banner',
   '/dashboard/admin/content/announcement-banner': 'Announcement Banner',

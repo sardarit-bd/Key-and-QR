@@ -311,6 +311,7 @@ export default function Header() {
                     alt="Logo"
                     width={100}
                     height={50}
+                    className="h-auto w-[100px] object-contain"
                   />
                 </SheetHeader>
 
@@ -470,7 +471,7 @@ export default function Header() {
                 width={120}
                 height={45}
                 priority
-                className="object-contain"
+                className="h-auto w-[120px] object-contain"
               />
             </Link>
 

@@ -56,71 +56,35 @@ const AVAILABILITY_OPTIONS = [
   { id: "out-of-stock", label: "Out of Stock", test: (s) => s <= 0 },
 ];
 
-/* ---------- Promotional Banner (dynamic image campaign from GET /hero/shop-hero) ---------- */
+import { useShopHeroContent } from "@/hooks/dashboard/useAdminHero";
+import { resolveHeroViewport } from "@/components/public/home/heroStyle.utils";
+import ShopBannerRenderer from "./ShopBannerRenderer";
+
+/* ---------- Promotional Banner (CMS-driven published config from GET /hero/shop-hero) ---------- */
 function PromoBanner() {
   const reduceMotion = useReducedMotion();
-  const [shopHero, setShopHero] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { data: shopHero, isLoading } = useShopHeroContent();
+  const [viewport, setViewport] = useState("desktop");
 
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const res = await api.get("/hero/shop-hero");
-        if (!cancelled) setShopHero(res.data?.data || null);
-      } catch {
-        // Fallback to /hero if /hero/shop-hero is not reachable
-        try {
-          const fallbackRes = await api.get("/hero");
-          if (!cancelled) setShopHero(fallbackRes.data?.data || null);
-        } catch {
-          if (!cancelled) setShopHero(null);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-    load();
-    return () => { cancelled = true; };
+    const update = () => setViewport(resolveHeroViewport(window.innerWidth));
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
   }, []);
 
-  // Skeleton while the banner loads
-  if (loading) {
+  if (isLoading && !shopHero) {
     return (
       <div className="relative mb-6 h-44 sm:h-52 animate-pulse overflow-hidden rounded-2xl bg-[#F0E9DA]" />
     );
   }
 
-  // Image-only campaign banner. If the backend provides no image, render a
-  // clean branded placeholder surface (no text, no CTA).
-  const imageUrl = shopHero?.imageUrl || shopHero?.shopHero?.imageUrl || null;
-
   return (
-    <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative mb-6 h-52 overflow-hidden rounded-2xl sm:h-60"
-    >
-      {imageUrl ? (
-        <>
-          {/* Campaign image — fully covers, luxury brand feel */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imageUrl}
-            alt=""
-            aria-hidden="true"
-            className="h-full w-full object-cover"
-          />
-          {/* Subtle premium overlay for image readability only */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1F1C18]/25 via-transparent to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C6922D]/30 to-transparent" />
-        </>
-      ) : (
-        /* No-image fallback: subtle warm branded surface */
-        <div className="h-full w-full bg-[radial-gradient(ellipse_70%_60%_at_70%_30%,rgba(198,146,45,0.25),transparent_65%)] bg-[#2E2A24]" />
-      )}
-    </motion.div>
+    <ShopBannerRenderer
+      config={shopHero}
+      viewport={viewport}
+      prefersReducedMotion={Boolean(reduceMotion)}
+    />
   );
 }
 

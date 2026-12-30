@@ -77,6 +77,10 @@ export function resolveHeroColors(hero) {
   };
 }
 
+export const ALLOWED_BORDER_STYLES = ['none', 'solid', 'dashed', 'dotted'];
+export const ALLOWED_HORIZONTAL_POSITIONS = ['left', 'center', 'right', 'custom'];
+export const ALLOWED_VERTICAL_POSITIONS = ['top', 'center', 'bottom', 'custom'];
+
 export function resolveHeroButtons(hero) {
   const b = hero?.buttons || {};
   const p = b.primary || {};
@@ -87,6 +91,8 @@ export function resolveHeroButtons(hero) {
       bg: resolveSafeHex(p.bg, '#111827'),
       text: resolveSafeHex(p.text, '#FFFFFF'),
       border: resolveSafeHex(p.border, '#111827'),
+      borderWidth: clampNumber(p.borderWidth, 0, 6, 1),
+      borderStyle: resolveEnum(p.borderStyle, ALLOWED_BORDER_STYLES, 'solid'),
       hoverBg: resolveSafeHex(p.hoverBg, '#1F2937'),
       hoverText: resolveSafeHex(p.hoverText, '#FFFFFF'),
     },
@@ -94,6 +100,8 @@ export function resolveHeroButtons(hero) {
       bg: resolveSafeHex(s.bg, '#FFFFFF00'),
       text: resolveSafeHex(s.text, '#1F2937'),
       border: resolveSafeHex(s.border, '#D1D5DB'),
+      borderWidth: clampNumber(s.borderWidth, 0, 6, 1),
+      borderStyle: resolveEnum(s.borderStyle, ALLOWED_BORDER_STYLES, 'solid'),
       hoverBg: resolveSafeHex(s.hoverBg, '#FFFFFF'),
       hoverText: resolveSafeHex(s.hoverText, '#111827'),
     },
@@ -105,13 +113,58 @@ export function resolveHeroButtons(hero) {
 
 export function resolveHeroSpacing(hero) {
   const s = hero?.spacing || {};
+  const legacyDesktopY = clampNumber(s.paddingYDesktop, 16, 200, 96);
+  const legacyMobileY = clampNumber(s.paddingYMobile, 16, 160, 64);
+
   return {
     minHeightDesktop: clampNumber(s.minHeightDesktop, 40, 100, 80),
     minHeightMobile: clampNumber(s.minHeightMobile, 40, 100, 80),
+    contentWidth: clampNumber(s.contentWidth, 40, 100, 100),
     contentMaxWidth: clampNumber(s.contentMaxWidth, 320, 1200, 750),
-    paddingYDesktop: clampNumber(s.paddingYDesktop, 16, 200, 96),
-    paddingYMobile: clampNumber(s.paddingYMobile, 16, 160, 64),
+    paddingYDesktop: legacyDesktopY,
+    paddingYMobile: legacyMobileY,
+    paddingTopDesktop: clampNumber(s.paddingTopDesktop, 0, 300, legacyDesktopY),
+    paddingBottomDesktop: clampNumber(s.paddingBottomDesktop, 0, 300, legacyDesktopY),
+    paddingTopTablet: clampNumber(s.paddingTopTablet, 0, 300, 80),
+    paddingBottomTablet: clampNumber(s.paddingBottomTablet, 0, 300, 80),
+    paddingTopMobile: clampNumber(s.paddingTopMobile, 0, 300, legacyMobileY),
+    paddingBottomMobile: clampNumber(s.paddingBottomMobile, 0, 300, legacyMobileY),
     contentGap: clampNumber(s.contentGap, 8, 64, 24),
+  };
+}
+
+export function resolveHeroVerticalSpacing(hero, viewport = 'desktop') {
+  const sp = resolveHeroSpacing(hero);
+  if (viewport === 'mobile') {
+    return { top: sp.paddingTopMobile, bottom: sp.paddingBottomMobile };
+  }
+  if (viewport === 'tablet') {
+    return { top: sp.paddingTopTablet, bottom: sp.paddingBottomTablet };
+  }
+  return { top: sp.paddingTopDesktop, bottom: sp.paddingBottomDesktop };
+}
+
+export function resolveHeroPosition(hero, isMobile = false) {
+  const layout = hero?.layout || {};
+  const fallbackH = resolveEnum(layout.textAlign, ['left', 'center', 'right'], 'left');
+  const fallbackV = resolveEnum(layout.verticalAlign, ['top', 'center', 'bottom'], 'center');
+  const viewportKey = isMobile ? 'mobile' : 'desktop';
+  const raw = layout.position?.[viewportKey] || {};
+
+  const horizontal = resolveEnum(raw.horizontal, ALLOWED_HORIZONTAL_POSITIONS, fallbackH);
+  const vertical = resolveEnum(raw.vertical, ALLOWED_VERTICAL_POSITIONS, fallbackV);
+  const offsetX = clampNumber(raw.offsetX, -35, 35, 0);
+  const offsetY = clampNumber(raw.offsetY, -35, 35, 0);
+  const edgePaddingX = clampNumber(raw.edgePaddingX, 0, 160, 0);
+
+  return {
+    horizontal,
+    vertical,
+    offsetX,
+    offsetY,
+    edgePaddingX,
+    translateX: horizontal === 'custom' ? offsetX : 0,
+    translateY: vertical === 'custom' ? offsetY : 0,
   };
 }
 
@@ -137,6 +190,18 @@ export function resolveHeroMediaPresentation(hero, isMobile = false) {
       '80% center'
     ),
   };
+}
+
+export const HERO_BREAKPOINTS = {
+  mobileMax: 767,
+  tabletMax: 1023,
+};
+
+export function resolveHeroViewport(width) {
+  const w = Number(width);
+  if (!Number.isFinite(w) || w >= 1024) return 'desktop';
+  if (w >= 768) return 'tablet';
+  return 'mobile';
 }
 
 export function getFontFamilyCss(fontFamily) {

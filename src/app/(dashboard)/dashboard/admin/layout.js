@@ -86,7 +86,7 @@ export default function AdminDashboardLayout({ children }) {
       {showSkeleton ? (
         <AdminDashboardSkeleton collapsed={!hydrated ? false : sidebarCollapsed} />
       ) : (
-        <div className="min-h-screen flex flex-col lg:flex-row bg-background text-foreground font-sans selection:bg-primary/30">
+        <div className="min-h-screen flex flex-col lg:flex-row overflow-x-clip bg-background text-foreground font-sans selection:bg-primary/30">
           {/* Sidebar (Permanent Left on Desktop, Right-Sliding Drawer on Mobile) */}
           <Sidebar
             user={user}
@@ -96,7 +96,7 @@ export default function AdminDashboardLayout({ children }) {
             onMobileClose={handleMobileClose}
           />
 
-          <main className={`flex-1 w-full min-w-0 ${marginLeftClass} transition-[margin] duration-300`}>
+          <main className={`flex-1 min-w-0 ${marginLeftClass} transition-[margin] duration-300`}>
             <DashboardTopHeader
               role="admin"
               onMenuClick={() => setIsMobileMenuOpen(true)}

@@ -89,22 +89,9 @@ function TopHeader() {
     return `${banner?.updatedAt || 'v1'}_${messagesFingerprint}_${banner?.backgroundColor || ''}_${banner?.textColor || ''}`;
   }, [activeMessages, banner?.updatedAt, banner?.backgroundColor, banner?.textColor]);
 
-  // Synchronous initial state check to prevent layout flicker on reload
-  const [isDismissed, setIsDismissed] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      const stored = sessionStorage.getItem('announcement_dismissed_session');
-      if (!stored) return false;
-      try {
-        const parsed = JSON.parse(stored);
-        return Boolean(parsed?.dismissed);
-      } catch {
-        return stored === 'true';
-      }
-    } catch {
-      return false;
-    }
-  });
+  // Always start as false so SSR and initial client render match (avoids hydration mismatch).
+  // sessionStorage dismissal is applied in the effect immediately after mount.
+  const [isDismissed, setIsDismissed] = useState(false);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);

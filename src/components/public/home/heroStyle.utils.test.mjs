@@ -69,3 +69,103 @@ test('Font family CSS resolver maps presets safely', () => {
   assert.match(getFontFamilyCss('cormorant'), /cormorant/i);
   assert.match(getFontFamilyCss('inter'), /font-sans/i);
 });
+
+
+import { resolveHeroPosition } from './heroStyle.utils.js';
+
+test('Phase C3.2: Button borderWidth and borderStyle resolve independently with safe defaults and clamping', () => {
+  const defaults = resolveHeroButtons({});
+  assert.equal(defaults.primary.borderWidth, 1);
+  assert.equal(defaults.primary.borderStyle, 'solid');
+  assert.equal(defaults.secondary.borderWidth, 1);
+  assert.equal(defaults.secondary.borderStyle, 'solid');
+
+  const custom = resolveHeroButtons({
+    buttons: {
+      primary: { border: '#C8A06B', borderWidth: 3, borderStyle: 'dashed' },
+      secondary: { border: '#111827', borderWidth: 99, borderStyle: 'invalid' },
+    },
+  });
+  assert.equal(custom.primary.border, '#C8A06B');
+  assert.equal(custom.primary.borderWidth, 3);
+  assert.equal(custom.primary.borderStyle, 'dashed');
+  assert.equal(custom.secondary.borderWidth, 6);
+  assert.equal(custom.secondary.borderStyle, 'solid');
+});
+
+test('Phase C3.2: resolveHeroPosition falls back to legacy textAlign/verticalAlign and supports independent desktop/mobile custom offsets', () => {
+  const legacy = { layout: { textAlign: 'right', verticalAlign: 'bottom' } };
+  assert.deepEqual(resolveHeroPosition(legacy, false), {
+    horizontal: 'right',
+    vertical: 'bottom',
+    offsetX: 0,
+    offsetY: 0,
+    edgePaddingX: 0,
+    translateX: 0,
+    translateY: 0,
+  });
+
+  const configured = {
+    layout: {
+      textAlign: 'left',
+      verticalAlign: 'center',
+      position: {
+        desktop: { horizontal: 'custom', vertical: 'custom', offsetX: 15, offsetY: -12, edgePaddingX: 64 },
+        mobile: { horizontal: 'center', vertical: 'bottom', offsetX: 25, offsetY: 10, edgePaddingX: 12 },
+      },
+    },
+  };
+
+  const desk = resolveHeroPosition(configured, false);
+  assert.equal(desk.horizontal, 'custom');
+  assert.equal(desk.vertical, 'custom');
+  assert.equal(desk.translateX, 15);
+  assert.equal(desk.translateY, -12);
+  assert.equal(desk.edgePaddingX, 64);
+
+  const mob = resolveHeroPosition(configured, true);
+  assert.equal(mob.horizontal, 'center');
+  assert.equal(mob.vertical, 'bottom');
+  assert.equal(mob.translateX, 0);
+  assert.equal(mob.translateY, 0);
+  assert.equal(mob.edgePaddingX, 12);
+});
+
+
+import { resolveHeroViewport } from './heroStyle.utils.js';
+
+test('Phase C3.3: resolveHeroViewport maps representative widths consistently to mobile, tablet, and desktop', () => {
+  assert.equal(resolveHeroViewport(375), 'mobile');
+  assert.equal(resolveHeroViewport(390), 'mobile');
+  assert.equal(resolveHeroViewport(430), 'mobile');
+  assert.equal(resolveHeroViewport(520), 'mobile');
+  assert.equal(resolveHeroViewport(767), 'mobile');
+  assert.equal(resolveHeroViewport(768), 'tablet');
+  assert.equal(resolveHeroViewport(1023), 'tablet');
+  assert.equal(resolveHeroViewport(1024), 'desktop');
+  assert.equal(resolveHeroViewport(1440), 'desktop');
+});
+
+
+import { resolveHeroVerticalSpacing } from './heroStyle.utils.js';
+
+test('Phase C3.4: resolveHeroVerticalSpacing returns viewport-specific top/bottom spacing and falls back to legacy paddingY', () => {
+  const legacy = { spacing: { paddingYDesktop: 128, paddingYMobile: 48 } };
+  assert.deepEqual(resolveHeroVerticalSpacing(legacy, 'desktop'), { top: 128, bottom: 128 });
+  assert.deepEqual(resolveHeroVerticalSpacing(legacy, 'tablet'), { top: 80, bottom: 80 });
+  assert.deepEqual(resolveHeroVerticalSpacing(legacy, 'mobile'), { top: 48, bottom: 48 });
+
+  const custom = {
+    spacing: {
+      paddingTopDesktop: 140,
+      paddingBottomDesktop: 40,
+      paddingTopTablet: 90,
+      paddingBottomTablet: 50,
+      paddingTopMobile: 24,
+      paddingBottomMobile: 16,
+    },
+  };
+  assert.deepEqual(resolveHeroVerticalSpacing(custom, 'desktop'), { top: 140, bottom: 40 });
+  assert.deepEqual(resolveHeroVerticalSpacing(custom, 'tablet'), { top: 90, bottom: 50 });
+  assert.deepEqual(resolveHeroVerticalSpacing(custom, 'mobile'), { top: 24, bottom: 16 });
+});
