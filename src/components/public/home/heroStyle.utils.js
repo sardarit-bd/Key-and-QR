@@ -113,15 +113,35 @@ export function resolveHeroButtons(hero) {
 
 export function resolveHeroSpacing(hero) {
   const s = hero?.spacing || {};
+  const legacyDesktopY = clampNumber(s.paddingYDesktop, 16, 200, 96);
+  const legacyMobileY = clampNumber(s.paddingYMobile, 16, 160, 64);
+
   return {
     minHeightDesktop: clampNumber(s.minHeightDesktop, 40, 100, 80),
     minHeightMobile: clampNumber(s.minHeightMobile, 40, 100, 80),
     contentWidth: clampNumber(s.contentWidth, 40, 100, 100),
     contentMaxWidth: clampNumber(s.contentMaxWidth, 320, 1200, 750),
-    paddingYDesktop: clampNumber(s.paddingYDesktop, 16, 200, 96),
-    paddingYMobile: clampNumber(s.paddingYMobile, 16, 160, 64),
+    paddingYDesktop: legacyDesktopY,
+    paddingYMobile: legacyMobileY,
+    paddingTopDesktop: clampNumber(s.paddingTopDesktop, 0, 300, legacyDesktopY),
+    paddingBottomDesktop: clampNumber(s.paddingBottomDesktop, 0, 300, legacyDesktopY),
+    paddingTopTablet: clampNumber(s.paddingTopTablet, 0, 300, 80),
+    paddingBottomTablet: clampNumber(s.paddingBottomTablet, 0, 300, 80),
+    paddingTopMobile: clampNumber(s.paddingTopMobile, 0, 300, legacyMobileY),
+    paddingBottomMobile: clampNumber(s.paddingBottomMobile, 0, 300, legacyMobileY),
     contentGap: clampNumber(s.contentGap, 8, 64, 24),
   };
+}
+
+export function resolveHeroVerticalSpacing(hero, viewport = 'desktop') {
+  const sp = resolveHeroSpacing(hero);
+  if (viewport === 'mobile') {
+    return { top: sp.paddingTopMobile, bottom: sp.paddingBottomMobile };
+  }
+  if (viewport === 'tablet') {
+    return { top: sp.paddingTopTablet, bottom: sp.paddingBottomTablet };
+  }
+  return { top: sp.paddingTopDesktop, bottom: sp.paddingBottomDesktop };
 }
 
 export function resolveHeroPosition(hero, isMobile = false) {
@@ -170,6 +190,18 @@ export function resolveHeroMediaPresentation(hero, isMobile = false) {
       '80% center'
     ),
   };
+}
+
+export const HERO_BREAKPOINTS = {
+  mobileMax: 767,
+  tabletMax: 1023,
+};
+
+export function resolveHeroViewport(width) {
+  const w = Number(width);
+  if (!Number.isFinite(w) || w >= 1024) return 'desktop';
+  if (w >= 768) return 'tablet';
+  return 'mobile';
 }
 
 export function getFontFamilyCss(fontFamily) {

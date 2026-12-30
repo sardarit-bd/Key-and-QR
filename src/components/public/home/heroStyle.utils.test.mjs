@@ -130,3 +130,42 @@ test('Phase C3.2: resolveHeroPosition falls back to legacy textAlign/verticalAli
   assert.equal(mob.translateY, 0);
   assert.equal(mob.edgePaddingX, 12);
 });
+
+
+import { resolveHeroViewport } from './heroStyle.utils.js';
+
+test('Phase C3.3: resolveHeroViewport maps representative widths consistently to mobile, tablet, and desktop', () => {
+  assert.equal(resolveHeroViewport(375), 'mobile');
+  assert.equal(resolveHeroViewport(390), 'mobile');
+  assert.equal(resolveHeroViewport(430), 'mobile');
+  assert.equal(resolveHeroViewport(520), 'mobile');
+  assert.equal(resolveHeroViewport(767), 'mobile');
+  assert.equal(resolveHeroViewport(768), 'tablet');
+  assert.equal(resolveHeroViewport(1023), 'tablet');
+  assert.equal(resolveHeroViewport(1024), 'desktop');
+  assert.equal(resolveHeroViewport(1440), 'desktop');
+});
+
+
+import { resolveHeroVerticalSpacing } from './heroStyle.utils.js';
+
+test('Phase C3.4: resolveHeroVerticalSpacing returns viewport-specific top/bottom spacing and falls back to legacy paddingY', () => {
+  const legacy = { spacing: { paddingYDesktop: 128, paddingYMobile: 48 } };
+  assert.deepEqual(resolveHeroVerticalSpacing(legacy, 'desktop'), { top: 128, bottom: 128 });
+  assert.deepEqual(resolveHeroVerticalSpacing(legacy, 'tablet'), { top: 80, bottom: 80 });
+  assert.deepEqual(resolveHeroVerticalSpacing(legacy, 'mobile'), { top: 48, bottom: 48 });
+
+  const custom = {
+    spacing: {
+      paddingTopDesktop: 140,
+      paddingBottomDesktop: 40,
+      paddingTopTablet: 90,
+      paddingBottomTablet: 50,
+      paddingTopMobile: 24,
+      paddingBottomMobile: 16,
+    },
+  };
+  assert.deepEqual(resolveHeroVerticalSpacing(custom, 'desktop'), { top: 140, bottom: 40 });
+  assert.deepEqual(resolveHeroVerticalSpacing(custom, 'tablet'), { top: 90, bottom: 50 });
+  assert.deepEqual(resolveHeroVerticalSpacing(custom, 'mobile'), { top: 24, bottom: 16 });
+});

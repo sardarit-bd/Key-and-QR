@@ -3,20 +3,21 @@
 import { useState, useEffect } from "react";
 import { useHeroContent } from "@/hooks/dashboard/useAdminHero";
 import HeroRenderer from "./HeroRenderer";
+import { resolveHeroViewport } from "./heroStyle.utils";
 
 export default function HeroSection({
     ctaLink = "/shop",
     secondaryCtaLink = "/how-it-works",
 }) {
-    const [isMobile, setIsMobile] = useState(false);
+    const [viewport, setViewport] = useState("desktop");
     const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
     const { data: hero } = useHeroContent();
 
     useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 768);
-        checkMobile();
-        window.addEventListener("resize", checkMobile);
-        return () => window.removeEventListener("resize", checkMobile);
+        const updateViewport = () => setViewport(resolveHeroViewport(window.innerWidth));
+        updateViewport();
+        window.addEventListener("resize", updateViewport);
+        return () => window.removeEventListener("resize", updateViewport);
     }, []);
 
     useEffect(() => {
@@ -31,7 +32,8 @@ export default function HeroSection({
     return (
         <HeroRenderer
             config={hero}
-            isMobile={isMobile}
+            viewport={viewport}
+            isMobile={viewport === "mobile"}
             prefersReducedMotion={prefersReducedMotion}
             ctaLink={ctaLink}
             secondaryCtaLink={secondaryCtaLink}

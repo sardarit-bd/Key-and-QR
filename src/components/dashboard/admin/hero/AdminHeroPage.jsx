@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import {
@@ -164,6 +164,75 @@ function ColorInput({ label, value, fallback, onChange }) {
             style={{ backgroundColor: swatch.value }}
           />
         ))}
+      </div>
+    </div>
+  );
+}
+
+function ScaledHeroPreview({ form, previewMode }) {
+  const containerRef = useRef(null);
+  const contentRef = useRef(null);
+  const [availableWidth, setAvailableWidth] = useState(520);
+  const [contentHeight, setContentHeight] = useState(576);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      const w = el.clientWidth;
+      if (w > 0) setAvailableWidth(w);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      const h = el.offsetHeight;
+      if (h > 0) setContentHeight(h);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [previewMode, form]);
+
+  const virtualW = previewMode === 'mobile' ? 390 : previewMode === 'tablet' ? 768 : 1280;
+  const maxBoxW =
+    previewMode === 'mobile'
+      ? Math.min(availableWidth, 340)
+      : previewMode === 'tablet'
+      ? Math.min(availableWidth, 460)
+      : availableWidth;
+  const boxW = Math.max(220, Math.floor(maxBoxW));
+  const scale = boxW / virtualW;
+  const boxH = Math.ceil(contentHeight * scale);
+
+  return (
+    <div ref={containerRef} className="w-full flex justify-center">
+      <div
+        className="relative overflow-hidden rounded-xl border border-border shadow-inner shrink-0"
+        style={{ width: `${boxW}px`, height: `${boxH}px` }}
+      >
+        <div
+          ref={contentRef}
+          style={{
+            width: `${virtualW}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+          }}
+        >
+          <HeroRenderer
+            config={form}
+            viewport={previewMode}
+            isMobile={previewMode === 'mobile'}
+            isPreview
+          />
+        </div>
       </div>
     </div>
   );
@@ -1509,6 +1578,115 @@ export default function AdminHeroPage() {
                 </Card>
 
                 <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
+                  <div>
+                    <h2 className="text-sm font-semibold text-foreground">Vertical Spacing</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Control independent top and bottom spacing (0–300px) between the Hero edges and content group for each viewport.
+                    </p>
+                  </div>
+
+                  <div className="space-y-4">
+                    {[
+                      {
+                        label: 'Desktop',
+                        icon: Monitor,
+                        topKey: 'paddingTopDesktop',
+                        bottomKey: 'paddingBottomDesktop',
+                        previewTarget: 'desktop',
+                      },
+                      {
+                        label: 'Tablet',
+                        icon: Tablet,
+                        topKey: 'paddingTopTablet',
+                        bottomKey: 'paddingBottomTablet',
+                        previewTarget: 'tablet',
+                      },
+                      {
+                        label: 'Mobile',
+                        icon: Smartphone,
+                        topKey: 'paddingTopMobile',
+                        bottomKey: 'paddingBottomMobile',
+                        previewTarget: 'mobile',
+                      },
+                    ].map(({ label, icon: Icon, topKey, bottomKey, previewTarget }) => (
+                      <div
+                        key={label}
+                        className="rounded-xl border border-border bg-muted/20 p-4 space-y-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                            <Icon size={13} className="text-muted-foreground" /> {label}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewMode(previewTarget)}
+                            className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                          >
+                            Preview {label}
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <FormField label={`Top Spacing (${form.spacing[topKey]}px)`}>
+                            <div className="flex items-center gap-3">
+                              <input
+                                type="range"
+                                min={0}
+                                max={300}
+                                step={4}
+                                value={form.spacing[topKey]}
+                                onChange={(e) => setNested('spacing', topKey, Number(e.target.value))}
+                                className="flex-1 accent-primary cursor-pointer"
+                              />
+                              <Input
+                                type="number"
+                                min={0}
+                                max={300}
+                                value={form.spacing[topKey]}
+                                onChange={(e) =>
+                                  setNested(
+                                    'spacing',
+                                    topKey,
+                                    Math.min(300, Math.max(0, Number(e.target.value) || 0))
+                                  )
+                                }
+                                className="w-16 h-9 text-center font-mono text-xs"
+                              />
+                            </div>
+                          </FormField>
+                          <FormField label={`Bottom Spacing (${form.spacing[bottomKey]}px)`}>
+                            <div className="flex items-center gap-3">
+                              <input
+                                type="range"
+                                min={0}
+                                max={300}
+                                step={4}
+                                value={form.spacing[bottomKey]}
+                                onChange={(e) => setNested('spacing', bottomKey, Number(e.target.value))}
+                                className="flex-1 accent-primary cursor-pointer"
+                              />
+                              <Input
+                                type="number"
+                                min={0}
+                                max={300}
+                                value={form.spacing[bottomKey]}
+                                onChange={(e) =>
+                                  setNested(
+                                    'spacing',
+                                    bottomKey,
+                                    Math.min(300, Math.max(0, Number(e.target.value) || 0))
+                                  )
+                                }
+                                className="w-16 h-9 text-center font-mono text-xs"
+                              />
+                            </div>
+                          </FormField>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+
+                <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
                   <h2 className="text-sm font-semibold text-foreground">Dimensions &amp; Spacing</h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1552,17 +1730,6 @@ export default function AdminHeroPage() {
                       <input type="range" min={8} max={64} step={2} value={form.spacing.contentGap} onChange={(e) => setNested('spacing', 'contentGap', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
                     </FormField>
                   </div>
-
-                  <CollapsibleAdvanced title="Vertical Padding (Desktop & Mobile)">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <FormField label={`Desktop Padding Y (${form.spacing.paddingYDesktop}px)`}>
-                        <input type="range" min={16} max={200} step={4} value={form.spacing.paddingYDesktop} onChange={(e) => setNested('spacing', 'paddingYDesktop', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
-                      </FormField>
-                      <FormField label={`Mobile Padding Y (${form.spacing.paddingYMobile}px)`}>
-                        <input type="range" min={16} max={160} step={4} value={form.spacing.paddingYMobile} onChange={(e) => setNested('spacing', 'paddingYMobile', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
-                      </FormField>
-                    </div>
-                  </CollapsibleAdvanced>
                 </Card>
               </>
             );
@@ -1660,24 +1827,10 @@ export default function AdminHeroPage() {
               </div>
             </div>
 
-            <div
-              className={`relative mx-auto overflow-hidden rounded-xl border border-border shadow-inner transition-all ${
-                previewMode === 'mobile'
-                  ? 'w-[260px] aspect-[9/16]'
-                  : previewMode === 'tablet'
-                  ? 'w-[340px] max-w-full aspect-[4/5]'
-                  : 'w-full aspect-[16/10]'
-              }`}
-            >
-              <HeroRenderer
-                config={form}
-                isMobile={previewMode === 'mobile'}
-                isPreview
-              />
-            </div>
+            <ScaledHeroPreview form={form} previewMode={previewMode} />
 
             <p className="text-[11px] text-muted-foreground text-center">
-              Live preview uses the shared HeroRenderer and reflects all unsaved changes immediately.
+              Simulated at {previewMode === 'mobile' ? '390px' : previewMode === 'tablet' ? '768px' : '1280px'} using the shared HeroRenderer.
             </p>
           </Card>
         </div>

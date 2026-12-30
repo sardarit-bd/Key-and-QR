@@ -18,6 +18,7 @@ import {
   resolveHeroColors,
   resolveHeroButtons,
   resolveHeroSpacing,
+  resolveHeroVerticalSpacing,
   resolveHeroPosition,
   resolveHeroAnimation,
   resolveHeroMediaPresentation,
@@ -33,10 +34,17 @@ function resolveFeatureIcon(name) {
 }
 
 const HEADLINE_SIZE_DESKTOP = {
-  md: 'text-3xl md:text-4xl',
-  lg: 'text-4xl md:text-5xl',
-  xl: 'text-4xl sm:text-5xl md:text-6xl xl:text-[64px]',
-  '2xl': 'text-5xl sm:text-6xl md:text-7xl',
+  md: 'text-4xl',
+  lg: 'text-5xl',
+  xl: 'text-[56px]',
+  '2xl': 'text-[68px]',
+};
+
+const HEADLINE_SIZE_TABLET = {
+  md: 'text-3xl',
+  lg: 'text-4xl',
+  xl: 'text-5xl',
+  '2xl': 'text-6xl',
 };
 
 const HEADLINE_SIZE_MOBILE = {
@@ -44,6 +52,18 @@ const HEADLINE_SIZE_MOBILE = {
   md: 'text-2xl',
   lg: 'text-3xl',
   xl: 'text-4xl',
+};
+
+const DESCRIPTION_SIZE_DESKTOP = {
+  sm: 'text-sm',
+  md: 'text-base',
+  lg: 'text-lg',
+};
+
+const DESCRIPTION_SIZE_MOBILE = {
+  xs: 'text-xs',
+  sm: 'text-sm',
+  md: 'text-base',
 };
 
 const WEIGHT_MAP = {
@@ -76,14 +96,14 @@ const TRANSFORM_MAP = {
 
 const BUTTON_SIZE_MAP = {
   sm: 'px-4 py-2 text-xs',
-  md: 'px-8 py-4 text-sm',
-  lg: 'px-10 py-4 text-base',
+  md: 'px-6 py-3 text-sm',
+  lg: 'px-8 py-3.5 text-base',
 };
 
-const BUTTON_SIZE_PREVIEW_MAP = {
-  sm: 'px-2.5 py-1 text-[10px]',
-  md: 'px-3.5 py-1.5 text-[11px]',
-  lg: 'px-4 py-2 text-xs',
+const BUTTON_SIZE_MOBILE_MAP = {
+  sm: 'px-3.5 py-2 text-xs',
+  md: 'px-5 py-2.5 text-xs',
+  lg: 'px-6 py-3 text-sm',
 };
 
 const BUTTON_RADIUS_MAP = {
@@ -100,12 +120,17 @@ const BUTTON_RADIUS_MAP = {
  */
 export default function HeroRenderer({
   config,
+  viewport,
   isMobile = false,
   isPreview = false,
   prefersReducedMotion = false,
   ctaLink = '/shop',
   secondaryCtaLink = '/how-it-works',
 }) {
+  const effectiveViewport = viewport || (isMobile ? 'mobile' : 'desktop');
+  const isMobileView = effectiveViewport === 'mobile';
+  const isTabletView = effectiveViewport === 'tablet';
+
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: false, amount: 0.15 });
   const [videoFailed, setVideoFailed] = useState(false);
@@ -118,8 +143,8 @@ export default function HeroRenderer({
   const secondaryLabel = config?.secondaryCta?.label ?? 'How It Works';
   const secondaryHref = config?.secondaryCta?.href || secondaryCtaLink || '/how-it-works';
 
-  const media = resolveHeroMedia(config, isMobile);
-  const mediaPresentation = resolveHeroMediaPresentation(config, isMobile);
+  const media = resolveHeroMedia(config, isMobileView);
+  const mediaPresentation = resolveHeroMediaPresentation(config, isMobileView);
   const overlay = resolveHeroOverlay(config);
   const layout = resolveHeroLayout(config);
   const visibility = resolveHeroVisibility(config);
@@ -127,7 +152,7 @@ export default function HeroRenderer({
   const colors = resolveHeroColors(config);
   const buttons = resolveHeroButtons(config);
   const spacing = resolveHeroSpacing(config);
-  const position = resolveHeroPosition(config, isMobile);
+  const position = resolveHeroPosition(config, isMobileView);
   const animation = resolveHeroAnimation(config);
 
   const features = (Array.isArray(config?.features) && config.features.length > 0
@@ -213,7 +238,7 @@ export default function HeroRenderer({
   const hasCustomOffset = position.translateX !== 0 || position.translateY !== 0;
   const contentGroupStyle = {
     width: `${spacing.contentWidth}%`,
-    ...(isPreview ? {} : { maxWidth: `${spacing.contentMaxWidth}px` }),
+    maxWidth: `${spacing.contentMaxWidth}px`,
     ...(hasCustomOffset
       ? { transform: `translate(${position.translateX}%, ${position.translateY}%)` }
       : {}),
@@ -233,27 +258,45 @@ export default function HeroRenderer({
   const shouldRenderVideo = media.isVideo && !prefersReducedMotion && !videoFailed;
   const displayImageUrl = shouldRenderVideo ? media.posterUrl : media.url;
 
-  const headlineClass = isPreview
-    ? isMobile
-      ? 'text-base font-bold'
-      : 'text-lg sm:text-xl font-bold'
-    : `${isMobile ? HEADLINE_SIZE_MOBILE[typography.headline.sizeMobile] : HEADLINE_SIZE_DESKTOP[typography.headline.sizeDesktop]} ${WEIGHT_MAP[typography.headline.weight]}`;
+  const headlineSizeClass = isMobileView
+    ? HEADLINE_SIZE_MOBILE[typography.headline.sizeMobile]
+    : isTabletView
+    ? HEADLINE_SIZE_TABLET[typography.headline.sizeDesktop]
+    : HEADLINE_SIZE_DESKTOP[typography.headline.sizeDesktop];
+  const headlineClass = `${headlineSizeClass} ${WEIGHT_MAP[typography.headline.weight]}`;
 
-  const buttonSizeClass = isPreview
-    ? BUTTON_SIZE_PREVIEW_MAP[buttons.size]
+  const descriptionSizeClass = isMobileView
+    ? DESCRIPTION_SIZE_MOBILE[typography.description.sizeMobile]
+    : DESCRIPTION_SIZE_DESKTOP[typography.description.sizeDesktop];
+
+  const buttonSizeClass = isMobileView
+    ? BUTTON_SIZE_MOBILE_MAP[buttons.size]
     : BUTTON_SIZE_MAP[buttons.size];
   const buttonRadiusClass = BUTTON_RADIUS_MAP[buttons.radius];
 
-  const sectionStyle = isPreview
-    ? {
-        backgroundColor: colors.sectionBg,
-        fontFamily: getFontFamilyCss(typography.fontFamily),
-      }
-    : {
-        backgroundColor: colors.sectionBg,
-        minHeight: `${isMobile ? spacing.minHeightMobile : spacing.minHeightDesktop}vh`,
-        fontFamily: getFontFamilyCss(typography.fontFamily),
-      };
+  const minHeightPx = isPreview
+    ? Math.round((isMobileView ? spacing.minHeightMobile : spacing.minHeightDesktop) * 7.2)
+    : null;
+
+  const sectionStyle = {
+    backgroundColor: colors.sectionBg,
+    minHeight: isPreview
+      ? `${minHeightPx}px`
+      : `${isMobileView ? spacing.minHeightMobile : spacing.minHeightDesktop}vh`,
+    fontFamily: getFontFamilyCss(typography.fontFamily),
+  };
+
+  const defaultHorizontalPadding = isMobileView ? 20 : isTabletView ? 48 : 80;
+  const effectiveHorizontalPadding =
+    position.edgePaddingX > 0 ? position.edgePaddingX : defaultHorizontalPadding;
+  const verticalSpacing = resolveHeroVerticalSpacing(config, effectiveViewport);
+
+  const featureColsClass =
+    features.length === 1
+      ? 'grid-cols-1'
+      : features.length === 2
+      ? 'grid-cols-2'
+      : 'grid-cols-3';
 
   return (
     <motion.section
@@ -327,28 +370,13 @@ export default function HeroRenderer({
 
       {/* Content Container */}
       <div
-        className={`relative z-10 w-full ${
-          isPreview ? 'p-5' : 'max-w-[1440px] mx-auto px-6 sm:px-12 md:px-16 lg:px-24'
-        }`}
-        style={
-          isPreview
-            ? position.edgePaddingX > 0
-              ? {
-                  paddingLeft: `${Math.round(position.edgePaddingX * 0.25) + 20}px`,
-                  paddingRight: `${Math.round(position.edgePaddingX * 0.25) + 20}px`,
-                }
-              : undefined
-            : {
-                paddingTop: `${isMobile ? spacing.paddingYMobile : spacing.paddingYDesktop}px`,
-                paddingBottom: `${isMobile ? spacing.paddingYMobile : spacing.paddingYDesktop}px`,
-                ...(position.edgePaddingX > 0
-                  ? {
-                      paddingLeft: `${position.edgePaddingX}px`,
-                      paddingRight: `${position.edgePaddingX}px`,
-                    }
-                  : {}),
-              }
-        }
+        className="relative z-10 w-full max-w-[1440px] mx-auto"
+        style={{
+          paddingTop: `${verticalSpacing.top}px`,
+          paddingBottom: `${verticalSpacing.bottom}px`,
+          paddingLeft: `${effectiveHorizontalPadding}px`,
+          paddingRight: `${effectiveHorizontalPadding}px`,
+        }}
       >
         <div
           className={`flex flex-col transition-transform duration-200 ${horizontalPositionClass} ${contentBoxAlignClass}`}
@@ -356,19 +384,19 @@ export default function HeroRenderer({
         >
           <motion.div
             className="w-full flex flex-col"
-            style={{ gap: `${isPreview ? 10 : spacing.contentGap}px` }}
+            style={{ gap: `${spacing.contentGap}px` }}
             variants={containerVariants}
           >
             {/* Eyebrow */}
             {visibility.showEyebrow && eyebrow && (
               <motion.div variants={itemVariants}>
                 <div className={`inline-flex items-center gap-1.5 ${ctaJustifyClass}`}>
-                  <span style={{ color: colors.eyebrow }} className={isPreview ? 'text-xs' : 'text-base md:text-lg'}>
+                  <span style={{ color: colors.eyebrow }} className={isMobileView ? 'text-sm' : 'text-base'}>
                     ✦
                   </span>
                   <span
                     style={{ color: colors.eyebrow }}
-                    className={`${isPreview ? 'text-[9px]' : typography.eyebrow.size === 'sm' ? 'text-xs sm:text-sm' : 'text-[10px] sm:text-xs'} ${TRACKING_MAP[typography.eyebrow.letterSpacing]} ${TRANSFORM_MAP[typography.eyebrow.transform]} font-bold`}
+                    className={`${typography.eyebrow.size === 'sm' ? 'text-xs' : 'text-[11px]'} ${TRACKING_MAP[typography.eyebrow.letterSpacing]} ${TRANSFORM_MAP[typography.eyebrow.transform]} font-bold`}
                   >
                     {eyebrow}
                   </span>
@@ -390,7 +418,7 @@ export default function HeroRenderer({
               <motion.p
                 variants={itemVariants}
                 style={{ color: colors.description }}
-                className={`${isPreview ? 'text-[11px] line-clamp-3 max-w-xs' : 'text-sm sm:text-base md:text-lg max-w-md md:max-w-lg'} ${LINE_HEIGHT_MAP[typography.description.lineHeight]} ${
+                className={`${descriptionSizeClass} max-w-lg ${LINE_HEIGHT_MAP[typography.description.lineHeight]} ${
                   layout.textAlign === 'center'
                     ? 'mx-auto'
                     : layout.textAlign === 'right'
@@ -405,13 +433,13 @@ export default function HeroRenderer({
             {/* CTA Buttons */}
             <motion.div
               variants={itemVariants}
-              style={{ gap: `${isPreview ? 8 : buttons.gap}px` }}
-              className={`flex flex-wrap ${isPreview ? '' : 'flex-col sm:flex-row pt-2'} ${ctaJustifyClass}`}
+              style={{ gap: `${buttons.gap}px` }}
+              className={`flex flex-wrap items-center pt-1 ${ctaJustifyClass}`}
             >
               {isPreview ? (
                 <span
                   style={buildButtonInlineStyle(buttons.primary)}
-                  className={`font-medium text-center ${buttonSizeClass} ${buttonRadiusClass}`}
+                  className={`font-medium tracking-wide text-center ${buttonSizeClass} ${buttonRadiusClass}`}
                 >
                   {primaryLabel}
                 </span>
@@ -429,7 +457,7 @@ export default function HeroRenderer({
                 isPreview ? (
                   <span
                     style={buildButtonInlineStyle(buttons.secondary)}
-                    className={`font-medium text-center backdrop-blur-sm ${buttonSizeClass} ${buttonRadiusClass}`}
+                    className={`font-medium tracking-wide text-center backdrop-blur-sm ${buttonSizeClass} ${buttonRadiusClass}`}
                   >
                     {secondaryLabel}
                   </span>
@@ -445,11 +473,13 @@ export default function HeroRenderer({
               )}
             </motion.div>
 
-            {/* Feature Highlights */}
+            {/* Feature Highlights — Identical responsive grid in Preview and Public */}
             {visibility.showFeatures && features.length > 0 && (
               <motion.div
                 variants={itemVariants}
-                className={`grid ${isPreview ? 'grid-cols-3 gap-2 pt-2 w-full' : 'grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-4 md:gap-8 pt-6 max-w-[650px]'} ${
+                className={`grid ${featureColsClass} ${
+                  isMobileView ? 'gap-3 pt-4 w-full' : 'gap-6 pt-6 max-w-[650px] w-full'
+                } ${
                   layout.textAlign === 'center'
                     ? 'mx-auto'
                     : layout.textAlign === 'right'
@@ -457,30 +487,34 @@ export default function HeroRenderer({
                     : ''
                 }`}
               >
-                {(isPreview ? features.slice(0, 3) : features).map((feature) => {
+                {features.map((feature) => {
                   const IconComponent = feature.icon;
                   return (
                     <div
                       key={feature.id}
-                      className={`flex ${isPreview ? 'flex-col items-center text-center gap-1' : 'flex-row sm:flex-col items-center sm:text-center gap-4 sm:gap-2'}`}
+                      className={`flex flex-col items-center text-center min-w-0 ${
+                        isMobileView ? 'gap-1.5' : 'gap-2'
+                      }`}
                     >
-                      <div className={isPreview ? '' : 'flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm sm:shadow-none sm:bg-transparent sm:h-auto sm:w-auto sm:mb-2'}>
-                        <IconComponent
-                          strokeWidth={1.5}
-                          style={{ color: colors.featureIcon }}
-                          className={isPreview ? 'h-3.5 w-3.5' : 'h-6 w-6 sm:h-8 sm:w-8'}
-                        />
-                      </div>
+                      <IconComponent
+                        strokeWidth={1.5}
+                        style={{ color: colors.featureIcon }}
+                        className={isMobileView ? 'h-5 w-5 shrink-0' : isTabletView ? 'h-6 w-6 shrink-0' : 'h-7 w-7 shrink-0'}
+                      />
                       <span
                         style={{ color: colors.featureTitle }}
-                        className={isPreview ? 'text-[9px] font-medium line-clamp-1' : 'text-sm md:text-base font-medium leading-tight max-w-[150px]'}
+                        className={
+                          isMobileView
+                            ? 'text-xs font-medium leading-snug break-words'
+                            : 'text-sm font-medium leading-tight max-w-[160px] break-words'
+                        }
                       >
                         {feature.title}
                       </span>
-                      {!isPreview && feature.description && (
+                      {!isMobileView && feature.description && (
                         <span
                           style={{ color: colors.description }}
-                          className="text-xs leading-snug max-w-[180px]"
+                          className="text-xs leading-snug max-w-[180px] break-words"
                         >
                           {feature.description}
                         </span>
