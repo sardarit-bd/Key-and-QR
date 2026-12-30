@@ -81,7 +81,7 @@ export default function Footer() {
  alt="InspireTag Logo"
  width={150}
  height={80}
- className="object-contain"
+ className="h-auto w-[150px] object-contain"
  priority
  />
  </div>
