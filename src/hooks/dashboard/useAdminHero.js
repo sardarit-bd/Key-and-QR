@@ -7,6 +7,10 @@ export const HERO_KEYS = {
   all: ['hero'],
   content: ['hero', 'content'],
   draft: ['hero', 'draft'],
+  howItWorks: ['hero', 'how-it-works'],
+  howItWorksDraft: ['hero', 'how-it-works', 'draft'],
+  howItWorksPage: ['hero', 'how-it-works-page'],
+  howItWorksPageDraft: ['hero', 'how-it-works-page', 'draft'],
   shop: ['hero', 'shop'],
   announcement: ['hero', 'announcement-banner'],
 };
@@ -166,6 +170,179 @@ export function useResetHeroToDefaults() {
     },
     onSuccess: (data) => {
       queryClient.setQueryData(HERO_KEYS.draft, data);
+    },
+  });
+}
+
+/**
+ * Fetch the public published How It Works content.
+ * Never reads admin draft endpoints.
+ */
+export function useHowItWorksContent(enabled = true) {
+  return useQuery({
+    queryKey: HERO_KEYS.howItWorks,
+    queryFn: async () => {
+      const res = await heroService.getHowItWorks();
+      return res?.data || null;
+    },
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useHowItWorksDraft(enabled = true) {
+  return useQuery({
+    queryKey: HERO_KEYS.howItWorksDraft,
+    queryFn: async () => {
+      const res = await heroService.getHowItWorksDraft();
+      return res?.data || null;
+    },
+    enabled,
+    staleTime: 30 * 1000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useSaveHowItWorksDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ payload, expectedVersion }) => {
+      const res = await heroService.saveHowItWorksDraft(payload, expectedVersion);
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.howItWorksDraft, data);
+    },
+  });
+}
+
+export function usePublishHowItWorksDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.publishHowItWorksDraft();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.howItWorksDraft, data);
+      queryClient.invalidateQueries({ queryKey: HERO_KEYS.howItWorks });
+      queryClient.invalidateQueries({ queryKey: HERO_KEYS.all });
+    },
+  });
+}
+
+export function useResetHowItWorksDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.resetHowItWorksDraft();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.howItWorksDraft, data);
+    },
+  });
+}
+
+export function useResetHowItWorksToDefaults() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.resetHowItWorksToDefaults();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.howItWorksDraft, data);
+    },
+  });
+}
+
+/**
+ * Independent Dedicated /how-it-works Page CMS hooks
+ * Completely isolated from Homepage howItWorks queries.
+ */
+export function useHowItWorksPageContent(enabled = true) {
+  return useQuery({
+    queryKey: HERO_KEYS.howItWorksPage,
+    queryFn: async () => {
+      const res = await heroService.getHowItWorksPage();
+      return res?.data || null;
+    },
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useHowItWorksPageDraft(enabled = true) {
+  return useQuery({
+    queryKey: HERO_KEYS.howItWorksPageDraft,
+    queryFn: async () => {
+      const res = await heroService.getHowItWorksPageDraft();
+      return res?.data || null;
+    },
+    enabled,
+    staleTime: 30 * 1000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useSaveHowItWorksPageDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ payload, expectedVersion }) => {
+      const res = await heroService.saveHowItWorksPageDraft(payload, expectedVersion);
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.howItWorksPageDraft, data);
+    },
+  });
+}
+
+export function usePublishHowItWorksPageDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.publishHowItWorksPageDraft();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.howItWorksPageDraft, data);
+      queryClient.invalidateQueries({ queryKey: HERO_KEYS.howItWorksPage });
+    },
+  });
+}
+
+export function useResetHowItWorksPageDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.resetHowItWorksPageDraft();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.howItWorksPageDraft, data);
+    },
+  });
+}
+
+export function useResetHowItWorksPageToDefaults() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.resetHowItWorksPageToDefaults();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.howItWorksPageDraft, data);
     },
   });
 }

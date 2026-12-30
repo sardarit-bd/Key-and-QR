@@ -89,6 +89,97 @@ export const heroService = {
   },
 
   /**
+   * Get the public How It Works content (published only).
+   * GET /hero/how-it-works
+   */
+  getHowItWorks: async () => {
+    const response = await api.get('/hero/how-it-works');
+    return response.data;
+  },
+
+  /**
+   * Get How It Works draft & publishing metadata (admin only).
+   * GET /hero/how-it-works/draft
+   */
+  getHowItWorksDraft: async () => {
+    const response = await api.get('/hero/how-it-works/draft');
+    return response.data;
+  },
+
+  /**
+   * Save How It Works draft without modifying published content (admin only).
+   * PUT /hero/how-it-works/draft
+   */
+  saveHowItWorksDraft: async (payload, expectedVersion = null) => {
+    const body =
+      expectedVersion != null ? { ...payload, expectedVersion: Number(expectedVersion) } : payload;
+    const response = await api.put('/hero/how-it-works/draft', body);
+    return response.data;
+  },
+
+  /**
+   * Publish How It Works draft to live (admin only).
+   * POST /hero/how-it-works/publish
+   */
+  publishHowItWorksDraft: async () => {
+    const response = await api.post('/hero/how-it-works/publish');
+    return response.data;
+  },
+
+  /**
+   * Reset How It Works draft back to last published config (admin only).
+   * POST /hero/how-it-works/draft/reset
+   */
+  resetHowItWorksDraft: async () => {
+    const response = await api.post('/hero/how-it-works/draft/reset');
+    return response.data;
+  },
+
+  /**
+   * Reset How It Works draft to system defaults without publishing (admin only).
+   * POST /hero/how-it-works/draft/reset-defaults
+   */
+  resetHowItWorksToDefaults: async () => {
+    const response = await api.post('/hero/how-it-works/draft/reset-defaults');
+    return response.data;
+  },
+
+  /**
+   * Dedicated /how-it-works Page CMS (completely independent from Homepage How It Works)
+   */
+  getHowItWorksPage: async () => {
+    const response = await api.get('/hero/how-it-works-page');
+    return response.data;
+  },
+
+  getHowItWorksPageDraft: async () => {
+    const response = await api.get('/hero/how-it-works-page/draft');
+    return response.data;
+  },
+
+  saveHowItWorksPageDraft: async (payload, expectedVersion = null) => {
+    const body =
+      expectedVersion != null ? { ...payload, expectedVersion: Number(expectedVersion) } : payload;
+    const response = await api.put('/hero/how-it-works-page/draft', body);
+    return response.data;
+  },
+
+  publishHowItWorksPageDraft: async () => {
+    const response = await api.post('/hero/how-it-works-page/publish');
+    return response.data;
+  },
+
+  resetHowItWorksPageDraft: async () => {
+    const response = await api.post('/hero/how-it-works-page/draft/reset');
+    return response.data;
+  },
+
+  resetHowItWorksPageToDefaults: async () => {
+    const response = await api.post('/hero/how-it-works-page/draft/reset-defaults');
+    return response.data;
+  },
+
+  /**
    * Get the public shop hero image data.
    * GET /hero/shop-hero
    */
