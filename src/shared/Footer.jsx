@@ -17,25 +17,14 @@ import {
 import Image from "next/image";
 
 const footerLinks = {
- shop: [
- { label: "All Products", href: "/shop" },
- { label: "Best Sellers", href: "/shop" },
- { label: "New Arrivals", href: "/shop" },
- { label: "Gift Cards", href: "/shop" },
- ],
- company: [
- { label: "About Us", href: "/about" },
- { label: "Our Story", href: "/story" },
- { label: "How It Works", href: "/how-it-works" },
- { label: "Contact Us", href: "/contact" },
- ],
- support: [
- { label: "FAQ", href: "/faq" },
- { label: "Return & Refund Policy", href: "/return-policy" },
- { label: "Shipping & Returns", href: "/shipping" },
- { label: "Privacy Policy", href: "/privacy" },
- { label: "Terms of Service", href: "/terms" },
- ],
+  explore: [
+    { label: "All Products", href: "/shop" },
+    { label: "How It Works", href: "/how-it-works" },
+  ],
+  support: [
+    { label: "Return & Refund Policy", href: "/return-policy" },
+    { label: "Sign In", href: "/login" },
+  ],
 };
 
 const containerVariants = {
@@ -71,10 +60,10 @@ export default function Footer() {
  variants={containerVariants}
  initial="hidden"
  animate={isInView ? "visible" : "hidden"}
- className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-12"
+ className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.1fr_0.8fr_0.9fr_1.4fr] gap-10 lg:gap-12"
  >
  {/* Brand */}
- <motion.div variants={itemVariants} className="xl:col-span-1">
+ <motion.div variants={itemVariants}>
  <div className="flex items-center gap-3 mb-6">
  <Image
  src="/logo/MyInspireTag-Logo.png"
@@ -134,38 +123,18 @@ export default function Footer() {
  </div>
  </motion.div>
 
- {/* Shop */}
+ {/* Explore */}
  <motion.div variants={itemVariants}>
- <h3 className=" mb-5 text-sm font-semibold uppercase tracking-wider text-black">
- Shop
+ <h3 className="mb-5 text-sm font-semibold uppercase tracking-wider text-black">
+ Explore
  </h3>
 
  <ul className="space-y-4">
- {footerLinks.shop.map((item) => (
+ {footerLinks.explore.map((item) => (
  <li key={item.label}>
  <Link
  href={item.href}
- className=" text-neutral-700 transition hover:text-black hover:underline"
- >
- {item.label}
- </Link>
- </li>
- ))}
- </ul>
- </motion.div>
-
- {/* Company */}
- <motion.div variants={itemVariants}>
- <h3 className=" mb-5 text-sm font-semibold uppercase tracking-wider text-black">
- Company
- </h3>
-
- <ul className="space-y-4">
- {footerLinks.company.map((item) => (
- <li key={item.label}>
- <Link
- href={item.href}
- className=" text-neutral-700 transition hover:text-black hover:underline"
+ className="text-neutral-700 transition hover:text-black hover:underline"
  >
  {item.label}
  </Link>
@@ -176,7 +145,7 @@ export default function Footer() {
 
  {/* Support */}
  <motion.div variants={itemVariants}>
- <h3 className=" mb-5 text-sm font-semibold uppercase tracking-wider text-black">
+ <h3 className="mb-5 text-sm font-semibold uppercase tracking-wider text-black">
  Support
  </h3>
 
@@ -185,7 +154,7 @@ export default function Footer() {
  <li key={item.label}>
  <Link
  href={item.href}
- className=" text-neutral-700 transition hover:text-black hover:underline"
+ className="text-neutral-700 transition hover:text-black hover:underline"
  >
  {item.label}
  </Link>
@@ -196,11 +165,11 @@ export default function Footer() {
 
  {/* Newsletter */}
  <motion.div variants={itemVariants}>
- <h3 className=" mb-5 text-sm font-semibold uppercase tracking-wider text-black">
+ <h3 className="mb-5 text-sm font-semibold uppercase tracking-wider text-black">
  Stay Inspired
  </h3>
 
- <p className=" mb-6 text-[17px] text-neutral-700 leading-relaxed">
+ <p className="mb-6 text-[17px] text-neutral-700 leading-relaxed">
  Subscribe to get daily inspiration and special offers.
  </p>
 
@@ -211,13 +180,14 @@ export default function Footer() {
  <input
  type="email"
  placeholder="Enter your email"
- className=" flex-1 px-2 md:px-2 xl:px-1 lg:px-4 py-3 text-sm outline-none placeholder-neutral-400 font-medium"
+ className="flex-1 min-w-0 px-3 lg:px-4 py-3 text-sm outline-none placeholder-neutral-400 font-medium"
  required
  />
 
  <button
  type="submit"
- className="flex w-14 items-center justify-center bg-black text-white transition hover:bg-neutral-800"
+ aria-label="Subscribe to newsletter"
+ className="flex w-14 shrink-0 items-center justify-center bg-black text-white transition hover:bg-neutral-800 cursor-pointer"
  >
  <FaArrowRight size={14} />
  </button>

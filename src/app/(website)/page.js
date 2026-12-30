@@ -5,16 +5,27 @@ import HowItWorksSection from "@/components/public/home/HowItWorks";
 import Testimonials from "@/components/public/home/testimonials";
 import { productKeys } from "@/hooks/product-service/useProducts";
 import productService from "@/services/product-service/product.service";
+import heroService from "@/services/hero-service/hero.service";
 import { HydrationBoundary, dehydrate, QueryClient } from "@tanstack/react-query";
 
 export default async function HomePage() {
     const queryClient = new QueryClient();
 
-    await queryClient.prefetchQuery({
-        queryKey: productKeys.featured(),
-        queryFn: () => productService.getFeaturedProducts(6),
-        staleTime: 5 * 60 * 1000,
-    });
+    await Promise.allSettled([
+        queryClient.prefetchQuery({
+            queryKey: productKeys.featured(),
+            queryFn: () => productService.getFeaturedProducts(6),
+            staleTime: 5 * 60 * 1000,
+        }),
+        queryClient.prefetchQuery({
+            queryKey: ["hero", "content"],
+            queryFn: async () => {
+                const res = await heroService.getHero();
+                return res?.data || null;
+            },
+            staleTime: 5 * 60 * 1000,
+        }),
+    ]);
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>

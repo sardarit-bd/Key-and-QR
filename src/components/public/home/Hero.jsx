@@ -11,7 +11,7 @@ export default function HeroSection({
 }) {
     const [viewport, setViewport] = useState("desktop");
     const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-    const { data: hero } = useHeroContent();
+    const { data: hero, isLoading } = useHeroContent();
 
     useEffect(() => {
         const updateViewport = () => setViewport(resolveHeroViewport(window.innerWidth));
@@ -28,6 +28,17 @@ export default function HeroSection({
         mq.addEventListener?.("change", onChange);
         return () => mq.removeEventListener?.("change", onChange);
     }, []);
+
+    // Never flash the legacy fallback Hero image/overlay while published CMS data is loading.
+    if (isLoading && !hero) {
+        return (
+            <section
+                aria-busy="true"
+                aria-label="Loading hero"
+                className="relative w-full min-h-[80vh] bg-[#FAF9F7]"
+            />
+        );
+    }
 
     return (
         <HeroRenderer
