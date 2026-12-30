@@ -30,6 +30,14 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import Card from '@/components/dashboard/user/dashboard/Card';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   useHeroDraft,
   useSaveHeroDraft,
@@ -50,6 +58,7 @@ import {
   resolveHeroColors,
   resolveHeroButtons,
   resolveHeroSpacing,
+  resolveHeroPosition,
   resolveHeroAnimation,
   resolveSafeHex,
 } from '@/components/public/home/heroStyle.utils';
@@ -81,28 +90,80 @@ function FormField({ label, children, hint, required = false }) {
   );
 }
 
+const PRESET_SWATCHES = [
+  { name: 'Warm Ivory', value: '#FAF9F7' },
+  { name: 'White', value: '#FFFFFF' },
+  { name: 'Charcoal', value: '#111827' },
+  { name: 'Slate', value: '#4B5563' },
+  { name: 'Brand Gold', value: '#C8A06B' },
+  { name: 'Obsidian', value: '#000000' },
+];
+
+const HEX_RE = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+function CmsSelect({ value, onValueChange, options, placeholder = 'Select...' }) {
+  return (
+    <Select value={value} onValueChange={onValueChange}>
+      <SelectTrigger className="w-full h-10 bg-background border-border text-sm text-foreground">
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((opt) => (
+          <SelectItem key={opt.value} value={opt.value}>
+            {opt.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 function ColorInput({ label, value, fallback, onChange }) {
   const safeHex = resolveSafeHex(value, fallback);
   const pickerHex = safeHex.slice(0, 7);
+  const isInvalid = Boolean(value && value.trim() && !HEX_RE.test(value.trim()));
+
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <label className={LABEL_CLASS}>{label}</label>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <input
           type="color"
           value={pickerHex}
           onChange={(e) => onChange(e.target.value)}
           aria-label={`${label} picker`}
-          className="h-10 w-10 rounded-md border border-border bg-background p-1 cursor-pointer shrink-0"
+          className="h-10 w-10 rounded-md border border-border bg-transparent p-0.5 cursor-pointer shrink-0"
         />
-        <input
+        <Input
           type="text"
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
           maxLength={9}
           placeholder={fallback}
-          className={`${INPUT_CLASS} font-mono text-xs`}
+          aria-invalid={isInvalid}
+          className={`h-10 font-mono text-xs uppercase ${
+            isInvalid ? 'border-destructive focus-visible:ring-destructive/30' : ''
+          }`}
         />
+      </div>
+      {isInvalid && (
+        <p className="text-[11px] text-destructive">Use a valid HEX color (e.g. {fallback})</p>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        {PRESET_SWATCHES.map((swatch) => (
+          <button
+            key={swatch.value}
+            type="button"
+            title={swatch.name}
+            onClick={() => onChange(swatch.value)}
+            className={`w-5 h-5 rounded-full border-2 transition-transform hover:scale-110 cursor-pointer ${
+              (value || '').toLowerCase() === swatch.value.toLowerCase()
+                ? 'border-primary ring-1 ring-ring'
+                : 'border-border'
+            }`}
+            style={{ backgroundColor: swatch.value }}
+          />
+        ))}
       </div>
     </div>
   );
@@ -168,6 +229,28 @@ function buildFormFromSnapshot(heroData) {
     layout: {
       textAlign: heroData?.layout?.textAlign || 'left',
       verticalAlign: heroData?.layout?.verticalAlign || 'center',
+      position: {
+        desktop: (() => {
+          const p = resolveHeroPosition(heroData, false);
+          return {
+            horizontal: p.horizontal,
+            vertical: p.vertical,
+            offsetX: p.offsetX,
+            offsetY: p.offsetY,
+            edgePaddingX: p.edgePaddingX,
+          };
+        })(),
+        mobile: (() => {
+          const p = resolveHeroPosition(heroData, true);
+          return {
+            horizontal: p.horizontal,
+            vertical: p.vertical,
+            offsetX: p.offsetX,
+            offsetY: p.offsetY,
+            edgePaddingX: p.edgePaddingX,
+          };
+        })(),
+      },
     },
     visibility: {
       showEyebrow:
@@ -212,6 +295,7 @@ export default function AdminHeroPage() {
   const [uploadingSlot, setUploadingSlot] = useState(null);
   const [videoProgress, setVideoProgress] = useState(0);
   const [previewMode, setPreviewMode] = useState('desktop'); // 'desktop' | 'tablet' | 'mobile'
+  const [positionViewport, setPositionViewport] = useState('desktop'); // 'desktop' | 'mobile'
 
   useEffect(() => {
     if (!form && draftEnvelope?.draft) {
@@ -344,42 +428,43 @@ export default function AdminHeroPage() {
     toast.success('Reset to default hero image');
   };
 
+  const buildHeroPayload = (src) => ({
+    eyebrow: src.eyebrow,
+    title: src.title,
+    description: src.description,
+    primaryCta: src.primaryCta,
+    secondaryCta: src.secondaryCta,
+    heroImage: src.heroImage,
+    mediaType: src.mediaType,
+    desktopMedia: src.desktopMedia,
+    mobileMedia: src.mobileMedia,
+    overlay: {
+      enabled: Boolean(src.overlay?.enabled),
+      opacity: clampOpacity(src.overlay?.opacity, 0.85),
+      color: src.overlay?.color || '#FAF9F7',
+    },
+    layout: src.layout,
+    visibility: src.visibility,
+    typography: src.typography,
+    colors: src.colors,
+    buttons: src.buttons,
+    spacing: src.spacing,
+    animation: src.animation,
+    features: src.features.map((f, i) => ({
+      icon: f.icon || 'Sparkles',
+      title: f.title || '',
+      description: f.description || '',
+      enabled: f.enabled !== false,
+      order: i + 1,
+    })),
+    enabled: src.enabled !== false,
+  });
+
   const handleSaveDraft = async () => {
     if (!form || isSaving || uploadingSlot) return;
     setIsSaving(true);
     try {
-      const payload = {
-        eyebrow: form.eyebrow,
-        title: form.title,
-        description: form.description,
-        primaryCta: form.primaryCta,
-        secondaryCta: form.secondaryCta,
-        heroImage: form.heroImage,
-        mediaType: form.mediaType,
-        desktopMedia: form.desktopMedia,
-        mobileMedia: form.mobileMedia,
-        overlay: {
-          enabled: Boolean(form.overlay?.enabled),
-          opacity: clampOpacity(form.overlay?.opacity, 0.85),
-          color: form.overlay?.color || '#FAF9F7',
-        },
-        layout: form.layout,
-        visibility: form.visibility,
-        typography: form.typography,
-        colors: form.colors,
-        buttons: form.buttons,
-        spacing: form.spacing,
-        animation: form.animation,
-        features: form.features.map((f, i) => ({
-          icon: f.icon || 'Sparkles',
-          title: f.title || '',
-          description: f.description || '',
-          enabled: f.enabled !== false,
-          order: i + 1,
-        })),
-        enabled: form.enabled !== false,
-      };
-
+      const payload = buildHeroPayload(form);
       const saved = await saveDraftMutation.mutateAsync({
         payload,
         expectedVersion: draftEnvelope?.version ?? null,
@@ -401,7 +486,7 @@ export default function AdminHeroPage() {
     try {
       if (hasUnsavedChanges) {
         await saveDraftMutation.mutateAsync({
-          payload: form,
+          payload: buildHeroPayload(form),
           expectedVersion: draftEnvelope?.version ?? null,
         });
       }
@@ -877,27 +962,21 @@ export default function AdminHeroPage() {
 
                       <div className="grid grid-cols-2 gap-2 pt-1">
                         <FormField label="Fit">
-                          <select
+                          <CmsSelect
                             value={slot.objectFit || 'cover'}
-                            onChange={(e) => setNested(key, 'objectFit', e.target.value)}
-                            className={INPUT_CLASS}
-                          >
-                            <option value="cover">Cover</option>
-                            <option value="contain">Contain</option>
-                          </select>
+                            onValueChange={(v) => setNested(key, 'objectFit', v)}
+                            options={[
+                              { value: 'cover', label: 'Cover' },
+                              { value: 'contain', label: 'Contain' },
+                            ]}
+                          />
                         </FormField>
                         <FormField label="Focal Point">
-                          <select
+                          <CmsSelect
                             value={slot.objectPosition || '80% center'}
-                            onChange={(e) => setNested(key, 'objectPosition', e.target.value)}
-                            className={INPUT_CLASS}
-                          >
-                            {ALLOWED_OBJECT_POSITIONS.map((pos) => (
-                              <option key={pos} value={pos}>
-                                {pos}
-                              </option>
-                            ))}
-                          </select>
+                            onValueChange={(v) => setNested(key, 'objectPosition', v)}
+                            options={ALLOWED_OBJECT_POSITIONS.map((pos) => ({ value: pos, label: pos }))}
+                          />
                         </FormField>
                       </div>
                     </div>
@@ -933,143 +1012,143 @@ export default function AdminHeroPage() {
             <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
               <h2 className="text-sm font-semibold text-foreground">Typography</h2>
               <FormField label="Font Family">
-                <select
+                <CmsSelect
                   value={form.typography.fontFamily}
-                  onChange={(e) => setNested('typography', 'fontFamily', e.target.value)}
-                  className={INPUT_CLASS}
-                >
-                  <option value="inter">Inter (Modern Sans)</option>
-                  <option value="playfair">Playfair Display (Editorial Serif)</option>
-                  <option value="cormorant">Cormorant Garamond (Luxury Serif)</option>
-                </select>
+                  onValueChange={(v) => setNested('typography', 'fontFamily', v)}
+                  options={[
+                    { value: 'inter', label: 'Inter (Modern Sans)' },
+                    { value: 'playfair', label: 'Playfair Display (Editorial Serif)' },
+                    { value: 'cormorant', label: 'Cormorant Garamond (Luxury Serif)' },
+                  ]}
+                />
               </FormField>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <FormField label="Headline Desktop Size">
-                  <select
+                  <CmsSelect
                     value={form.typography.headline.sizeDesktop}
-                    onChange={(e) =>
-                      setNested('typography', 'headline', { ...form.typography.headline, sizeDesktop: e.target.value })
+                    onValueChange={(v) =>
+                      setNested('typography', 'headline', { ...form.typography.headline, sizeDesktop: v })
                     }
-                    className={INPUT_CLASS}
-                  >
-                    <option value="md">Medium</option>
-                    <option value="lg">Large</option>
-                    <option value="xl">Extra Large</option>
-                    <option value="2xl">2XL</option>
-                  </select>
+                    options={[
+                      { value: 'md', label: 'Medium' },
+                      { value: 'lg', label: 'Large' },
+                      { value: 'xl', label: 'Extra Large' },
+                      { value: '2xl', label: '2XL' },
+                    ]}
+                  />
                 </FormField>
                 <FormField label="Headline Mobile Size">
-                  <select
+                  <CmsSelect
                     value={form.typography.headline.sizeMobile}
-                    onChange={(e) =>
-                      setNested('typography', 'headline', { ...form.typography.headline, sizeMobile: e.target.value })
+                    onValueChange={(v) =>
+                      setNested('typography', 'headline', { ...form.typography.headline, sizeMobile: v })
                     }
-                    className={INPUT_CLASS}
-                  >
-                    <option value="sm">Small</option>
-                    <option value="md">Medium</option>
-                    <option value="lg">Large</option>
-                    <option value="xl">Extra Large</option>
-                  </select>
+                    options={[
+                      { value: 'sm', label: 'Small' },
+                      { value: 'md', label: 'Medium' },
+                      { value: 'lg', label: 'Large' },
+                      { value: 'xl', label: 'Extra Large' },
+                    ]}
+                  />
                 </FormField>
                 <FormField label="Headline Weight">
-                  <select
+                  <CmsSelect
                     value={form.typography.headline.weight}
-                    onChange={(e) =>
-                      setNested('typography', 'headline', { ...form.typography.headline, weight: e.target.value })
+                    onValueChange={(v) =>
+                      setNested('typography', 'headline', { ...form.typography.headline, weight: v })
                     }
-                    className={INPUT_CLASS}
-                  >
-                    <option value="normal">Normal</option>
-                    <option value="medium">Medium</option>
-                    <option value="semibold">Semibold</option>
-                    <option value="bold">Bold</option>
-                  </select>
+                    options={[
+                      { value: 'normal', label: 'Normal' },
+                      { value: 'medium', label: 'Medium' },
+                      { value: 'semibold', label: 'Semibold' },
+                      { value: 'bold', label: 'Bold' },
+                    ]}
+                  />
                 </FormField>
               </div>
 
               <CollapsibleAdvanced title="Advanced Typography (Line Height, Tracking, Transform)">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <FormField label="Headline Line Height">
-                    <select
+                    <CmsSelect
                       value={form.typography.headline.lineHeight}
-                      onChange={(e) =>
-                        setNested('typography', 'headline', { ...form.typography.headline, lineHeight: e.target.value })
+                      onValueChange={(v) =>
+                        setNested('typography', 'headline', { ...form.typography.headline, lineHeight: v })
                       }
-                      className={INPUT_CLASS}
-                    >
-                      <option value="tight">Tight</option>
-                      <option value="snug">Snug</option>
-                      <option value="normal">Normal</option>
-                      <option value="relaxed">Relaxed</option>
-                    </select>
+                      options={[
+                        { value: 'tight', label: 'Tight' },
+                        { value: 'snug', label: 'Snug' },
+                        { value: 'normal', label: 'Normal' },
+                        { value: 'relaxed', label: 'Relaxed' },
+                      ]}
+                    />
                   </FormField>
                   <FormField label="Headline Tracking">
-                    <select
+                    <CmsSelect
                       value={form.typography.headline.letterSpacing}
-                      onChange={(e) =>
-                        setNested('typography', 'headline', { ...form.typography.headline, letterSpacing: e.target.value })
+                      onValueChange={(v) =>
+                        setNested('typography', 'headline', { ...form.typography.headline, letterSpacing: v })
                       }
-                      className={INPUT_CLASS}
-                    >
-                      <option value="tight">Tight</option>
-                      <option value="normal">Normal</option>
-                      <option value="wide">Wide</option>
-                    </select>
+                      options={[
+                        { value: 'tight', label: 'Tight' },
+                        { value: 'normal', label: 'Normal' },
+                        { value: 'wide', label: 'Wide' },
+                      ]}
+                    />
                   </FormField>
                   <FormField label="Headline Transform">
-                    <select
+                    <CmsSelect
                       value={form.typography.headline.transform}
-                      onChange={(e) =>
-                        setNested('typography', 'headline', { ...form.typography.headline, transform: e.target.value })
+                      onValueChange={(v) =>
+                        setNested('typography', 'headline', { ...form.typography.headline, transform: v })
                       }
-                      className={INPUT_CLASS}
-                    >
-                      <option value="none">None</option>
-                      <option value="uppercase">Uppercase</option>
-                      <option value="capitalize">Capitalize</option>
-                    </select>
+                      options={[
+                        { value: 'none', label: 'None' },
+                        { value: 'uppercase', label: 'Uppercase' },
+                        { value: 'capitalize', label: 'Capitalize' },
+                      ]}
+                    />
                   </FormField>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <FormField label="Description Desktop">
-                    <select
+                    <CmsSelect
                       value={form.typography.description.sizeDesktop}
-                      onChange={(e) =>
-                        setNested('typography', 'description', { ...form.typography.description, sizeDesktop: e.target.value })
+                      onValueChange={(v) =>
+                        setNested('typography', 'description', { ...form.typography.description, sizeDesktop: v })
                       }
-                      className={INPUT_CLASS}
-                    >
-                      <option value="sm">Small</option>
-                      <option value="md">Medium</option>
-                      <option value="lg">Large</option>
-                    </select>
+                      options={[
+                        { value: 'sm', label: 'Small' },
+                        { value: 'md', label: 'Medium' },
+                        { value: 'lg', label: 'Large' },
+                      ]}
+                    />
                   </FormField>
                   <FormField label="Description Mobile">
-                    <select
+                    <CmsSelect
                       value={form.typography.description.sizeMobile}
-                      onChange={(e) =>
-                        setNested('typography', 'description', { ...form.typography.description, sizeMobile: e.target.value })
+                      onValueChange={(v) =>
+                        setNested('typography', 'description', { ...form.typography.description, sizeMobile: v })
                       }
-                      className={INPUT_CLASS}
-                    >
-                      <option value="xs">XS</option>
-                      <option value="sm">Small</option>
-                      <option value="md">Medium</option>
-                    </select>
+                      options={[
+                        { value: 'xs', label: 'XS' },
+                        { value: 'sm', label: 'Small' },
+                        { value: 'md', label: 'Medium' },
+                      ]}
+                    />
                   </FormField>
                   <FormField label="Eyebrow Size">
-                    <select
+                    <CmsSelect
                       value={form.typography.eyebrow.size}
-                      onChange={(e) =>
-                        setNested('typography', 'eyebrow', { ...form.typography.eyebrow, size: e.target.value })
+                      onValueChange={(v) =>
+                        setNested('typography', 'eyebrow', { ...form.typography.eyebrow, size: v })
                       }
-                      className={INPUT_CLASS}
-                    >
-                      <option value="xs">XS</option>
-                      <option value="sm">Small</option>
-                    </select>
+                      options={[
+                        { value: 'xs', label: 'XS' },
+                        { value: 'sm', label: 'Small' },
+                      ]}
+                    />
                   </FormField>
                 </div>
               </CollapsibleAdvanced>
@@ -1119,20 +1198,28 @@ export default function AdminHeroPage() {
                 <h2 className="text-sm font-semibold text-foreground">Button Styles</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <FormField label="Button Size">
-                    <select value={form.buttons.size} onChange={(e) => setNested('buttons', 'size', e.target.value)} className={INPUT_CLASS}>
-                      <option value="sm">Small</option>
-                      <option value="md">Medium</option>
-                      <option value="lg">Large</option>
-                    </select>
+                    <CmsSelect
+                      value={form.buttons.size}
+                      onValueChange={(v) => setNested('buttons', 'size', v)}
+                      options={[
+                        { value: 'sm', label: 'Small' },
+                        { value: 'md', label: 'Medium' },
+                        { value: 'lg', label: 'Large' },
+                      ]}
+                    />
                   </FormField>
                   <FormField label="Border Radius">
-                    <select value={form.buttons.radius} onChange={(e) => setNested('buttons', 'radius', e.target.value)} className={INPUT_CLASS}>
-                      <option value="none">Square</option>
-                      <option value="sm">Small</option>
-                      <option value="md">Medium</option>
-                      <option value="lg">Large</option>
-                      <option value="full">Pill</option>
-                    </select>
+                    <CmsSelect
+                      value={form.buttons.radius}
+                      onValueChange={(v) => setNested('buttons', 'radius', v)}
+                      options={[
+                        { value: 'none', label: 'Square' },
+                        { value: 'sm', label: 'Small' },
+                        { value: 'md', label: 'Medium' },
+                        { value: 'lg', label: 'Large' },
+                        { value: 'full', label: 'Pill' },
+                      ]}
+                    />
                   </FormField>
                   <FormField label={`Button Gap (${form.buttons.gap}px)`}>
                     <input
@@ -1147,66 +1234,339 @@ export default function AdminHeroPage() {
                   </FormField>
                 </div>
 
-                <CollapsibleAdvanced title="Primary & Secondary Button Colors">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <ColorInput label="Primary Background" value={form.buttons.primary.bg} fallback="#111827" onChange={(v) => setNested('buttons', 'primary', { ...form.buttons.primary, bg: v })} />
-                    <ColorInput label="Primary Text" value={form.buttons.primary.text} fallback="#FFFFFF" onChange={(v) => setNested('buttons', 'primary', { ...form.buttons.primary, text: v })} />
-                    <ColorInput label="Secondary Text" value={form.buttons.secondary.text} fallback="#1F2937" onChange={(v) => setNested('buttons', 'secondary', { ...form.buttons.secondary, text: v })} />
-                    <ColorInput label="Secondary Border" value={form.buttons.secondary.border} fallback="#D1D5DB" onChange={(v) => setNested('buttons', 'secondary', { ...form.buttons.secondary, border: v })} />
-                  </div>
-                </CollapsibleAdvanced>
+                <div className="grid grid-cols-1 gap-4 pt-2 border-t border-border/60">
+                  {[
+                    {
+                      key: 'primary',
+                      title: 'Primary Button',
+                      defaults: { bg: '#111827', text: '#FFFFFF', border: '#111827' },
+                    },
+                    {
+                      key: 'secondary',
+                      title: 'Secondary Button',
+                      defaults: { bg: '#FFFFFF00', text: '#1F2937', border: '#D1D5DB' },
+                    },
+                  ].map(({ key, title, defaults }) => {
+                    const btn = form.buttons[key];
+                    const updateBtn = (patch) =>
+                      setNested('buttons', key, { ...btn, ...patch });
+                    return (
+                      <div
+                        key={key}
+                        className="rounded-xl border border-border bg-muted/20 p-4 space-y-4"
+                      >
+                        <p className="text-xs font-semibold text-foreground">{title}</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <ColorInput
+                            label="Background Color"
+                            value={btn.bg}
+                            fallback={defaults.bg}
+                            onChange={(v) => updateBtn({ bg: v })}
+                          />
+                          <ColorInput
+                            label="Text Color"
+                            value={btn.text}
+                            fallback={defaults.text}
+                            onChange={(v) => updateBtn({ text: v })}
+                          />
+                          <ColorInput
+                            label="Border Color"
+                            value={btn.border}
+                            fallback={defaults.border}
+                            onChange={(v) => updateBtn({ border: v })}
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border/50">
+                          <FormField label="Border Style">
+                            <CmsSelect
+                              value={btn.borderStyle || 'solid'}
+                              onValueChange={(v) => updateBtn({ borderStyle: v })}
+                              options={[
+                                { value: 'none', label: 'None' },
+                                { value: 'solid', label: 'Solid' },
+                                { value: 'dashed', label: 'Dashed' },
+                                { value: 'dotted', label: 'Dotted' },
+                              ]}
+                            />
+                          </FormField>
+                          <FormField label={`Border Width (${btn.borderWidth ?? 1}px)`}>
+                            <div className="flex items-center gap-3">
+                              <input
+                                type="range"
+                                min={0}
+                                max={6}
+                                step={1}
+                                value={btn.borderWidth ?? 1}
+                                disabled={btn.borderStyle === 'none'}
+                                onChange={(e) => updateBtn({ borderWidth: Number(e.target.value) })}
+                                className="flex-1 accent-primary cursor-pointer disabled:opacity-40"
+                              />
+                              <Input
+                                type="number"
+                                min={0}
+                                max={6}
+                                value={btn.borderWidth ?? 1}
+                                disabled={btn.borderStyle === 'none'}
+                                onChange={(e) =>
+                                  updateBtn({
+                                    borderWidth: Math.min(6, Math.max(0, Number(e.target.value) || 0)),
+                                  })
+                                }
+                                className="w-16 h-9 text-center font-mono text-xs"
+                              />
+                            </div>
+                          </FormField>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </Card>
             </>
           )}
 
           {/* TAB 5: LAYOUT & RESPONSIVE */}
-          {activeTab === 'layout' && (
-            <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
-              <h2 className="text-sm font-semibold text-foreground">Layout &amp; Spacing</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FormField label="Horizontal Alignment">
-                  <select value={form.layout.textAlign} onChange={(e) => setNested('layout', 'textAlign', e.target.value)} className={INPUT_CLASS}>
-                    <option value="left">Left</option>
-                    <option value="center">Center</option>
-                    <option value="right">Right</option>
-                  </select>
-                </FormField>
-                <FormField label="Vertical Alignment">
-                  <select value={form.layout.verticalAlign} onChange={(e) => setNested('layout', 'verticalAlign', e.target.value)} className={INPUT_CLASS}>
-                    <option value="top">Top</option>
-                    <option value="center">Center</option>
-                    <option value="bottom">Bottom</option>
-                  </select>
-                </FormField>
-              </div>
+          {activeTab === 'layout' && (() => {
+            const activePos = form.layout.position?.[positionViewport] || {
+              horizontal: form.layout.textAlign || 'left',
+              vertical: form.layout.verticalAlign || 'center',
+              offsetX: 0,
+              offsetY: 0,
+              edgePaddingX: 0,
+            };
+            const updatePosition = (patch) => {
+              const nextViewportPos = { ...activePos, ...patch };
+              setForm((prev) => ({
+                ...prev,
+                layout: {
+                  ...prev.layout,
+                  position: {
+                    ...(prev.layout.position || {}),
+                    [positionViewport]: nextViewportPos,
+                  },
+                },
+              }));
+            };
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border/60">
-                <FormField label={`Desktop Min Height (${form.spacing.minHeightDesktop}vh)`}>
-                  <input type="range" min={40} max={100} value={form.spacing.minHeightDesktop} onChange={(e) => setNested('spacing', 'minHeightDesktop', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
-                </FormField>
-                <FormField label={`Mobile Min Height (${form.spacing.minHeightMobile}vh)`}>
-                  <input type="range" min={40} max={100} value={form.spacing.minHeightMobile} onChange={(e) => setNested('spacing', 'minHeightMobile', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
-                </FormField>
-                <FormField label={`Content Max Width (${form.spacing.contentMaxWidth}px)`}>
-                  <input type="range" min={320} max={1200} step={10} value={form.spacing.contentMaxWidth} onChange={(e) => setNested('spacing', 'contentMaxWidth', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
-                </FormField>
-                <FormField label={`Content Gap (${form.spacing.contentGap}px)`}>
-                  <input type="range" min={8} max={64} step={2} value={form.spacing.contentGap} onChange={(e) => setNested('spacing', 'contentGap', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
-                </FormField>
-              </div>
+            return (
+              <>
+                <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-foreground">Content Position</h2>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Positions the complete Hero content group (eyebrow, headline, description, CTAs &amp; features) together.
+                      </p>
+                    </div>
+                    <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-xs">
+                      {[
+                        { id: 'desktop', label: 'Desktop', icon: Monitor },
+                        { id: 'mobile', label: 'Mobile', icon: Smartphone },
+                      ].map(({ id, label, icon: Icon }) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            setPositionViewport(id);
+                            setPreviewMode(id);
+                          }}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded font-medium cursor-pointer ${
+                            positionViewport === id
+                              ? 'bg-primary text-primary-foreground'
+                              : 'text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          <Icon size={12} /> {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-              <CollapsibleAdvanced title="Vertical Padding (Desktop & Mobile)">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <FormField label={`Desktop Padding Y (${form.spacing.paddingYDesktop}px)`}>
-                    <input type="range" min={16} max={200} step={4} value={form.spacing.paddingYDesktop} onChange={(e) => setNested('spacing', 'paddingYDesktop', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
-                  </FormField>
-                  <FormField label={`Mobile Padding Y (${form.spacing.paddingYMobile}px)`}>
-                    <input type="range" min={16} max={160} step={4} value={form.spacing.paddingYMobile} onChange={(e) => setNested('spacing', 'paddingYMobile', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
-                  </FormField>
-                </div>
-              </CollapsibleAdvanced>
-            </Card>
-          )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField label="Horizontal Position">
+                      <CmsSelect
+                        value={activePos.horizontal}
+                        onValueChange={(v) => updatePosition({ horizontal: v })}
+                        options={[
+                          { value: 'left', label: 'Left' },
+                          { value: 'center', label: 'Center' },
+                          { value: 'right', label: 'Right' },
+                          { value: 'custom', label: 'Custom Offset (X)' },
+                        ]}
+                      />
+                    </FormField>
+                    <FormField label="Vertical Position">
+                      <CmsSelect
+                        value={activePos.vertical}
+                        onValueChange={(v) => updatePosition({ vertical: v })}
+                        options={[
+                          { value: 'top', label: 'Top' },
+                          { value: 'center', label: 'Center' },
+                          { value: 'bottom', label: 'Bottom' },
+                          { value: 'custom', label: 'Custom Offset (Y)' },
+                        ]}
+                      />
+                    </FormField>
+                  </div>
+
+                  {(activePos.horizontal === 'custom' || activePos.vertical === 'custom') && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-border bg-muted/20 p-4">
+                      {activePos.horizontal === 'custom' && (
+                        <FormField label={`Horizontal Offset X (${activePos.offsetX}%)`}>
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="range"
+                              min={-35}
+                              max={35}
+                              step={1}
+                              value={activePos.offsetX}
+                              onChange={(e) => updatePosition({ offsetX: Number(e.target.value) })}
+                              className="flex-1 accent-primary cursor-pointer"
+                            />
+                            <Input
+                              type="number"
+                              min={-35}
+                              max={35}
+                              value={activePos.offsetX}
+                              onChange={(e) =>
+                                updatePosition({
+                                  offsetX: Math.min(35, Math.max(-35, Number(e.target.value) || 0)),
+                                })
+                              }
+                              className="w-16 h-9 text-center font-mono text-xs"
+                            />
+                          </div>
+                        </FormField>
+                      )}
+                      {activePos.vertical === 'custom' && (
+                        <FormField label={`Vertical Offset Y (${activePos.offsetY}%)`}>
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="range"
+                              min={-35}
+                              max={35}
+                              step={1}
+                              value={activePos.offsetY}
+                              onChange={(e) => updatePosition({ offsetY: Number(e.target.value) })}
+                              className="flex-1 accent-primary cursor-pointer"
+                            />
+                            <Input
+                              type="number"
+                              min={-35}
+                              max={35}
+                              value={activePos.offsetY}
+                              onChange={(e) =>
+                                updatePosition({
+                                  offsetY: Math.min(35, Math.max(-35, Number(e.target.value) || 0)),
+                                })
+                              }
+                              className="w-16 h-9 text-center font-mono text-xs"
+                            />
+                          </div>
+                        </FormField>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border/60">
+                    <FormField label="Text &amp; CTA Alignment">
+                      <CmsSelect
+                        value={form.layout.textAlign}
+                        onValueChange={(v) => setNested('layout', 'textAlign', v)}
+                        options={[
+                          { value: 'left', label: 'Left' },
+                          { value: 'center', label: 'Center' },
+                          { value: 'right', label: 'Right' },
+                        ]}
+                      />
+                    </FormField>
+                    <FormField label={`Safe Edge Spacing (${activePos.edgePaddingX}px)`} hint="0 uses default responsive container padding.">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="range"
+                          min={0}
+                          max={160}
+                          step={4}
+                          value={activePos.edgePaddingX}
+                          onChange={(e) => updatePosition({ edgePaddingX: Number(e.target.value) })}
+                          className="flex-1 accent-primary cursor-pointer"
+                        />
+                        <Input
+                          type="number"
+                          min={0}
+                          max={160}
+                          value={activePos.edgePaddingX}
+                          onChange={(e) =>
+                            updatePosition({
+                              edgePaddingX: Math.min(160, Math.max(0, Number(e.target.value) || 0)),
+                            })
+                          }
+                          className="w-16 h-9 text-center font-mono text-xs"
+                        />
+                      </div>
+                    </FormField>
+                  </div>
+                </Card>
+
+                <Card className="p-5 sm:p-6 border-border bg-card space-y-5">
+                  <h2 className="text-sm font-semibold text-foreground">Dimensions &amp; Spacing</h2>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField label={`Content Container Width (${form.spacing.contentWidth}%)`}>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="range"
+                          min={40}
+                          max={100}
+                          step={2}
+                          value={form.spacing.contentWidth}
+                          onChange={(e) => setNested('spacing', 'contentWidth', Number(e.target.value))}
+                          className="flex-1 accent-primary cursor-pointer"
+                        />
+                        <Input
+                          type="number"
+                          min={40}
+                          max={100}
+                          value={form.spacing.contentWidth}
+                          onChange={(e) =>
+                            setNested(
+                              'spacing',
+                              'contentWidth',
+                              Math.min(100, Math.max(40, Number(e.target.value) || 100))
+                            )
+                          }
+                          className="w-16 h-9 text-center font-mono text-xs"
+                        />
+                      </div>
+                    </FormField>
+                    <FormField label={`Content Max Width (${form.spacing.contentMaxWidth}px)`}>
+                      <input type="range" min={320} max={1200} step={10} value={form.spacing.contentMaxWidth} onChange={(e) => setNested('spacing', 'contentMaxWidth', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                    </FormField>
+                    <FormField label={`Desktop Min Height (${form.spacing.minHeightDesktop}vh)`}>
+                      <input type="range" min={40} max={100} value={form.spacing.minHeightDesktop} onChange={(e) => setNested('spacing', 'minHeightDesktop', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                    </FormField>
+                    <FormField label={`Mobile Min Height (${form.spacing.minHeightMobile}vh)`}>
+                      <input type="range" min={40} max={100} value={form.spacing.minHeightMobile} onChange={(e) => setNested('spacing', 'minHeightMobile', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                    </FormField>
+                    <FormField label={`Content Gap (${form.spacing.contentGap}px)`}>
+                      <input type="range" min={8} max={64} step={2} value={form.spacing.contentGap} onChange={(e) => setNested('spacing', 'contentGap', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                    </FormField>
+                  </div>
+
+                  <CollapsibleAdvanced title="Vertical Padding (Desktop & Mobile)">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <FormField label={`Desktop Padding Y (${form.spacing.paddingYDesktop}px)`}>
+                        <input type="range" min={16} max={200} step={4} value={form.spacing.paddingYDesktop} onChange={(e) => setNested('spacing', 'paddingYDesktop', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                      </FormField>
+                      <FormField label={`Mobile Padding Y (${form.spacing.paddingYMobile}px)`}>
+                        <input type="range" min={16} max={160} step={4} value={form.spacing.paddingYMobile} onChange={(e) => setNested('spacing', 'paddingYMobile', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />
+                      </FormField>
+                    </div>
+                  </CollapsibleAdvanced>
+                </Card>
+              </>
+            );
+          })()}
 
           {/* TAB 6: MOTION & VISIBILITY */}
           {activeTab === 'motion' && (
@@ -1226,12 +1586,16 @@ export default function AdminHeroPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <FormField label="Animation Preset">
-                    <select value={form.animation.preset} onChange={(e) => setNested('animation', 'preset', e.target.value)} className={INPUT_CLASS}>
-                      <option value="none">None</option>
-                      <option value="fade">Fade</option>
-                      <option value="slideUp">Slide Up</option>
-                      <option value="zoom">Zoom</option>
-                    </select>
+                    <CmsSelect
+                      value={form.animation.preset}
+                      onValueChange={(v) => setNested('animation', 'preset', v)}
+                      options={[
+                        { value: 'none', label: 'None' },
+                        { value: 'fade', label: 'Fade' },
+                        { value: 'slideUp', label: 'Slide Up' },
+                        { value: 'zoom', label: 'Zoom' },
+                      ]}
+                    />
                   </FormField>
                   <FormField label={`Duration (${form.animation.durationMs}ms)`}>
                     <input type="range" min={100} max={1500} step={50} value={form.animation.durationMs} onChange={(e) => setNested('animation', 'durationMs', Number(e.target.value))} className="w-full accent-primary cursor-pointer" />

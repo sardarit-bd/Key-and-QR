@@ -18,6 +18,7 @@ import {
   resolveHeroColors,
   resolveHeroButtons,
   resolveHeroSpacing,
+  resolveHeroPosition,
   resolveHeroAnimation,
   resolveHeroMediaPresentation,
   getFontFamilyCss,
@@ -126,6 +127,7 @@ export default function HeroRenderer({
   const colors = resolveHeroColors(config);
   const buttons = resolveHeroButtons(config);
   const spacing = resolveHeroSpacing(config);
+  const position = resolveHeroPosition(config, isMobile);
   const animation = resolveHeroAnimation(config);
 
   const features = (Array.isArray(config?.features) && config.features.length > 0
@@ -181,17 +183,24 @@ export default function HeroRenderer({
   };
 
   const verticalAlignClass =
-    layout.verticalAlign === 'top'
+    position.vertical === 'top'
       ? 'items-start'
-      : layout.verticalAlign === 'bottom'
+      : position.vertical === 'bottom'
       ? 'items-end'
       : 'items-center';
 
+  const horizontalPositionClass =
+    position.horizontal === 'center' || position.horizontal === 'custom'
+      ? 'mx-auto'
+      : position.horizontal === 'right'
+      ? 'ml-auto'
+      : 'mr-auto';
+
   const contentBoxAlignClass =
     layout.textAlign === 'center'
-      ? 'mx-auto text-center items-center'
+      ? 'text-center items-center'
       : layout.textAlign === 'right'
-      ? 'ml-auto text-right items-end'
+      ? 'text-right items-end'
       : 'text-left items-start';
 
   const ctaJustifyClass =
@@ -200,6 +209,26 @@ export default function HeroRenderer({
       : layout.textAlign === 'right'
       ? 'justify-end'
       : 'justify-start';
+
+  const hasCustomOffset = position.translateX !== 0 || position.translateY !== 0;
+  const contentGroupStyle = {
+    width: `${spacing.contentWidth}%`,
+    ...(isPreview ? {} : { maxWidth: `${spacing.contentMaxWidth}px` }),
+    ...(hasCustomOffset
+      ? { transform: `translate(${position.translateX}%, ${position.translateY}%)` }
+      : {}),
+  };
+
+  const buildButtonInlineStyle = (btn) => {
+    const isNone = btn.borderStyle === 'none' || btn.borderWidth === 0;
+    return {
+      backgroundColor: btn.bg,
+      color: btn.text,
+      borderColor: isNone ? 'transparent' : btn.border,
+      borderWidth: isNone ? '0px' : `${btn.borderWidth}px`,
+      borderStyle: isNone ? 'none' : btn.borderStyle,
+    };
+  };
 
   const shouldRenderVideo = media.isVideo && !prefersReducedMotion && !videoFailed;
   const displayImageUrl = shouldRenderVideo ? media.posterUrl : media.url;
@@ -303,16 +332,27 @@ export default function HeroRenderer({
         }`}
         style={
           isPreview
-            ? undefined
+            ? position.edgePaddingX > 0
+              ? {
+                  paddingLeft: `${Math.round(position.edgePaddingX * 0.25) + 20}px`,
+                  paddingRight: `${Math.round(position.edgePaddingX * 0.25) + 20}px`,
+                }
+              : undefined
             : {
                 paddingTop: `${isMobile ? spacing.paddingYMobile : spacing.paddingYDesktop}px`,
                 paddingBottom: `${isMobile ? spacing.paddingYMobile : spacing.paddingYDesktop}px`,
+                ...(position.edgePaddingX > 0
+                  ? {
+                      paddingLeft: `${position.edgePaddingX}px`,
+                      paddingRight: `${position.edgePaddingX}px`,
+                    }
+                  : {}),
               }
         }
       >
         <div
-          className={`w-full flex flex-col ${contentBoxAlignClass}`}
-          style={isPreview ? undefined : { maxWidth: `${spacing.contentMaxWidth}px` }}
+          className={`flex flex-col transition-transform duration-200 ${horizontalPositionClass} ${contentBoxAlignClass}`}
+          style={contentGroupStyle}
         >
           <motion.div
             className="w-full flex flex-col"
@@ -370,24 +410,16 @@ export default function HeroRenderer({
             >
               {isPreview ? (
                 <span
-                  style={{
-                    backgroundColor: buttons.primary.bg,
-                    color: buttons.primary.text,
-                    borderColor: buttons.primary.border,
-                  }}
-                  className={`border font-medium text-center ${buttonSizeClass} ${buttonRadiusClass}`}
+                  style={buildButtonInlineStyle(buttons.primary)}
+                  className={`font-medium text-center ${buttonSizeClass} ${buttonRadiusClass}`}
                 >
                   {primaryLabel}
                 </span>
               ) : (
                 <Link
                   href={primaryHref}
-                  style={{
-                    backgroundColor: buttons.primary.bg,
-                    color: buttons.primary.text,
-                    borderColor: buttons.primary.border,
-                  }}
-                  className={`border font-medium tracking-wide transition-all duration-300 hover:opacity-90 hover:shadow-xl text-center active:scale-[0.98] ${buttonSizeClass} ${buttonRadiusClass}`}
+                  style={buildButtonInlineStyle(buttons.primary)}
+                  className={`font-medium tracking-wide transition-all duration-300 hover:opacity-90 hover:shadow-xl text-center active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${buttonSizeClass} ${buttonRadiusClass}`}
                 >
                   {primaryLabel}
                 </Link>
@@ -396,24 +428,16 @@ export default function HeroRenderer({
               {visibility.showSecondaryCta && secondaryLabel && (
                 isPreview ? (
                   <span
-                    style={{
-                      backgroundColor: buttons.secondary.bg,
-                      color: buttons.secondary.text,
-                      borderColor: buttons.secondary.border,
-                    }}
-                    className={`border font-medium text-center backdrop-blur-sm ${buttonSizeClass} ${buttonRadiusClass}`}
+                    style={buildButtonInlineStyle(buttons.secondary)}
+                    className={`font-medium text-center backdrop-blur-sm ${buttonSizeClass} ${buttonRadiusClass}`}
                   >
                     {secondaryLabel}
                   </span>
                 ) : (
                   <Link
                     href={secondaryHref}
-                    style={{
-                      backgroundColor: buttons.secondary.bg,
-                      color: buttons.secondary.text,
-                      borderColor: buttons.secondary.border,
-                    }}
-                    className={`border font-medium tracking-wide transition-all duration-300 hover:opacity-90 text-center backdrop-blur-sm active:scale-[0.98] ${buttonSizeClass} ${buttonRadiusClass}`}
+                    style={buildButtonInlineStyle(buttons.secondary)}
+                    className={`font-medium tracking-wide transition-all duration-300 hover:opacity-90 text-center backdrop-blur-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${buttonSizeClass} ${buttonRadiusClass}`}
                   >
                     {secondaryLabel}
                   </Link>

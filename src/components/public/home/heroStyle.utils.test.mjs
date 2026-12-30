@@ -69,3 +69,64 @@ test('Font family CSS resolver maps presets safely', () => {
   assert.match(getFontFamilyCss('cormorant'), /cormorant/i);
   assert.match(getFontFamilyCss('inter'), /font-sans/i);
 });
+
+
+import { resolveHeroPosition } from './heroStyle.utils.js';
+
+test('Phase C3.2: Button borderWidth and borderStyle resolve independently with safe defaults and clamping', () => {
+  const defaults = resolveHeroButtons({});
+  assert.equal(defaults.primary.borderWidth, 1);
+  assert.equal(defaults.primary.borderStyle, 'solid');
+  assert.equal(defaults.secondary.borderWidth, 1);
+  assert.equal(defaults.secondary.borderStyle, 'solid');
+
+  const custom = resolveHeroButtons({
+    buttons: {
+      primary: { border: '#C8A06B', borderWidth: 3, borderStyle: 'dashed' },
+      secondary: { border: '#111827', borderWidth: 99, borderStyle: 'invalid' },
+    },
+  });
+  assert.equal(custom.primary.border, '#C8A06B');
+  assert.equal(custom.primary.borderWidth, 3);
+  assert.equal(custom.primary.borderStyle, 'dashed');
+  assert.equal(custom.secondary.borderWidth, 6);
+  assert.equal(custom.secondary.borderStyle, 'solid');
+});
+
+test('Phase C3.2: resolveHeroPosition falls back to legacy textAlign/verticalAlign and supports independent desktop/mobile custom offsets', () => {
+  const legacy = { layout: { textAlign: 'right', verticalAlign: 'bottom' } };
+  assert.deepEqual(resolveHeroPosition(legacy, false), {
+    horizontal: 'right',
+    vertical: 'bottom',
+    offsetX: 0,
+    offsetY: 0,
+    edgePaddingX: 0,
+    translateX: 0,
+    translateY: 0,
+  });
+
+  const configured = {
+    layout: {
+      textAlign: 'left',
+      verticalAlign: 'center',
+      position: {
+        desktop: { horizontal: 'custom', vertical: 'custom', offsetX: 15, offsetY: -12, edgePaddingX: 64 },
+        mobile: { horizontal: 'center', vertical: 'bottom', offsetX: 25, offsetY: 10, edgePaddingX: 12 },
+      },
+    },
+  };
+
+  const desk = resolveHeroPosition(configured, false);
+  assert.equal(desk.horizontal, 'custom');
+  assert.equal(desk.vertical, 'custom');
+  assert.equal(desk.translateX, 15);
+  assert.equal(desk.translateY, -12);
+  assert.equal(desk.edgePaddingX, 64);
+
+  const mob = resolveHeroPosition(configured, true);
+  assert.equal(mob.horizontal, 'center');
+  assert.equal(mob.vertical, 'bottom');
+  assert.equal(mob.translateX, 0);
+  assert.equal(mob.translateY, 0);
+  assert.equal(mob.edgePaddingX, 12);
+});

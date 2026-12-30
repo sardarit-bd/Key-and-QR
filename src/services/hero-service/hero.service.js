@@ -55,8 +55,9 @@ export const heroService = {
    * PUT /hero/draft
    */
   saveHeroDraft: async (payload, expectedVersion = null) => {
-    const headers = expectedVersion != null ? { 'x-hero-version': String(expectedVersion) } : {};
-    const response = await api.put('/hero/draft', payload, { headers });
+    const body =
+      expectedVersion != null ? { ...payload, expectedVersion: Number(expectedVersion) } : payload;
+    const response = await api.put('/hero/draft', body);
     return response.data;
   },
 
