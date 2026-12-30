@@ -198,6 +198,36 @@ export const heroService = {
   },
 
   /**
+   * Shop Banner Draft, Publish & Reset workflow (Phase 4B)
+   */
+  getShopHeroDraft: async () => {
+    const response = await api.get('/hero/shop-hero/draft');
+    return response.data;
+  },
+
+  saveShopHeroDraft: async (payload, expectedVersion = null) => {
+    const body =
+      expectedVersion != null ? { ...payload, expectedVersion: Number(expectedVersion) } : payload;
+    const response = await api.put('/hero/shop-hero/draft', body);
+    return response.data;
+  },
+
+  publishShopHeroDraft: async () => {
+    const response = await api.post('/hero/shop-hero/publish');
+    return response.data;
+  },
+
+  resetShopHeroDraft: async () => {
+    const response = await api.post('/hero/shop-hero/draft/reset');
+    return response.data;
+  },
+
+  resetShopHeroToDefaults: async () => {
+    const response = await api.post('/hero/shop-hero/draft/reset-defaults');
+    return response.data;
+  },
+
+  /**
    * Upload a new hero image (admin only).
    * POST /hero/upload-image → { url, publicId }
    */

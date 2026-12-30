@@ -12,6 +12,7 @@ export const HERO_KEYS = {
   howItWorksPage: ['hero', 'how-it-works-page'],
   howItWorksPageDraft: ['hero', 'how-it-works-page', 'draft'],
   shop: ['hero', 'shop'],
+  shopDraft: ['hero', 'shop', 'draft'],
   announcement: ['hero', 'announcement-banner'],
 };
 
@@ -383,6 +384,73 @@ export function useUpdateShopHero() {
       return res?.data || res;
     },
     onSettled: invalidate,
+  });
+}
+
+export function useShopHeroDraft(enabled = true) {
+  return useQuery({
+    queryKey: HERO_KEYS.shopDraft,
+    queryFn: async () => {
+      const res = await heroService.getShopHeroDraft();
+      return res?.data || null;
+    },
+    enabled,
+    staleTime: 30 * 1000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useSaveShopHeroDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ payload, expectedVersion }) => {
+      const res = await heroService.saveShopHeroDraft(payload, expectedVersion);
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.shopDraft, data);
+    },
+  });
+}
+
+export function usePublishShopHeroDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.publishShopHeroDraft();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.shopDraft, data);
+      queryClient.invalidateQueries({ queryKey: HERO_KEYS.shop });
+    },
+  });
+}
+
+export function useResetShopHeroDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.resetShopHeroDraft();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.shopDraft, data);
+    },
+  });
+}
+
+export function useResetShopHeroToDefaults() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await heroService.resetShopHeroToDefaults();
+      return res?.data || res;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(HERO_KEYS.shopDraft, data);
+    },
   });
 }
 
