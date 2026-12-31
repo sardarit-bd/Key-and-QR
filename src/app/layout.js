@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { Inter, Cormorant_Garamond, Playfair_Display } from "next/font/google";
 import { Providers } from "@/providers/Providers";
+import { BRAND } from "@/config/brand";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -31,12 +32,51 @@ export const viewport = {
 };
 
 export const metadata = {
-  title: "QKey - Your Gateway to Digital Solutions",
-  description:
-    "Discover QKey, your ultimate destination for cutting-edge digital solutions. Explore our innovative products and services designed to elevate your business in the digital age.",
-  icons: {
-    icon: "/favicon.png",
+  metadataBase: new URL(BRAND.url),
+  applicationName: BRAND.name,
+  title: {
+    default: `${BRAND.name} — Physical NFC & QR Daily Inspiration Tags`,
+    template: `%s | ${BRAND.name}`,
   },
+  description: BRAND.defaultDescription,
+  openGraph: {
+    type: "website",
+    siteName: BRAND.name,
+    url: BRAND.url,
+    title: `${BRAND.name} — Physical NFC & QR Daily Inspiration Tags`,
+    description: BRAND.defaultDescription,
+    images: [
+      {
+        url: BRAND.logoPath,
+        alt: `${BRAND.name} Logo`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${BRAND.name} — Physical NFC & QR Daily Inspiration Tags`,
+    description: BRAND.defaultDescription,
+    images: [BRAND.logoPath],
+  },
+  icons: {
+    icon: BRAND.faviconPath,
+  },
+  manifest: "/manifest.webmanifest",
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: BRAND.name,
+  url: BRAND.url,
+  logo: `${BRAND.url}${BRAND.logoPath}`,
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: BRAND.name,
+  url: BRAND.url,
 };
 
 const themeScript = `
@@ -105,6 +145,14 @@ export default function RootLayout({ children }) {
         <script
           id="theme-initializer"
           dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
       </head>
       <body

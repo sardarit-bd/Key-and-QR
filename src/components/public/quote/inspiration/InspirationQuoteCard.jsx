@@ -111,7 +111,7 @@ export default function InspirationQuoteCard({ quote, view = 'grid' }) {
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 text-sm font-medium text-foreground">&ldquo;{quote.text}&rdquo;</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-foreground-tertiary">{quote.author || 'InspireTag'}</span>
+              <span className="text-xs text-foreground-tertiary">{quote.author || 'MyInspireTag'}</span>
               <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`}>
                 {categoryLabel}
               </span>
@@ -181,7 +181,7 @@ export default function InspirationQuoteCard({ quote, view = 'grid' }) {
             <div className="w-full h-full flex flex-col justify-between p-6 bg-gradient-to-br from-background-secondary via-background to-background-tertiary">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-foreground-tertiary">
-                  {quote.author || 'InspireTag'}
+                  {quote.author || 'MyInspireTag'}
                 </span>
                 <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${chip.border} ${chip.bg} ${chip.text} ${chip.lightText}`}>
                   {categoryLabel}

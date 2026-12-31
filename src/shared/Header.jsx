@@ -140,7 +140,7 @@ export default function Header() {
             <div className="relative w-[150px] h-[60px]">
               <Image
                 src="/logo/MyInspireTag-Logo.png"
-                alt="Brand Logo"
+                alt="MyInspireTag Logo"
                 fill
                 sizes="150px"
                 className="object-contain object-left"
@@ -308,7 +308,7 @@ export default function Header() {
                   <SheetTitle className="hidden">Menu</SheetTitle>
                   <Image
                     src="/logo/MyInspireTag-Logo.png"
-                    alt="Logo"
+                    alt="MyInspireTag Logo"
                     width={100}
                     height={50}
                     className="h-auto w-[100px] object-contain"
@@ -467,7 +467,7 @@ export default function Header() {
             <Link href="/" className="flex items-center justify-center">
               <Image
                 src="/logo/MyInspireTag-Logo.png"
-                alt="Brand Logo"
+                alt="MyInspireTag Logo"
                 width={120}
                 height={45}
                 priority

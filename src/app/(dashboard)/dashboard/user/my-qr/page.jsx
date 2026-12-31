@@ -99,7 +99,7 @@ export default function MyQRPage() {
       return;
     }
     const link = document.createElement('a');
-    link.download = `InspireTag-QR-${tagCode}.png`;
+    link.download = `MyInspireTag-QR-${tagCode}.png`;
     link.href = canvas.toDataURL('image/png');
     document.body.appendChild(link);
     link.click();

@@ -39,7 +39,7 @@ export const getBackgroundImage = (category, customImage) => {
 };
 
 export const formatQuoteForShare = (quote, author) => {
-  return `"${quote}" — ${author || 'InspireTag'}`;
+  return `"${quote}" — ${author || 'MyInspireTag'}`;
 };
 
 export const isQuoteValid = (quote) => {

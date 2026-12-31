@@ -1,13 +1,13 @@
 export const DEFAULT_RETURN_POLICY = {
   title: "Return & Refund Policy",
   intro:
-    "We want you to love your myInspireTag. If it isn't right for you, you may request a return within 30 days of delivery.",
+    "We want you to love your MyInspireTag. If it isn't right for you, you may request a return within 30 days of delivery.",
   sections: [
     {
       heading: "Return eligibility",
       paragraphs: [
         "Products must be returned in good physical condition, including all original components.",
-        "Both activated and unactivated myInspireTag products are eligible for returns.",
+        "Both activated and unactivated MyInspireTag products are eligible for returns.",
         "For personalized gift orders, the additional $5 personalization fee is non-refundable for change-of-mind returns once the personalization service has been completed, except where required by applicable law.",
         "Defective, damaged upon delivery or incorrectly delivered products are eligible for an appropriate refund or replacement.",
         "Products damaged through customer misuse, unauthorized modification or improper handling are not eligible for change-of-mind returns.",

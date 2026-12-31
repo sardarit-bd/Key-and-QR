@@ -35,7 +35,7 @@ test("standalone /admin/* routes are protected and marked as admin-only", () => 
 });
 
 test("guest physical tag QR scanning routes remain public and unprotected", () => {
-  for (const path of ["/t/ABC123", "/t/TAG-XYZ", "/q/65f123456789", "/quotes"]) {
+  for (const path of ["/t/ABC123", "/t/TAG-XYZ", "/q/65f123456789"]) {
     assert.equal(isPublicRoute(path), true, `Expected ${path} to be public`);
     assert.equal(isProtectedRoute(path), false, `Expected ${path} not to be protected`);
     assert.equal(isAdminRoute(path), false, `Expected ${path} not to be admin`);

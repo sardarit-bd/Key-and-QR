@@ -21,7 +21,7 @@ export default function InvalidQrScreen({ tagCode }) {
         </h1>
 
         <p className="text-neutral-400 mb-5 text-xs sm:text-sm font-light leading-relaxed">
-          We couldn&apos;t find a valid InspireTag for this QR code. It may have been mistyped or does not exist.
+          We couldn&apos;t find a valid MyInspireTag for this QR code. It may have been mistyped or does not exist.
         </p>
 
         {tagCode && (

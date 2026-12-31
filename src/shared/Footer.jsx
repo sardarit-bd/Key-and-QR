@@ -67,7 +67,7 @@ export default function Footer() {
  <div className="flex items-center gap-3 mb-6">
  <Image
  src="/logo/MyInspireTag-Logo.png"
- alt="InspireTag Logo"
+ alt="MyInspireTag Logo"
  width={150}
  height={80}
  className="h-auto w-[150px] object-contain"

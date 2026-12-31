@@ -53,7 +53,7 @@ export default function ReturnPolicyView() {
       <div className="max-w-3xl mx-auto">
         <div className="mb-10 border-b border-border pb-8">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-foreground-tertiary mb-3">
-            myInspireTag
+            MyInspireTag
           </p>
           <h1
             className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground"

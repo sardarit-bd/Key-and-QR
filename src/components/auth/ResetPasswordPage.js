@@ -124,7 +124,7 @@ function ResetPasswordPageContent() {
                 <Link href="/" className="block hover:opacity-80 transition-opacity duration-200">
                     <Image
                         src="/logo/MyInspireTag-Logo.png"
-                        alt="QKey Logo"
+                        alt="MyInspireTag Logo"
                         width={140}
                         height={50}
                         className="w-[100px] sm:w-[120px] md:w-[140px] h-auto object-contain"

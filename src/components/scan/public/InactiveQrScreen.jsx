@@ -21,7 +21,7 @@ export default function InactiveQrScreen({ tagCode }) {
         </h1>
 
         <p className="text-neutral-400 mb-5 text-xs sm:text-sm font-light leading-relaxed">
-          This InspireTag isn&apos;t ready to be scanned right now. It may be inactive or still waiting to be set up.
+          This MyInspireTag isn&apos;t ready to be scanned right now. It may be inactive or still waiting to be set up.
         </p>
 
         {tagCode && (

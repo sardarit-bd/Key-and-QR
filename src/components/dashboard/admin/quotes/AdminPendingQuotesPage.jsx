@@ -376,7 +376,7 @@ export default function AdminPendingQuotesPage({ defaultStatus = '', title = 'Pe
                 <div className="max-h-44 overflow-y-auto pr-2 [scrollbar-width:thin]">
                   <p className="text-base text-foreground italic leading-relaxed break-words whitespace-pre-wrap">&ldquo;{viewQuote.text}&rdquo;</p>
                 </div>
-                <p className="text-sm text-foreground-tertiary mt-2 shrink-0">— {viewQuote.author || 'InspireTag'}</p>
+                <p className="text-sm text-foreground-tertiary mt-2 shrink-0">— {viewQuote.author || 'MyInspireTag'}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
