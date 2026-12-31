@@ -2,6 +2,13 @@ import ShopGrid from "@/components/public/shop/Products";
 import { HydrationBoundary, dehydrate, QueryClient } from "@tanstack/react-query";
 import { productKeys } from "@/hooks/product-service/useProducts";
 import productService from "@/services/product-service/product.service";
+import { BRAND, buildPageMetadata } from "@/config/brand";
+
+export const metadata = buildPageMetadata({
+    title: "Shop NFC & QR Inspiration Tags",
+    description: `Browse physical ${BRAND.name} NFC and QR tags, keepsakes, and giftable designs for daily inspiration.`,
+    path: "/shop",
+});
 
 
 export default async function ShopPage() {

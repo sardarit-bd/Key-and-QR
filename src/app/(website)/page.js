@@ -7,6 +7,13 @@ import { productKeys } from "@/hooks/product-service/useProducts";
 import productService from "@/services/product-service/product.service";
 import heroService from "@/services/hero-service/hero.service";
 import { HydrationBoundary, dehydrate, QueryClient } from "@tanstack/react-query";
+import { BRAND, buildPageMetadata } from "@/config/brand";
+
+export const metadata = buildPageMetadata({
+    absoluteTitle: `${BRAND.name} — Physical NFC & QR Daily Inspiration Tags`,
+    description: BRAND.defaultDescription,
+    path: "/",
+});
 
 export default async function HomePage() {
     const queryClient = new QueryClient();

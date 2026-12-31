@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Sparkles, ShoppingBag, ArrowRight } from "lucide-react";
 import PublicQuoteView from "@/components/public/quote/PublicQuoteView";
 import { getApiBaseUrl } from "@/lib/config/api.config";
+import { BRAND, getCanonicalUrl } from "@/config/brand";
 
 const API_BASE_URL = getApiBaseUrl();
 
@@ -28,29 +29,34 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const quote = await getPublicQuote(id);
 
+  const canonical = getCanonicalUrl(`/q/${id}`);
+
   if (!quote) {
     return {
-      title: "Inspiration | MyInspireTag",
-      description: "Discover daily inspiration and uplifting messages with MyInspireTag.",
+      title: "Inspiration",
+      description: `Discover daily inspiration and uplifting messages with ${BRAND.name}.`,
+      alternates: { canonical },
     };
   }
 
   const quoteText = quote.text || "Daily Inspiration";
-  const author = quote.author && quote.author !== "InspireTag" ? quote.author : "MyInspireTag";
+  const author = quote.author && quote.author !== "InspireTag" ? quote.author : BRAND.name;
   const artworkUrl =
     quote.renderedImages?.desktop?.url ||
     quote.renderedImages?.mobile?.url ||
     (typeof quote.image === "string" ? quote.image : quote.image?.url) ||
-    "/logo/MyInspireTag-Logo.png";
+    BRAND.logoPath;
 
   const cleanTitle = `"${quoteText.length > 70 ? quoteText.slice(0, 67) + "..." : quoteText}" — ${author}`;
 
   return {
-    title: `${cleanTitle} | MyInspireTag`,
-    description: `"${quoteText}" — ${author}. Receive and share daily inspirational messages with MyInspireTag.`,
+    title: cleanTitle,
+    description: `"${quoteText}" — ${author}. Receive and share daily inspirational messages with ${BRAND.name}.`,
+    alternates: { canonical },
     openGraph: {
+      url: canonical,
       title: cleanTitle,
-      description: `Daily Inspiration from MyInspireTag: "${quoteText}"`,
+      description: `Daily Inspiration from ${BRAND.name}: "${quoteText}"`,
       type: "article",
       images: [
         {

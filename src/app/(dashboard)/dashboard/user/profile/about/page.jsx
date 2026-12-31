@@ -13,18 +13,18 @@ export default function AboutPage() {
         </Link>
         <div className="flex items-center gap-3 mb-6">
           <Info size={24} className="text-accent" />
-          <h1 className="text-2xl font-bold text-foreground">About InspireTag</h1>
+          <h1 className="text-2xl font-bold text-foreground">About MyInspireTag</h1>
         </div>
         <div className="bg-card border border-border rounded-xl p-6">
           <p className="text-foreground-secondary leading-relaxed">
-            InspireTag is a physical NFC/QR Tag product that delivers daily inspirational quotes.
+            MyInspireTag is a physical NFC/QR Tag product that delivers daily inspirational quotes.
             Scan your tag to receive a personalized quote, save favorites, and explore categories
             that resonate with you.
           </p>
           <div className="mt-6 pt-6 border-t border-border flex items-center justify-center gap-2 text-foreground-tertiary text-sm">
             <span>Made with</span>
             <Heart size={14} className="text-red-400 fill-current" />
-            <span>by InspireTag Team</span>
+            <span>by MyInspireTag Team</span>
           </div>
         </div>
       </div>

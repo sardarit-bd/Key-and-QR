@@ -318,7 +318,7 @@ export default function AdminQuotesPage() {
     try {
       await api.post('/quotes', {
         text: `${quote.text} (Copy)`,
-        author: quote.author || 'InspireTag',
+        author: quote.author || 'MyInspireTag',
         category: quote.category || 'love',
         editorData: quote.editorData || null,
       });
