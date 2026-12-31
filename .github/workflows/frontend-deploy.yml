@@ -62,9 +62,31 @@ jobs:
             exit 1
           fi
 
-          if ! printf '%s\n' "$VPS_HOST_KEY" | grep -q 'ssh-ed25519 '; then
-            echo "Error: VPS_HOST_KEY does not contain a valid ssh-ed25519 host key entry." >&2
+          # Parse either raw OpenSSH public key ("ssh-ed25519 AAAA... [comment]")
+          # or pre-formatted known_hosts line ("<host> ssh-ed25519 AAAA... [comment]")
+          HOST_KEY_LINE="$(printf '%s\n' "$VPS_HOST_KEY" | tr -d '\r' | sed -n '/[^[:space:]]/p' | head -n 1)"
+          read -r FIELD1 FIELD2 FIELD3 _ <<< "$HOST_KEY_LINE"
+
+          if [ "${FIELD1:-}" = "ssh-ed25519" ] && [ -n "${FIELD2:-}" ]; then
+            KEY_TYPE="$FIELD1"
+            KEY_DATA="$FIELD2"
+          elif [ "${FIELD2:-}" = "ssh-ed25519" ] && [ -n "${FIELD3:-}" ]; then
+            KEY_TYPE="$FIELD2"
+            KEY_DATA="$FIELD3"
+          else
+            echo "Error: VPS_HOST_KEY must contain a valid ssh-ed25519 public key." >&2
             exit 1
+          fi
+
+          if ! printf '%s' "$KEY_DATA" | grep -Eq '^AAAA[A-Za-z0-9+/]+=*$'; then
+            echo "Error: VPS_HOST_KEY contains invalid base64 key material." >&2
+            exit 1
+          fi
+
+          if [ "$VPS_PORT" = "22" ]; then
+            KNOWN_HOST_TARGET="$VPS_HOST"
+          else
+            KNOWN_HOST_TARGET="[$VPS_HOST]:$VPS_PORT"
           fi
 
           mkdir -p ~/.ssh
@@ -74,9 +96,15 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           trap 'rm -f ~/.ssh/deploy_key' EXIT
 
-          printf '%s\n' "$VPS_HOST_KEY" > ~/.ssh/known_hosts
+          printf '%s %s %s\n' "$KNOWN_HOST_TARGET" "$KEY_TYPE" "$KEY_DATA" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+          if ! ssh-keygen -lf ~/.ssh/known_hosts > /dev/null 2>&1 || ! ssh-keygen -F "$KNOWN_HOST_TARGET" -f ~/.ssh/known_hosts > /dev/null 2>&1; then
+            echo "Error: Generated ~/.ssh/known_hosts entry failed ssh-keygen validation." >&2
+            exit 1
+          fi
+
+          echo "Validated pinned ED25519 host key in ~/.ssh/known_hosts."
           echo "Connecting to VPS via SSH with pinned host key..."
           ssh -i ~/.ssh/deploy_key \
             -p "$VPS_PORT" \
